@@ -98,6 +98,7 @@ const UI = {
   mktDesk: ['Daily history from the project repository (collected from poe.ninja once a day){x}. {n} days saved. League: {l}. Latest: {d}.', '프로젝트 저장소의 일별 시세 기록 (하루 한 번 poe.ninja에서 수집){x}. {n}일치 저장. 리그: {l}. 최신: {d}.'],
   mktDirect: [' — repository unreachable, so this PC fetches poe.ninja directly once a day', ' — 저장소에 연결이 안 되면 이 PC가 하루 한 번 poe.ninja에서 직접 받아요'],
   mktWeb: ['This page could not reach the shared price history, so each paste in "Import prices" below is saved as that day\'s snapshot ({n} days so far). The desktop app updates automatically.', '이 페이지에서는 공유 시세 기록에 연결할 수 없어서, 아래 "시세 가져오기"에 붙여넣을 때마다 그날 시세로 저장돼요 (현재 {n}일치). 데스크톱 앱은 자동으로 업데이트해요.'],
+  advBtn: ['Details (Alt)', '상세 (Alt)'],
   chanceSide: ['Side %', '면 확률'], chanceSideTip: ['Chance when a new prefix (or suffix) is rolled: weight ÷ total weight of that side', '새 접두(또는 접미)가 붙을 때 이 모드가 뽑힐 확률: 가중치 ÷ 그 면의 총 가중치'],
   poolNoteOpen: ['Click a row for tier details (affix names, mod levels, weights).', '줄을 누르면 티어별 상세(속성 이름, 모드 레벨, 가중치)가 열려요.'],
   poolNoteW2: [' PoE2 weights: measured (poe2db, compiled by Krakenbul) where available, otherwise estimated.', ' PoE2 가중치: 측정값(poe2db, Krakenbul 정리)이 있으면 측정값, 없으면 추정값.'],

@@ -21,7 +21,7 @@ function prep(game, G) {
     const sw = w ? w.split(',').map(s => { const i = s.lastIndexOf(':'); return [s.slice(0, i), +s.slice(i + 1)]; }) : [];
     mods[id] = { id, gen, groups: groups ? groups.split('|') : [], req, text, sw, itags: itags ? itags.split(',') : [], dom, type, name: name || '', ranges: parseRanges(text) };
   }
-  const bases = G.bases.map(b => ({ name: b[0], cls: b[1], tags: b[2].split(','), lvl: b[3], imps: b[4] }));
+  const bases = G.bases.map(b => ({ name: b[0], cls: b[1], tags: b[2].split(','), lvl: b[3], imps: b[4], props: b[5] || {} }));
   const byCls = {};
   for (const b of bases) (byCls[b.cls] = byCls[b.cls] || []).push(b);
   for (const c in byCls) byCls[c].sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name));
@@ -850,7 +850,7 @@ const OMENS2 = [
 // ---------- create item ----------
 function newItem(game, baseName, ilvl, infl) {
   const d = DB[game]; const base = d.bases.find(b => b.name === baseName);
-  const it = { game, base, ilvl, rarity: 'normal', mods: [], imps: [], infl: infl || [], corrupted: false, sanctified: false, runes: [] };
+  const it = { game, base, ilvl, rarity: 'normal', mods: [], imps: [], infl: infl || [], corrupted: false, sanctified: false, runes: [], br: rnd() };
   if (game === 'poe2' && base.tags.includes('runeforged')) it.sockets = socketCap(it);
   for (const id of base.imps) if (d.mods[id]) it.imps.push({ id, r: rollFracs(d.mods[id]) });
   return it;
@@ -871,6 +871,50 @@ function modText(it, m) {
   return mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; return fmtVal(R[0], R[1], R[2], f, mult); });
 }
 
+function modTextAdv(it, m) {
+  if (!m.id) return null; if (m.aspect) return m.aspect;
+  const mod = DB[it.game].mods[m.id]; let i = 0; const mult = m.mult || 1;
+  return mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; const v = fmtVal(R[0], R[1], R[2], f, mult); return R[0] === R[1] ? String(v) : `${v}(${a}-${b})`; });
+}
+// item properties as the game shows them: base defences / weapon stats with local mods applied, requirements
+function itemProps(it) {
+  const P = it.base.props || {}; const out = { lines: [], req: null };
+  const lines = [];
+  for (const m of it.mods.concat(it.imps)) { if (!m.id) continue; const mod = DB[it.game].mods[m.id]; if (!mod || !/Local/i.test(mod.type + mod.id)) continue; for (const l of String(modText(it, m)).split('\n')) lines.push(l); }
+  const num = (re) => { let s = 0; for (const l of lines) { const x = l.match(re); if (x) s += +x[1]; } return s; };
+  const roll = ab => ab ? Math.round(ab[0] + (ab[1] - ab[0]) * (it.br != null ? it.br : 1)) : 0;
+  const DEF = [['ar', 'Armour', /^\+(\d+) to Armour$/, /^(\d+)% increased Armour(?: and | ?, ?)?(?:Evasion|Energy Shield|Evasion and Energy Shield)?(?: Rating)?$/, /Armour/],
+               ['ev', 'Evasion Rating', /^\+(\d+) to Evasion Rating$/, /^(\d+)% increased (?:Armour and |Armour, )?Evasion(?: Rating)?(?: and Energy Shield)?$/, /Evasion/],
+               ['es', 'Energy Shield', /^\+(\d+) to maximum Energy Shield$/, /^(\d+)% increased (?:Armour and |Evasion and |Armour, Evasion and )?Energy Shield$/, /Energy Shield/],
+               ['wd', 'Ward', /^\+(\d+) to Ward$/, /^(\d+)% increased Ward$/, /Ward/]];
+  const pctFor = (word) => { let s = 0; for (const l of lines) { const x = l.match(/^(\d+)% increased (.+)$/); if (x && !/Physical|Attack|Critical|Damage|Speed|Rarity|Requirement/.test(x[2]) && new RegExp(word).test(x[2])) s += +x[1]; } return s; };
+  for (const [k, label, flat, , word] of DEF) {
+    if (!P[k]) continue; const base = roll(P[k]); const add = num(flat); const pct = pctFor(word.source);
+    const v = Math.round((base + add) * (1 + pct / 100)); out.lines.push({ k, label, v, aug: add > 0 || pct > 0 });
+  }
+  if (P.bl) out.lines.push({ k: 'bl', label: 'Chance to Block', v: P.bl + '%', aug: false });
+  if (P.pd) {
+    let lo = P.pd[0], hi = P.pd[1]; for (const l of lines) { const x = l.match(/^Adds (\d+) to (\d+) Physical Damage$/); if (x) { lo += +x[1]; hi += +x[2]; } }
+    const pp = num(/^(\d+)% increased Physical Damage$/); const f = 1 + pp / 100; const aug = lo !== P.pd[0] || pp > 0;
+    out.lines.push({ k: 'pd', label: 'Physical Damage', v: `${Math.round(lo * f)}-${Math.round(hi * f)}`, aug });
+    const el = []; for (const l of lines) { const x = l.match(/^Adds (\d+) to (\d+) (Fire|Cold|Lightning|Chaos) Damage$/); if (x) el.push([x[3], `${x[1]}-${x[2]}`]); }
+    for (const [t, v] of el) out.lines.push({ k: 'el', label: t === 'Chaos' ? 'Chaos Damage' : 'Elemental Damage', v, cls: t.toLowerCase() });
+  }
+  if (P.cr) { const add = (() => { let s = 0; for (const l of lines) { const x = l.match(/^\+([\d.]+)% to Critical (?:Strike|Hit) Chance$/); if (x) s += +x[1]; } return s; })(); const pc = num(/^(\d+)% increased Critical (?:Strike|Hit) Chance$/);
+    const v = (P.cr / 100 + add) * (1 + pc / 100); out.lines.push({ k: 'cr', label: it.game === 'poe2' ? 'Critical Hit Chance' : 'Critical Strike Chance', v: v.toFixed(2) + '%', aug: add > 0 || pc > 0 }); }
+  if (P.at) { const as = num(/^(\d+)% increased Attack Speed$/); out.lines.push({ k: 'at', label: 'Attacks per Second', v: (1000 / P.at * (1 + as / 100)).toFixed(2), aug: as > 0 }); }
+  if (P.rl) out.lines.push({ k: 'rl', label: 'Reload Time', v: (P.rl / 1000).toFixed(2), aug: false });
+  if (P.sp) out.lines.push({ k: 'sp', label: 'Spirit', v: P.sp, aug: false });
+  if (P.ms) out.lines.push({ k: 'ms', label: 'Movement Speed', v: (it.game === 'poe2' ? P.ms / 100 : P.ms) + '%', aug: false, neg: true });
+  // requirements: base level, raised to 80% of the highest mod level; attributes reduced by local "reduced Attribute Requirements"
+  if (P.rq) {
+    let lvl = P.rq[0]; for (const m of it.mods) { if (!m.id) continue; const mod = DB[it.game].mods[m.id]; if (mod) lvl = Math.max(lvl, Math.floor(mod.req * 0.8)); }
+    const red = (() => { let s = 0; for (const l of lines) { const x = l.match(/^(\d+)% reduced Attribute Requirements$/); if (x) s += +x[1]; } return s; })();
+    const at = P.rq.slice(1).map(v => v ? Math.round(v * (1 - red / 100)) : 0);
+    out.req = { lvl, str: at[0], dex: at[1], int: at[2], red: red > 0, lvlUp: lvl > P.rq[0] };
+  }
+  return out;
+}
 // Probability that the next random add hits a given mod family (for pool table)
 function poolTable(it, opts) {
   const p = pool(it, opts || {}); const tot = p.reduce((s, e) => s + e.w, 0);
@@ -879,6 +923,6 @@ function poolTable(it, opts) {
   return { tot, fam: Object.values(fam).sort((a, b) => b.w - a.w) };
 }
 
-root.Craft = { prep, DB, A, newItem, pool, poolTable, modText, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
+root.Craft = { prep, DB, A, newItem, pool, poolTable, modText, modTextAdv, itemProps, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
   revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
 })(typeof window !== 'undefined' ? window : globalThis);

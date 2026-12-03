@@ -73,29 +73,78 @@ $('base').addEventListener('change', () => renderCats()); $('base').onchange = n
 
 // ---------- item tooltip ----------
 function tierTag(it, m) { const mod = C.DB[it.game].mods[m.id]; if (!mod) return ''; const tt = C.tierOf(it, mod); return (mod.name ? `<span class="afx">${esc(mod.name)}</span>` : '') + (tt ? `<span class="tierT ${tt.t === 1 ? 't1' : ''}" title="${esc(t('tierOf', { t: tt.t, n: tt.n, l: mod.req }))}">T${tt.t}</span>` : ''); }
-function tipHTML(it) {
-  const rar = it.rarity; const prot = C.protectedSet(it);
-  let h = `<div class="tip ${rar}"><div class="hd">${rar === 'rare' ? `<div>${esc(t('rare'))}</div>` : rar === 'magic' ? `<div>${esc(t('magic'))}</div>` : ''}${esc(it.base.name)}</div>`;
-  const meta = [clsName(it.base.cls), t('ilvlMeta', { n: it.ilvl })];
-  if ((it.infl || []).length) meta.push(t('inflMeta', { x: it.infl.map(k => C.INFL_NAMES[k]).join(' + ') }));
-  if (it.quality && it.quality.tag) meta.push(t('quality', { v: it.quality.val, t: it.quality.tag }));
-  if (it.sockets) meta.push(t('sockets', { n: it.sockets }) + ((it.runes || []).length ? ' — ' + it.runes.map(r => I18N.lang === 'ko' ? C.RUNES2[r][1] : C.RUNES2[r][0]).join(', ') : ''));
-  if ((it.runes || []).includes('serle') && it.rarity === 'rare') meta.push(t('affixCap', { p: C.maxAff(it, 'p'), s: C.maxAff(it, 's') }));
-  h += `<div class="sec meta">${esc(meta.join(' · '))}</div>`;
-  if (it.imps.length) h += `<div class="sec">${it.imps.map(m => `<div class="ml imp ${m.corr ? 'corrimp' : ''}"><span class="tg i">${esc(m.eld === 'X' ? t('exarch') : m.eld === 'E' ? t('eater') : m.corr ? t('corrImp') : t('impl'))}</span>${esc(C.modText(it, m))}</div>`).join('')}</div>`;
-  const order = it.mods.map((m, i) => ({ m, i })).sort((a, b) => (a.m.side > b.m.side ? 1 : -1));
-  h += `<div class="sec">${order.length ? order.map(({ m, i }) => {
+// ---------- item tooltip (in-game look; Alt / "상세" shows the game's advanced mod descriptions) ----------
+const RN1 = ['Agony','Apocalypse','Armageddon','Beast','Behemoth','Blight','Blood','Bramble','Brimstone','Brood','Carrion','Cataclysm','Chimeric','Corpse','Corruption','Damnation','Death','Demon','Dire','Doom','Dragon','Dread','Dusk','Eagle','Empyrean','Fate','Foe','Gale','Ghoul','Gloom','Glyph','Golem','Grim','Hate','Havoc','Honour','Horror','Hypnotic','Kraken','Loath','Maelstrom','Mind','Miracle','Morbid','Oblivion','Onslaught','Pain','Pandemonium','Phoenix','Plague','Rage','Rapture','Rune','Skull','Sol','Soul','Sorrow','Spirit','Storm','Tempest','Torment','Vengeance','Victory','Viper','Vortex','Woe','Wrath'];
+const RN2 = { Gloves: ['Caress','Claw','Clutches','Fist','Grasp','Grip','Hand','Hold','Knuckle','Mitts','Nails','Palm','Paw','Talons','Touch','Vise'],
+  Boots: ['Dash','Goad','Hoof','League','March','Pace','Road','Slippers','Sole','Span','Spark','Spur','Stride','Track','Trail','Tread','Urge'],
+  Helmet: ['Brow','Corona','Cowl','Crest','Crown','Dome','Glance','Guardian','Halo','Horn','Keep','Peak','Salvation','Shelter','Star','Veil','Visage','Visor','Ward'],
+  'Body Armour': ['Carapace','Cloak','Coat','Curtain','Guardian','Hide','Jack','Keep','Mantle','Pelt','Salvation','Sanctuary','Shell','Shelter','Shroud','Skin','Suit','Veil','Ward','Wrap'],
+  Shield: ['Aegis','Badge','Barrier','Bastion','Bulwark','Duty','Emblem','Fend','Guard','Mark','Refuge','Rock','Rook','Sanctuary','Span','Tower','Watch','Wing'],
+  Ring: ['Band','Circle','Coil','Eye','Finger','Grasp','Grip','Gyre','Hold','Knot','Knuckle','Loop','Nail','Spiral','Turn','Twirl','Whorl'],
+  Amulet: ['Beads','Braid','Charm','Choker','Clasp','Collar','Idol','Gorget','Heart','Locket','Medallion','Noose','Pendant','Rosary','Scarab','Talisman','Torc'],
+  Belt: ['Bind','Bond','Buckle','Clasp','Cord','Girdle','Harness','Lash','Leash','Lock','Locket','Shackle','Snare','Strap','Tether','Thread','Trap','Twine'],
+  Quiver: ['Arrow','Barb','Bite','Bolt','Brand','Dart','Flight','Hail','Impaler','Nock','Point','Quill','Rod','Shaft','Skewer','Splinter','Stinger','Strike'],
+  _: ['Bane','Beak','Bite','Edge','Etcher','Fang','Gnash','Gutter','Hunger','Jack','Mangler','Razor','Roar','Scalpel','Sever','Skewer','Slicer','Song','Spike','Spiker','Splitter','Thirst','Wand','Weaver','Branch','Call','Chant','Cry','Gnarl','Mast','Pile','Pillar','Pole','Post','Spire','Stack','Thunder','Tower','Wail','Ward'] };
+function rareName(it) {
+  if (!it.rname) { const L = RN2[it.base.cls] || RN2._; it.rname = RN1[Math.floor(Math.random() * RN1.length)] + ' ' + L[Math.floor(Math.random() * L.length)]; }
+  return it.rname;
+}
+function magicName(it) {
+  const d = C.DB[it.game]; const p = it.mods.find(m => m.side === 'p' && m.id && d.mods[m.id].name), s = it.mods.find(m => m.side === 's' && m.id && d.mods[m.id].name);
+  return [p ? d.mods[p.id].name : '', it.base.name, s ? d.mods[s.id].name : ''].filter(Boolean).join(' ');
+}
+const PROP_KO = { 'Armour': '방어도', 'Evasion Rating': '회피', 'Energy Shield': '에너지 보호막', 'Ward': '수호', 'Chance to Block': '막기 확률', 'Physical Damage': '물리 피해', 'Elemental Damage': '원소 피해', 'Chaos Damage': '카오스 피해', 'Critical Strike Chance': '치명타 확률', 'Critical Hit Chance': '치명타 확률', 'Attacks per Second': '초당 공격 횟수', 'Reload Time': '재장전 시간', 'Spirit': '정신력', 'Movement Speed': '이동 속도' };
+const TAG_HIDE = new Set(['default', 'has_attack_mod', 'has_caster_mod']);
+const tagLabel = x => x.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+function advHead(it, m, i) {
+  const d = C.DB[it.game]; const mod = m.id && d.mods[m.id];
+  const side = m.side === 'p' ? 'Prefix' : 'Suffix'; const ko = I18N.lang === 'ko';
+  const kind = m.crafted ? (m.ess ? (ko ? '정수' : 'Essence') : (ko ? '제작' : 'Master Crafted')) : m.frac ? (ko ? '분열된' : 'Fractured') : m.desec ? (ko ? '훼손된' : 'Desecrated') : '';
+  const sideTxt = ko ? (m.side === 'p' ? '접두어' : '접미어') : side + ' Modifier';
+  if (!mod) return `<div class="adv">{ ${esc([kind, sideTxt].filter(Boolean).join(' '))} }</div>`;
+  const tt = C.tierOf(it, mod); const tags = [...new Set(mod.itags)].filter(x => !TAG_HIDE.has(x)).map(tagLabel);
+  const tierTxt = tt ? (ko ? ` (${tt.n}단계 중 ${tt.t}티어)` : ` (Tier: ${tt.t})`) : '';
+  return `<div class="adv">{ ${esc([kind, sideTxt].filter(Boolean).join(' '))}${mod.name ? ` "${esc(mod.name)}"` : ''}${esc(tierTxt)}${tags.length ? ' — ' + esc(tags.join(', ')) : ''} }</div>`;
+}
+function tipHTML(it, opts = {}) {
+  const adv = opts.adv != null ? opts.adv : S.adv; const rar = it.rarity; const prot = C.protectedSet(it); const ko = I18N.lang === 'ko';
+  if (rar !== 'rare') it.rname = null;
+  const name = rar === 'rare' ? `<div class="nm">${esc(rareName(it))}</div><div class="nm">${esc(it.base.name)}</div>` : rar === 'magic' ? `<div class="nm">${esc(magicName(it))}</div>` : `<div class="nm">${esc(it.base.name)}</div>`;
+  const inflBadges = (it.infl || []).map(k => `<span class="infl" title="${esc(C.INFL_NAMES[k])}">${esc(C.INFL_NAMES[k].slice(0, 1))}</span>`).join('');
+  let h = `<div class="tip g-${it.game} ${rar} ${adv ? 'is-adv' : ''}"><div class="hd">${inflBadges ? `<span class="inf l">${inflBadges}</span><span class="inf r">${inflBadges}</span>` : ''}${name}</div><div class="bd">`;
+  const sep = '<div class="sep"></div>'; const blocks = [];
+  // properties
+  const pr = C.itemProps(it); const pl = [`<div class="pl cls">${esc(clsName(it.base.cls))}</div>`];
+  if (it.quality && it.quality.tag) pl.push(`<div class="pl">${esc(ko ? '품질' : 'Quality')}: <b class="aug">+${it.quality.val}%</b> <span class="dim">(${esc(it.quality.tag)})</span></div>`);
+  for (const x of pr.lines) pl.push(`<div class="pl">${esc(ko ? PROP_KO[x.label] || x.label : x.label)}: <b class="${x.cls ? 'el-' + x.cls : x.aug ? 'aug' : x.neg ? 'neg' : ''}">${esc(String(x.v))}</b></div>`);
+  if (it.sockets) pl.push(`<div class="pl">${esc(ko ? '소켓' : 'Sockets')}: <b>${Array.from({ length: it.sockets }, (_, k) => `<span class="sock ${(it.runes || [])[k] ? 'full' : ''}" title="${esc((it.runes || [])[k] ? (ko ? C.RUNES2[it.runes[k]][1] : C.RUNES2[it.runes[k]][0]) : '')}"></span>`).join('')}</b></div>`);
+  blocks.push(pl.join(''));
+  if (pr.req) { const r = pr.req; const parts = [`${ko ? '레벨' : 'Level'} <b class="${r.lvlUp ? 'aug' : ''}">${r.lvl}</b>`]; for (const [k, en, kr] of [['str', 'Str', '힘'], ['dex', 'Dex', '민첩'], ['int', 'Int', '지능']]) if (r[k]) parts.push(`<b class="${r.red ? 'aug' : ''}">${r[k]}</b> ${ko ? kr : en}`); blocks.push(`<div class="pl">${esc(ko ? '요구사항' : 'Requires')} ${parts.join(', ')}</div>`); }
+  const meta = [`${esc(ko ? '아이템 레벨' : 'Item Level')}: <b>${it.ilvl}</b>`]; if ((it.runes || []).includes('serle') && rar === 'rare') meta.push(esc(t('affixCap', { p: C.maxAff(it, 'p'), s: C.maxAff(it, 's') })));
+  blocks.push(`<div class="pl">${meta.join('<br>')}</div>`);
+  const txt = m => esc(adv ? C.modTextAdv(it, m) : C.modText(it, m));
+  if (it.imps.length) blocks.push(it.imps.map(m => `${adv ? `<div class="adv">{ ${esc(m.eld === 'X' ? t('exarch') : m.eld === 'E' ? t('eater') : m.corr ? t('corrImp') : (ko ? '고유 속성' : 'Implicit Modifier'))} }</div>` : ''}<div class="ml imp ${m.corr ? 'corrimp' : ''}">${txt(m)}</div>`).join(''));
+  const order = it.mods.map((m, i) => ({ m, i })).sort((a, b) => (a.m.side > b.m.side ? 1 : -1) || ((b.m.frac ? 1 : 0) - (a.m.frac ? 1 : 0)));
+  blocks.push(order.length ? order.map(({ m, i }) => {
     const cls = m.frac ? 'frac' : m.crafted ? 'craft' : (m.desec || m.hiddenD) ? 'desec' : (m.veiled || m.unveiled) ? 'veil' : '';
-    const tag = `<span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>`;
-    if (!m.id) { const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `<div class="ml ${cls}">${tag}<button data-rev="${i}">${esc(lbl)}</button></div>`; }
-    const extra = [m.frac ? t('fractured') : '', m.crafted ? (m.ess ? t('essence') : t('crafted')) : '', m.desec ? t('desec') : '', m.unveiled ? t('veiledT') : '', prot.has(i) ? t('protectedT') : '', m.mult ? '×' + m.mult : ''].filter(Boolean).join('·');
-    return `<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${tag}<span>${esc(C.modText(it, m))}${extra ? ` <span class="tierT">(${esc(extra)})</span>` : ''}</span>${tierTag(it, m)}</div>`;
-  }).join('') : `<div class="meta">${esc(t('noMods'))}</div>`}</div>`;
-  if (it.corrupted || it.sanctified) h += `<div class="flags">${it.corrupted ? esc(t('corrupted')) : ''} ${it.sanctified ? `<span style="color:#ffd56b">${esc(t('sanctified'))}</span>` : ''}</div>`;
-  return h + '</div>';
+    if (!m.id) { const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `${adv ? advHead(it, m, i) : ''}<div class="ml ${cls}"><button data-rev="${i}">${esc(lbl)}</button></div>`; }
+    const flags = [prot.has(i) ? t('protectedT') : '', m.mult ? '×' + m.mult : ''].filter(Boolean);
+    return `${adv ? advHead(it, m, i) : ''}<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${txt(m)}${m.crafted && !adv ? ` <span class="ctag">(${esc(m.ess ? t('essence') : t('crafted'))})</span>` : ''}${flags.length ? ` <span class="ctag">(${esc(flags.join('·'))})</span>` : ''}</div>`;
+  }).join('') : `<div class="pl dim">${esc(t('noMods'))}</div>`);
+  if (it.corrupted || it.sanctified) blocks.push(`${it.corrupted ? `<div class="corr">${esc(t('corrupted'))}</div>` : ''}${it.sanctified ? `<div class="sanct">${esc(t('sanctified'))}</div>` : ''}`);
+  if (it.infl && it.infl.length && adv) blocks.push(`<div class="pl dim">${esc(t('inflMeta', { x: it.infl.map(k => C.INFL_NAMES[k]).join(' + ') }))}</div>`);
+  h += blocks.join(sep) + `</div></div>`;
+  return h;
 }
 function render() { const it = S.item; if (!it) return; $('tip').innerHTML = tipHTML(it); $('lockBtn').classList.toggle('pri', S.lock); renderPool(); renderCnt(); }
 $('tip').onclick = e => { const b = e.target.closest('[data-rev]'); if (b) openReveal(+b.dataset.rev); };
+S.adv = (() => { try { return localStorage.getItem('poecraft.adv') === '1'; } catch (e) { return false; } })();
+function setAdv(v, keep) { S.adv = v; if (keep) try { localStorage.setItem('poecraft.adv', v ? '1' : '0'); } catch (e) {} $('advBtn').classList.toggle('pri', v); render(); }
+$('advBtn').onclick = () => setAdv(!S.adv, true); $('advBtn').classList.toggle('pri', S.adv);
+let altHeld = false;
+addEventListener('keydown', e => { if (e.key === 'Alt' && !altHeld && !S.adv) { altHeld = true; e.preventDefault(); S.adv = true; render(); } });
+addEventListener('keyup', e => { if (e.key === 'Alt' && altHeld) { altHeld = false; S.adv = false; render(); } });
+addEventListener('blur', () => { if (altHeld) { altHeld = false; S.adv = false; render(); } });
 function setMsg(s, cls) { $('msg').textContent = s; $('msg').className = 'msg ' + (cls || ''); }
 function addLog(s, err) { S.log.unshift({ s, err }); S.log = S.log.slice(0, 200); $('log').innerHTML = S.log.map(x => `<div class="${x.err ? 'e' : ''}">${esc(x.s)}</div>`).join(''); }
 function renderCnt() {
@@ -135,7 +184,22 @@ function showForesee() {
 }
 $('lockBtn').onclick = () => { S.lock = !S.lock; setMsg(S.lock ? t('lockOn') : '', 'ok'); render(); };
 $('undo').onclick = () => { if (!S.hist.length) return; S.item = S.hist.pop(); setMsg(t('undone'), 'ok'); render(); };
-$('copyBtn').onclick = async () => { const it = S.item; const s = [it.base.name, ...it.imps.map(m => C.modText(it, m)), '--------', ...it.mods.map(m => m.id ? C.modText(it, m) : '(hidden)')].join('\n'); try { await navigator.clipboard.writeText(s); setMsg(t('copied'), 'ok'); } catch (e) { setMsg(t('copyBlocked'), 'err'); } };
+// copy in the game's Ctrl+C text format (pastes into trade tools and Path of Building)
+function itemText(it) {
+  const pr = C.itemProps(it); const L = [];
+  L.push(`Item Class: ${it.base.cls}${/s$/.test(it.base.cls) ? '' : 's'}`, `Rarity: ${it.rarity[0].toUpperCase() + it.rarity.slice(1)}`);
+  if (it.rarity === 'rare') L.push(rareName(it), it.base.name); else if (it.rarity === 'magic') L.push(magicName(it)); else L.push(it.base.name);
+  L.push('--------'); if (it.quality && it.quality.tag) L.push(`Quality: +${it.quality.val}% (augmented)`);
+  for (const x of pr.lines) L.push(`${x.label}: ${x.v}${x.aug ? ' (augmented)' : ''}`);
+  if (pr.req) { L.push('--------', 'Requirements:', `Level: ${pr.req.lvl}`); for (const [k, n] of [['str', 'Str'], ['dex', 'Dex'], ['int', 'Int']]) if (pr.req[k]) L.push(`${n}: ${pr.req[k]}`); }
+  if (it.sockets) L.push('--------', 'Sockets: ' + Array(it.sockets).fill('S').join(' '));
+  L.push('--------', `Item Level: ${it.ilvl}`);
+  if (it.imps.length) L.push('--------', ...it.imps.map(m => C.modText(it, m) + ' (implicit)'));
+  if (it.mods.length) L.push('--------', ...it.mods.map(m => m.id ? C.modText(it, m) + (m.crafted ? ' (crafted)' : m.frac ? ' (fractured)' : m.desec ? ' (desecrated)' : '') : '(unrevealed modifier)'));
+  if (it.corrupted) L.push('--------', 'Corrupted');
+  return L.join('\n');
+}
+$('copyBtn').onclick = async () => { const s = itemText(S.item); try { await navigator.clipboard.writeText(s); setMsg(t('copied'), 'ok'); } catch (e) { setMsg(t('copyBlocked'), 'err'); } };
 
 // ---------- stash ----------
 function renderSlot() { const b = S.slot; $('slotView').innerHTML = b ? `<b>${esc(b.base.name)}</b> · ${esc(t(b.rarity + 'R'))}${(b.infl || []).length ? ' · ' + b.infl.map(k => C.INFL_NAMES[k]).join('+') : ''}<br>${b.mods.map(m => m.id ? esc(C.modText(b, m)).replace(/\n/g, ' / ') : '(hidden)').join('<br>')}` : esc(t('empty')); }

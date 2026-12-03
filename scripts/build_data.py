@@ -16,6 +16,23 @@ def modrow(k, v, dom):
     return [k, gt, '|'.join(v['groups']), v['required_level'], clean(v['text']) or k,
             wt(v['spawn_weights']), ','.join(v['implicit_tags']), dom, v.get('type', '')] + ([v['name']] if v.get('name') else [])
 
+def props(v):
+    # base item properties shown in the in-game tooltip (defences, weapon stats, requirements)
+    P = v.get('properties') or {}; R = v.get('requirements') or {}; o = {}
+    for k, ab in (('armour', 'ar'), ('evasion', 'ev'), ('energy_shield', 'es'), ('ward', 'wd')):
+        x = P.get(k)
+        if x: o[ab] = [x['min'], x['max']] if isinstance(x, dict) else [x, x]
+    if P.get('block'): o['bl'] = P['block']
+    if P.get('movement_speed'): o['ms'] = P['movement_speed']
+    if P.get('physical_damage_max'): o['pd'] = [P['physical_damage_min'], P['physical_damage_max']]
+    if P.get('critical_strike_chance'): o['cr'] = P['critical_strike_chance']
+    if P.get('attack_time'): o['at'] = P['attack_time']
+    if P.get('range'): o['rg'] = P['range']
+    if P.get('reload_time'): o['rl'] = P['reload_time']
+    if P.get('spirit'): o['sp'] = P['spirit']
+    if R: o['rq'] = [R.get('level', 0), R.get('strength', 0), R.get('dexterity', 0), R.get('intelligence', 0)]
+    return o
+
 # ---------------- PoE1 ----------------
 def poe1():
     M = json.load(open(f'{D}/repoe/data/mods.json'))
@@ -34,7 +51,7 @@ def poe1():
             continue
         if v['name'] in seen: continue
         seen.add(v['name'])
-        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits']])
+        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits'], props(v)])
     mods = {}
     def add(k, dom):
         v = M[k]
@@ -102,7 +119,7 @@ def poe2():
         if v['release_state'] != 'released' or v['item_class'] not in classes: continue
         if v['name'] in seen: continue
         seen.add(v['name'])
-        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits']])
+        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits'], props(v)])
     mods = {}
     def add(k, dom):
         mods[k] = modrow(k, M[k], dom)
