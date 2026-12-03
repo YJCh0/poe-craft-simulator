@@ -35,6 +35,8 @@ async function load() {
   const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
   const D = JSON.parse(new TextDecoder().decode(buf));
   C.prep('poe1', D.poe1); C.prep('poe2', D.poe2); S.ver = D.ver; applyStatic();
+  // measured PoE2 weights, when the project ships them (weights2.json); otherwise the level-curve estimate stays
+  try { const w = await fetch('weights2.json'); if (w.ok) { const j = await w.json(); C.setWeights2(j.weights, j.meta); S.w2 = j.meta; } } catch (e) {}
   $('loading').remove(); setGame('poe1');
 }
 function fillClasses() {
