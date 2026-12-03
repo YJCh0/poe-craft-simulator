@@ -153,7 +153,7 @@ function days(game) { return Object.keys(DB[game].days).sort(); }
 function selected(game) { const ds = days(game); const s = DB[game].sel; return s && DB[game].days[s] ? s : ds[ds.length - 1] || ''; }
 function select(game, d) { DB[game].sel = d; save(); }
 function snapshot(game, d) { const x = DB[game].days[d || selected(game)]; return x ? x.p : null; }
-function icon(name) { return lookup(DB.poe2.icons, name) || lookup(DB.poe1.icons, name) || null; }
+function icon(name, game) { const o = game === 'poe1' ? ['poe1', 'poe2'] : ['poe2', 'poe1']; for (const g of o) { const u = lookup(DB[g].icons, name); if (u) return u; } return null; }
 function value(game, name, d) { return lookup(snapshot(game, d), name); }
 function info(game, d) { return DB[game].days[d || selected(game)] || null; }
 function series(game, name, n = 30, upTo) {

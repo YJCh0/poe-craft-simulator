@@ -42,7 +42,7 @@ function fillClasses() {
   $('cls').innerHTML = cls.map(c => `<option value="${esc(c)}">${esc(clsName(c))}</option>`).join('');
 }
 function setGame(g) {
-  S.game = g; S.item = null; S.slot = null; S.hist = []; S.omens.clear(); S.fossils = []; S.cat = '기본'; S.targets = []; S.used = {}; S.log = [];
+  P.setGame(g); S.game = g; S.item = null; S.slot = null; S.hist = []; S.omens.clear(); S.fossils = []; S.cat = '기본'; S.targets = []; S.used = {}; S.log = [];
   $('g1').classList.toggle('on', g === 'poe1'); $('g2').classList.toggle('on', g === 'poe2');
   $('inflBox').style.display = g === 'poe1' ? '' : 'none'; $('omenCard').style.display = g === 'poe2' ? '' : 'none';
   fillClasses(); const d = C.DB[g]; $('cls').value = d.byCls['Body Armour'] ? 'Body Armour' : Object.keys(d.byCls)[0];
