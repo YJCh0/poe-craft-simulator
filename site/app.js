@@ -506,7 +506,7 @@ function renderMarket() {
   const info = sel ? Market.info(g, sel) : null;
   const viaRemote = MK_REMOTE_OK !== false;
   $('mktStatus').textContent = (Market.isDesktop() || viaRemote && ds.length) ? t('mktDesk', { n: ds.length, l: Market.league(g) || '—', d: ds[ds.length - 1] || '—', x: Market.isDesktop() && !viaRemote ? t('mktDirect') : '' }) : t('mktWeb', { n: ds.length });
-  $('mktUpd').hidden = !Market.canFetch();
+  $('mktUpd').hidden = !Market.canFetch(); $('icoBtn').textContent = t(P.official() ? 'icoOn' : 'icoOff');
   $('mktDay').innerHTML = ds.length ? ds.slice().reverse().map((d, i) => { const x = Market.info(g, d); return `<option value="${d}" ${d === sel ? 'selected' : ''}>${d}${i === 0 ? ' · ' + esc(t('mktLatest')) : ''}${x && x.bf ? ' · ' + esc(t('mktBf')) : ''}</option>`; }).join('') : `<option>${esc(t('mktNone'))}</option>`;
   const snap = Market.snapshot(g) || {}; const q = $('mktQ').value.trim().toLowerCase();
   const val = k => Market.value(g, k);
@@ -528,6 +528,7 @@ function drawMkChart() {
 }
 $('mktT').onclick = e => { const r = e.target.closest('[data-mk]'); if (!r) return; MK_SEL = MK_SEL === r.dataset.mk ? null : r.dataset.mk; renderMarket(); };
 $('mktQ').oninput = renderMarket;
+$('icoBtn').onclick = () => { P.setOfficial(!P.official()); location.reload(); };
 $('mktDay').onchange = () => { Market.select(S.game, $('mktDay').value); renderMarket(); renderPrices(); renderCnt(); };
 $('mktUpd').onclick = async () => { $('mktStatus').textContent = t('mktBusy'); const r = await Market.update(S.game, true); afterUpdate(r); };
 $('mktExp').onclick = () => { const b = new Blob([Market.exportAll()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `poecraft-market-${Market.today()}.json`; document.body.appendChild(a); a.click(); a.remove(); };

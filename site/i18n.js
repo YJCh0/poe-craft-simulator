@@ -99,6 +99,7 @@ const UI = {
   mktDirect: [' — repository unreachable, so this PC fetches poe.ninja directly once a day', ' — 저장소에 연결이 안 되면 이 PC가 하루 한 번 poe.ninja에서 직접 받아요'],
   mktWeb: ['This page could not reach the shared price history, so each paste in "Import prices" below is saved as that day\'s snapshot ({n} days so far). The desktop app updates automatically.', '이 페이지에서는 공유 시세 기록에 연결할 수 없어서, 아래 "시세 가져오기"에 붙여넣을 때마다 그날 시세로 저장돼요 (현재 {n}일치). 데스크톱 앱은 자동으로 업데이트해요.'],
   mktSync: ['Synced {n} days of history (latest {d}).', '시세 기록 {n}일치 동기화 (최신 {d}).'],
+  icoOn: ['Icons: official', '아이콘: 공식'], icoOff: ['Icons: drawn', '아이콘: 그림'],
   mktSrc: ['Price history source', '시세 기록 주소'],
   mktBusy: ['Fetching poe.ninja…', 'poe.ninja에서 받는 중…'], mktOk: ['Saved {n} prices for {d}.', '{d} 시세 {n}개 저장.'], mktCached: ['Today\'s snapshot is already saved.', '오늘 시세는 이미 저장돼 있어요.'], mktFail: ['Update failed: {e}', '업데이트 실패: {e}'],
   mktLatest: ['latest', '최신'], mktBf: ['from sparkline', '스파크라인 추정'], mktCols: ['Item|Price|1d|7d|30 days', '아이템|시세|1일|7일|30일'], mktImpOk: ['History merged.', '기록을 합쳤어요.'], mktImpBad: ['Not a tracker history file.', '트래커 기록 파일이 아니에요.'],

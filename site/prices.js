@@ -94,7 +94,17 @@ function shapeOf(k) {
   if (/Harvest|Lifeforce|Rancour/.test(k)) return 'leaf'; if (/^(Craicic|Farric|Fenumal|Saqawine|Wild Bristle|The Black|Farrul|Saqawal|Fenumus|Craiceann)/.test(k)) return 'beast'; if (/Base item|socket base/.test(k)) return 'base'; if (/^(Serle's Triumph|Kolr's Hunt)$|Rune\b/.test(k)) return 'rune'; if (/Crafted|Imprint|Recombin/.test(k)) return 'gear'; return 'orb';
 }
 const cache = {};
+let OFFICIAL = (() => { try { return localStorage.getItem('poecraft.officialIcons') !== '0'; } catch (e) { return true; } })();
+function setOfficial(on) { OFFICIAL = !!on; try { localStorage.setItem('poecraft.officialIcons', on ? '1' : '0'); } catch (e) {} }
+// official art (linked from GGG's CDN via poe.ninja data) when known; the drawn icon is the fallback
 function icon(k, size = 22) {
+  const url = OFFICIAL && root.Market ? root.Market.icon(k) : null;
+  const svg = drawn(k, size);
+  if (!url) return svg;
+  const a = url.replace(/"/g, '%22');
+  return `<img class="ico" src="${a}" width="${size}" height="${size}" alt="" loading="lazy" referrerpolicy="no-referrer" style="object-fit:contain" onerror="this.nextElementSibling.style.display='';this.remove()">${svg.replace('<svg class="ico"', '<svg class="ico" style="display:none"')}`;
+}
+function drawn(k, size) {
   const key = k + size; if (cache[key]) return cache[key];
   const c = colorOf(k), id = 'g' + hash(k); const sh = shapeOf(k); const m = mono(k);
   const tier = /^(Greater|Grand)\b/.test(k) ? 'G' : /^(Perfect|Exceptional)\b/.test(k) ? 'P' : /^Ancient\b/.test(k) ? 'A' : /^Gnawed\b/.test(k) ? '·' : '';
@@ -119,5 +129,5 @@ function icon(k, size = 22) {
   const s = `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${grad}${body}<text x="12" y="${txtY}" text-anchor="middle" font-size="${m.length > 1 ? 8.5 : 10}" font-family="Cinzel,serif" font-weight="700" fill="#140d06" fill-opacity=".85">${m.replace(/[<&]/g, '')}</text>${tier ? `<circle cx="19.5" cy="4.5" r="4" fill="#140d06" stroke="${c}" stroke-width="1"/><text x="19.5" y="7" text-anchor="middle" font-size="6" font-weight="700" fill="${c}">${tier}</text>` : ''}</svg>`;
   cache[key] = s; return s;
 }
-root.Prices = { price, isEst, layer, src, mkt, setPrice, reset, keys, divine, fmt, parseCost, icon, SRC, UNIT, def };
+root.Prices = { setOfficial, official: () => OFFICIAL, price, isEst, layer, src, mkt, setPrice, reset, keys, divine, fmt, parseCost, icon, SRC, UNIT, def };
 })(window);
