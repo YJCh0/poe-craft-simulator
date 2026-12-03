@@ -123,18 +123,22 @@ function tipHTML(it, opts = {}) {
   const meta = [`${esc(ko ? '아이템 레벨' : 'Item Level')}: <b>${it.ilvl}</b>`]; if ((it.runes || []).includes('serle') && rar === 'rare') meta.push(esc(t('affixCap', { p: C.maxAff(it, 'p'), s: C.maxAff(it, 's') })));
   blocks.push(`<div class="pl">${meta.join('<br>')}</div>`);
   const txt = m => esc(adv ? C.modTextAdv(it, m) : C.modText(it, m));
-  if (it.imps.length) blocks.push(it.imps.map(m => `${adv ? `<div class="adv">{ ${esc(m.eld === 'X' ? t('exarch') : m.eld === 'E' ? t('eater') : m.corr ? t('corrImp') : (ko ? '고유 속성' : 'Implicit Modifier'))} }</div>` : ''}<div class="ml imp ${m.corr ? 'corrimp' : ''}">${txt(m)}</div>`).join(''));
+  const impLbl = m => m.eld === 'X' ? t('exarch') : m.eld === 'E' ? t('eater') : m.corr ? t('corrImp') : t('impl');
+  if (it.imps.length) blocks.push(it.imps.map(m => adv ? `<div class="adv">{ ${esc(m.eld || m.corr ? impLbl(m) : (ko ? '고유 속성' : 'Implicit Modifier'))} }</div><div class="ml imp ${m.corr ? 'corrimp' : ''}">${txt(m)}</div>` : `<div class="ml row imp ${m.corr ? 'corrimp' : ''}"><span class="tg i">${esc(impLbl(m))}</span><span class="mt">${txt(m)}</span><span class="tr"></span></div>`).join(''));
   const order = it.mods.map((m, i) => ({ m, i })).sort((a, b) => (a.m.side > b.m.side ? 1 : -1) || ((b.m.frac ? 1 : 0) - (a.m.frac ? 1 : 0)));
   blocks.push(order.length ? order.map(({ m, i }) => {
     const cls = m.frac ? 'frac' : m.crafted ? 'craft' : (m.desec || m.hiddenD) ? 'desec' : (m.veiled || m.unveiled) ? 'veil' : '';
-    if (!m.id) { const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `${adv ? advHead(it, m, i) : ''}<div class="ml ${cls}"><button data-rev="${i}">${esc(lbl)}</button></div>`; }
+    if (!m.id) { const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `${adv ? advHead(it, m, i) : ''}<div class="ml ${adv ? '' : 'row'} ${cls}">${adv ? '' : `<span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>`}<button data-rev="${i}">${esc(lbl)}</button></div>`; }
     const flags = [prot.has(i) ? t('protectedT') : '', m.mult ? '×' + m.mult : ''].filter(Boolean);
-    return `${adv ? advHead(it, m, i) : ''}<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${txt(m)}${m.crafted && !adv ? ` <span class="ctag">(${esc(m.ess ? t('essence') : t('crafted'))})</span>` : ''}${flags.length ? ` <span class="ctag">(${esc(flags.join('·'))})</span>` : ''}</div>`;
+    const kind = [m.frac ? t('fractured') : '', m.crafted ? (m.ess ? t('essence') : t('crafted')) : '', m.desec ? t('desec') : '', m.unveiled ? t('veiledT') : ''].filter(Boolean);
+    if (adv) return `${advHead(it, m, i)}<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${txt(m)}${flags.length ? ` <span class="ctag">(${esc(flags.join('·'))})</span>` : ''}</div>`;
+    return `<div class="ml row ${cls} ${m.locked ? 'lock' : ''}"><span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span><span class="mt">${txt(m)}${kind.concat(flags).length ? ` <span class="ctag">(${esc(kind.concat(flags).join('·'))})</span>` : ''}</span><span class="tr">${tierTag(it, m)}</span></div>`;
   }).join('') : `<div class="pl dim">${esc(t('noMods'))}</div>`);
   if (it.corrupted || it.sanctified) blocks.push(`${it.corrupted ? `<div class="corr">${esc(t('corrupted'))}</div>` : ''}${it.sanctified ? `<div class="sanct">${esc(t('sanctified'))}</div>` : ''}`);
   if (it.infl && it.infl.length && adv) blocks.push(`<div class="pl dim">${esc(t('inflMeta', { x: it.infl.map(k => C.INFL_NAMES[k]).join(' + ') }))}</div>`);
   h += blocks.join(sep) + `</div></div>`;
-  return h;
+  const art = it.game === 'poe1' && it.base.props && it.base.props.art;
+  return `<div class="tipwrap">${h}${art ? `<img class="itemart" src="https://web.poecdn.com/image/Art/2DItems/${encodeURI(art)}.png?scale=1" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}</div>`;
 }
 function render() { const it = S.item; if (!it) return; $('tip').innerHTML = tipHTML(it); $('lockBtn').classList.toggle('pri', S.lock); renderPool(); renderCnt(); }
 $('tip').onclick = e => { const b = e.target.closest('[data-rev]'); if (b) openReveal(+b.dataset.rev); };

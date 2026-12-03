@@ -31,6 +31,8 @@ def props(v):
     if P.get('reload_time'): o['rl'] = P['reload_time']
     if P.get('spirit'): o['sp'] = P['spirit']
     if R: o['rq'] = [R.get('level', 0), R.get('strength', 0), R.get('dexterity', 0), R.get('intelligence', 0)]
+    vi = (v.get('visual_identity') or {}).get('dds_file') or ''
+    if vi.startswith('Art/2DItems/') and vi.endswith('.dds'): o['art'] = vi[12:-4]
     return o
 
 # ---------------- PoE1 ----------------
