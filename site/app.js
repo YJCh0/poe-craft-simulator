@@ -30,15 +30,17 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); con
 
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+// bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
+const DATA_VER = '1.2.1';
 async function load() {
   applyStatic();
-  const r = await fetch('data.json'); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
+  const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
   for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; $('lp').textContent = (got / 1e6).toFixed(1) + ' MB' + (total ? ' / ' + (total / 1e6).toFixed(1) + ' MB' : ''); }
   const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
   const D = JSON.parse(new TextDecoder().decode(buf));
   C.prep('poe1', D.poe1); C.prep('poe2', D.poe2); S.ver = D.ver; applyStatic();
   // measured PoE2 weights, when the project ships them (weights2.json); otherwise the level-curve estimate stays
-  try { const w = await fetch('weights2.json'); if (w.ok) { const j = await w.json(); C.setWeights2(j.weights, j.meta); S.w2 = j.meta; } } catch (e) {}
+  try { const w = await fetch('weights2.json?v=' + DATA_VER); if (w.ok) { const j = await w.json(); C.setWeights2(j.weights, j.meta); S.w2 = j.meta; } } catch (e) {}
   $('loading').remove(); setGame('poe1');
 }
 function fillClasses() {
