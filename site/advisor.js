@@ -1,0 +1,159 @@
+// ===== Next-currency advisor: Monte Carlo one-step lookahead =====
+(function (root) {
+'use strict';
+const C = root.Craft;
+
+// rough cost rank 1 (dirt cheap) … 5 (expensive) — for beginners, not market prices
+const COST1 = { trans: 1, alt: 1, aug: 1, regal: 2, alch: 2, chaos: 2, exalt: 4, annul: 4, scour: 1, divine: 4, fracture: 5, vchaos: 4, vexalt: 4, f_aug: 3, f_regal: 3, f_exalt: 4 };
+function cost2(id) {
+  if (/^p2_(trans|aug)$/.test(id)) return 1; if (/^p2_(trans|aug)g$/.test(id)) return 2; if (/^p2_(trans|aug)p$/.test(id)) return 3;
+  if (/^p2_(regal|chaos|exalt)$/.test(id)) return 2; if (/^p2_(regal|chaos|exalt)g$/.test(id)) return 3; if (/^p2_(regal|chaos|exalt)p$/.test(id)) return 4;
+  if (id === 'p2_alch') return 1; if (id === 'p2_annul') return 3; if (id === 'p2_fracture') return 4;
+  if (/_ess_Lesser_/.test(id)) return 1; if (/_ess_N_/.test(id)) return 2; if (/_ess_Greater_/.test(id)) return 3; if (/_ess_Perfect_|_ess_C_/.test(id)) return 4;
+  if (/_bone_Gnawed/.test(id)) return 2; if (/_bone_Preserved/.test(id)) return 3; if (/_bone_Ancient/.test(id)) return 4;
+  if (/alloy/.test(id)) return 4; return 3;
+}
+const OMEN_COST = 1.5;
+
+function famKey(mod) { return mod.type + '|' + mod.gen; }
+function metSet(it, targets, tmax) {
+  const d = C.DB[it.game]; const s = new Set();
+  for (const m of it.mods) {
+    if (!m.id) continue; const mod = d.mods[m.id]; const k = famKey(mod);
+    const tg = targets.find(t => t.key === k); if (!tg) continue;
+    const tr = C.tierOf(it, mod); if (!tr || tr.t <= (tg.tmax != null ? tg.tmax : tmax)) s.add(k);
+  }
+  return s;
+}
+// mod families that are on the item but not wanted
+// state value: targets met + credit for open slots on the sides where unmet targets live
+function stateValue(it, targets, tmax) {
+  const met = metSet(it, targets, tmax); let v = met.size;
+  const cap = it.rarity === 'normal' ? 1 : C.maxAff(it);
+  for (const side of ['p', 's']) {
+    const needN = targets.filter(t => !met.has(t.key) && t.key.endsWith('|' + side)).length; if (!needN) continue;
+    const free = Math.max(0, cap - it.mods.filter(m => m.side === side).length);
+    v += 0.35 * Math.min(needN, free);
+  }
+  return v;
+}
+function junk(it, targets) { const d = C.DB[it.game]; return it.mods.filter(m => m.id && !m.frac && !targets.some(t => t.key === famKey(d.mods[m.id]))); }
+
+function mk(id, label, cost, run, info, extra) { return Object.assign({ id, label, cost, run }, info || {}, extra || {}); }
+function actCand(id, omens = []) {
+  const a = C.A[id]; if (!a) return null;
+  const om = C.OMENS2.filter(o => omens.includes(o[0]));
+  const label = a.ko + (om.length ? ' + ' + om.map(o => '징조: ' + o[1]).join(' + ') : '');
+  const base = a.game === 'poe1' ? (COST1[id] || 3) : cost2(id);
+  const consume = [[a.en, 1], ...om.map(o => ['Omen of ' + o[2], 1])];
+  return mk(id + (omens.length ? '+' + omens.join('+') : ''), label, base + omens.length * OMEN_COST,
+    w => a.run(w, { omens: new Set(omens) }), { kind: 'action', actId: id, omens, consume, labelEn: a.en + (om.length ? ' + ' + om.map(o => 'Omen of ' + o[2]).join(' + ') : ''), labelKo: label }, { en: a.en });
+}
+
+function candidates(it, targets, S) {
+  const g = it.game; const d = C.DB[g]; const out = [];
+  const need = targets.filter(t => !metSet(it, targets, S.tmax).has(t.key));
+  const needSides = new Set(need.map(t => t.key.split('|')[1]));
+  const push = c => c && out.push(c);
+  if (g === 'poe1') {
+    ['trans', 'alt', 'aug', 'regal', 'alch', 'chaos', 'exalt', 'annul', 'scour', 'f_aug', 'f_regal', 'f_exalt', 'vchaos', 'fracture'].forEach(id => push(actCand(id)));
+    // essences whose guaranteed mod is one of the needed families (best tier per family)
+    const cls = it.base.cls; const best = {};
+    for (const e of d.ess) { const mid = e[3][cls]; const mod = mid && d.mods[mid]; if (!mod) continue; const k = famKey(mod); if (!need.some(t => t.key === k)) continue; if (!best[k] || e[1] > best[k][1]) best[k] = e; }
+    for (const e of Object.values(best)) out.push(mk('ess:' + e[0], e[0], e[1] >= 7 ? 4 : e[1] >= 6 ? 3 : 2, w => C.applyPoe1Essence(w, e), { kind: 'ess', ess: e[0], consume: [[e[0], 1]] }));
+    // fossils pushing the needed tags
+    const ntags = new Set(); for (const t of need) { const m = d.modList.find(x => famKey(x) === t.key); if (m) m.itags.forEach(x => ntags.add(x)); }
+    for (const f of d.fos) { if (Object.keys(f.p).some(t => ntags.has(t)) && !Object.keys(f.q).some(t => ntags.has(t))) out.push(mk('fos:' + f.n, f.n + ' + Primitive Chaotic Resonator', 3, w => C.applyFossils(w, [f]), { kind: 'fos', fos: [f.n], consume: [[f.n, 1], ['Primitive Chaotic Resonator', 1]] })); }
+    for (const [t, ko] of C.HARVEST_TAGS) if (ntags.has(t)) out.push(mk('hv:' + t, `Horticrafting: reforge with ${t}`, 3, w => C.harvestReforge(w, t), { kind: 'hv', tag: t, consume: C.harvestCost('tag', t), labelKo: `하베스트 ${ko} 재련` }));
+    // bench craft exactly a needed family (deterministic)
+    const bo = C.benchOptions(it);
+    const seen = new Set();
+    for (const o of bo.slice().sort((a, b) => b.mod.req - a.mod.req)) { const k = famKey(o.mod); if (!need.some(t => t.key === k) || seen.has(k)) continue; if (o.mod.req > it.ilvl) continue; seen.add(k); out.push(mk('bench:' + o.mod.id, `Bench: ${o.mod.text.replace(/\n/g, ' / ')}`, 1, w => C.benchCraft(w, o.mod.id), { kind: 'bench', mid: o.mod.id, note: o.cost, consume: root.Prices ? root.Prices.parseCost(o.cost) : [], labelKo: `벤치 제작: ${o.mod.text.replace(/\n/g, ' / ')}` })); }
+    if (it.mods.some(m => m.crafted)) push(actCand('bench_rm'));
+  } else {
+    for (const s of ['', 'g', 'p']) { push(actCand('p2_trans' + s)); push(actCand('p2_aug' + s)); push(actCand('p2_regal' + s)); push(actCand('p2_chaos' + s)); push(actCand('p2_exalt' + s)); }
+    push(actCand('p2_alch'));
+    // omen variants aimed at the missing side
+    for (const s of ['', 'g', 'p']) {
+      if (needSides.has('p')) { push(actCand('p2_exalt' + s, ['sin_exalt'])); push(actCand('p2_regal' + s, ['sin_coro'])); }
+      if (needSides.has('s')) { push(actCand('p2_exalt' + s, ['dex_exalt'])); push(actCand('p2_regal' + s, ['dex_coro'])); }
+    }
+    const jk = junk(it, targets);
+    if (jk.some(m => m.side === 'p')) { push(actCand('p2_chaos', ['sin_eras'])); push(actCand('p2_annul', ['sin_annul'])); }
+    if (jk.some(m => m.side === 's')) { push(actCand('p2_chaos', ['dex_eras'])); push(actCand('p2_annul', ['dex_annul'])); }
+    push(actCand('p2_annul')); push(actCand('p2_chaos', ['whittling']));
+    if (it.mods.some(m => m.desec)) push(actCand('p2_annul', ['light']));
+    push(actCand('p2_fracture'));
+    // essences / alloys that hit a needed family
+    for (const a of Object.values(C.A)) {
+      if (a.game !== 'poe2' || !a.essSpec) continue;
+      const ms = C.essMatch(it, a.essSpec); if (!ms.some(m => need.some(t => t.key === famKey(m)))) continue;
+      push(actCand(a.id));
+      if (/Perfect|_C_|alloy/.test(a.id)) { if (jk.some(m => m.side === 'p')) push(actCand(a.id, ['sin_crys'])); if (jk.some(m => m.side === 's')) push(actCand(a.id, ['dex_crys'])); }
+    }
+    for (const a of Object.values(C.A)) if (a.game === 'poe2' && /p2_bone_/.test(a.id)) { push(actCand(a.id)); if (needSides.has('s')) push(actCand(a.id, ['dex_necro'])); if (needSides.has('p')) push(actCand(a.id, ['sin_necro'])); }
+  }
+  return out;
+}
+
+// price-aware cost: 0.3·log10(1 + price as % of a Divine); falls back to the rough rank
+let COST_K = 0.8;
+function costPenalty(game, c) {
+  const P = root.Prices; if (!P || !c.consume) return 0.12 * c.cost;
+  let v = 0; for (const [k, q] of c.consume) v += q * P.price(game, k);
+  return COST_K * Math.log10(1 + v / P.divine(game) * 100);
+}
+// Evaluate all candidates (sync). Returns sorted list with stats.
+function evaluateOne(item, targets, tmax, before, v0, c, N) {
+  let hitAll = 0, lost = 0, gain = 0, gv = 0, sumMet = 0, hidden = 0, bad = 0, lockJunk = 0, lockT = 0;
+  const d = C.DB[item.game]; const hadFrac = item.mods.some(m => m.frac);
+  for (let i = 0; i < N; i++) {
+    const w = C.clone(item); w.base = item.base;
+    try { c.run(w); } catch (e) { bad++; continue; }
+    const after = metSet(w, targets, tmax);
+    if (!hadFrac) { const f = w.mods.find(m => m.frac && m.id); if (f) { const mod = d.mods[f.id]; if (targets.some(t => t.key === mod.type + '|' + mod.gen)) lockT++; else lockJunk++; } }
+    if (after.size === targets.length) hitAll++;
+    if ([...before].some(k => !after.has(k))) lost++;
+    gain += after.size - before.size; sumMet += after.size; gv += stateValue(w, targets, tmax) - v0;
+    if (w.mods.some(m => !m.id)) hidden++;
+  }
+  const n = N - bad || 1;
+  const r = { c, pAll: hitAll / n, pLose: lost / n, gain: gain / n, gv: gv / n, met: sumMet / n, pHidden: hidden / n, pLockJunk: lockJunk / n, pLockT: lockT / n };
+  r.score = r.gv + 2 * r.pAll - 1.6 * r.pLose - costPenalty(item.game, c) - 1.5 * r.pLockJunk + 0.5 * r.pLockT + (r.pHidden ? 0.15 * (targets.length - before.size > 0 ? 1 : 0) : 0);
+  return r;
+}
+function prepare(item, targets, tmax) {
+  const before = metSet(item, targets, tmax); const v0 = stateValue(item, targets, tmax);
+  let cands = candidates(item, targets, { tmax });
+  cands = cands.filter(c => { const w = C.clone(item); w.base = item.base; try { c.run(w); return true; } catch (e) { if (e instanceof C.CraftErr) return false; throw e; } });
+  return { before, v0, cands };
+}
+function finish(res, before, targets) {
+  res.sort((a, b) => b.score - a.score);
+  const done = before.size === targets.length;
+  if (done) res.forEach(r => r.score -= 5 * (r.pLose > 0 ? 1 : 0));
+  if (done) res.sort((a, b) => b.score - a.score);
+  return { before: before.size, total: targets.length, list: res, done };
+}
+function evaluateSync(item, targets, opts = {}) {
+  const tmax = opts.tmax || 99, N = opts.trials || 40; const seed = C.getSeed(); const k0 = COST_K; if (opts.costK != null) COST_K = opts.costK;
+  const { before, v0, cands } = prepare(item, targets, tmax);
+  const res = cands.map(c => evaluateOne(item, targets, tmax, before, v0, c, N)); COST_K = k0;
+  C.setSeed(seed ^ 0x2c1b3c6d);
+  return finish(res, before, targets);
+}
+async function advise(item, targets, opts = {}) {
+  const tmax = opts.tmax || 99; const N = opts.trials || 300; const seed = C.getSeed();
+  const { before, v0, cands } = prepare(item, targets, tmax);
+  const res = []; let done = 0;
+  for (const c of cands) {
+    res.push(evaluateOne(item, targets, tmax, before, v0, c, N));
+    if (++done % 4 === 0 && opts.onProgress) { opts.onProgress(done / cands.length); await new Promise(r => setTimeout(r, 0)); }
+  }
+  C.setSeed(seed ^ 0x5bd1e995);
+  return finish(res, before, targets);
+}
+function needCount(it, targets, before) { return targets.length - before.size > 0 ? 1 : 0; }
+
+root.Advisor = { advise, evaluateSync, metSet, stateValue };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,27 @@
+name: Build Windows app
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci || npm install
+        working-directory: desktop
+      - run: npm run build:win
+        working-directory: desktop
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path "desktop/out/PoE Crafting Simulator-win32-x64" -DestinationPath PoE-Crafting-Simulator-win64.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: PoE-Crafting-Simulator-win64, path: PoE-Crafting-Simulator-win64.zip }
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with: { files: PoE-Crafting-Simulator-win64.zip }

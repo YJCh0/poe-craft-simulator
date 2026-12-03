@@ -1,0 +1,24 @@
+name: Daily prices
+on:
+  schedule:
+    - cron: '23 1 * * *'   # every day 01:23 UTC (10:23 KST)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: prices, cancel-in-progress: false }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/collect.mjs
+      - name: Commit snapshot
+        run: |
+          git config user.name "price-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "prices: $(date -u +%F)"
+          git push

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE Crafting Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a crafting bench in a dim hideout — focused, tactile, game-literate
+   IDEA: the in-game item tooltip + currency stash tab
+   PICTURE: the live item tooltip, large, updating with every orb
+   COLOUR and TYPE: soot black, aged gold, PoE rarity colours; Cinzel for names, Noto Sans KR body
+   LAYOUT: tooltip left, stash/currency right; stacks on phone as tooltip, currency, tools */
+:root{color-scheme:dark;--bg:#0e0c0a;--panel:#17130f;--panel2:#1f1a14;--line:#3a3024;--gold:#c8aa6e;--gold2:#e9d39b;--ink:#e6dccb;--dim:#9c8f7b;
+--magic:#8888ff;--rare:#ffff77;--normal:#c8c8c8;--frac:#a29162;--craft:#b4b4ff;--desec:#c59bff;--corr:#d20000;--veil:#ff9f6e;--good:#7fd17f;--bad:#ff7070}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 30% -10%,#2a1f14 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.cinzel{font-family:Cinzel,"Noto Sans KR",serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px max(4vw,14px);border-bottom:1px solid var(--line);background:#0b0907}
+h1{margin:0;font-size:clamp(20px,3vw,28px);color:var(--gold2);letter-spacing:.5px}
+.sub{color:var(--dim);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--gold);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;color:var(--gold);border:0;padding:10px 18px;font:600 15px Cinzel,serif;min-height:44px;cursor:pointer}
+.seg button.on{background:var(--gold);color:#140f08}
+main{max-width:1320px;margin:0 auto;padding:16px max(3vw,12px) 60px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--gold)}
+label{font-size:13px;color:var(--dim);display:block;margin-bottom:4px}
+select,input{width:100%;background:#0d0b09;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:16px "Noto Sans KR",sans-serif;min-height:44px}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.btn{background:linear-gradient(#2b2219,#1c1610);color:var(--gold2);border:1px solid #5a4830;border-radius:6px;padding:8px 10px;min-height:44px;font:500 14px "Noto Sans KR",sans-serif;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--gold)}.btn:active{transform:translateY(1px)}
+.btn small{display:block;color:var(--dim);font-size:11px;line-height:1.2}
+.btn.pri{background:var(--gold);color:#140f08;border-color:var(--gold);text-align:center;font-weight:700}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+/* item tooltip */
+.tip{border:1px solid #6b5a3c;background:rgba(0,0,0,.85);text-align:center;margin-top:12px;box-shadow:0 0 0 1px #000,0 10px 30px rgba(0,0,0,.6)}
+.tip .hd{padding:10px 8px;font:700 19px Cinzel,serif;line-height:1.25;border-bottom:1px solid #4a3d29}
+.tip.normal .hd{color:var(--normal);background:linear-gradient(#3a3a3a,#1e1e1e)}
+.tip.magic .hd{color:var(--magic);background:linear-gradient(#22224a,#111126)}
+.tip.rare .hd{color:var(--rare);background:linear-gradient(#4a3f14,#231d08)}
+.tip .sec{padding:8px 12px;border-bottom:1px solid #2e261a;font-size:14px}
+.tip .meta{color:var(--dim);font-size:12.5px}
+.ml{display:flex;gap:8px;align-items:flex-start;justify-content:center;padding:2px 0;white-space:pre-line;color:var(--magic)}
+.ml .tg{flex:none;font:600 10.5px/1.6 "Noto Sans KR";color:#000;border-radius:3px;padding:0 5px;margin-top:2px}
+.tg.p{background:#c8aa6e}.tg.s{background:#8fb2d6}.tg.i{background:#777}
+.ml.imp{color:#8888ff}.ml.frac{color:var(--frac)}.ml.craft{color:var(--craft)}.ml.desec{color:var(--desec)}.ml.veil{color:var(--veil)}.ml.corrimp{color:var(--corr)}.ml.lock{text-decoration:underline dotted}
+.ai{border-color:#6b5a3c;background:linear-gradient(#1d1710,#15110c)}
+.rec{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;background:#120f0c}
+.rec.best{border-color:var(--gold)}
+.rec h4{margin:0 0 4px;font:600 15px "Noto Sans KR";color:var(--gold2)}
+.stats{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;margin:4px 0 8px}
+.stats span{background:#0d0b09;border:1px solid var(--line);border-radius:4px;padding:2px 7px}
+.stats .g{color:var(--good)}.stats .b{color:var(--bad)}
+.prog{height:6px;background:#2a2015;border-radius:3px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.aitext{white-space:pre-wrap;font-size:14.5px;line-height:1.6;margin-top:10px;padding:10px;border-left:3px solid var(--gold);background:#120f0c;border-radius:0 6px 6px 0}
+textarea{width:100%;background:#0d0b09;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:16px "Noto Sans KR",sans-serif;min-height:64px;resize:vertical}
+.ml button{background:none;border:1px dashed currentColor;color:inherit;border-radius:4px;padding:4px 8px;cursor:pointer;font:inherit;min-height:36px}
+.flags{color:var(--corr);font-weight:700;padding:6px}
+.tierT{color:var(--dim);font-size:11px;flex:none;margin-top:3px}
+.tierT.t1{color:#ffcf5a}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toolbar .btn{text-align:center;flex:1 1 90px}
+.msg{min-height:22px;margin-top:8px;font-size:14px}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:6px 14px;min-height:38px;font:500 14px "Noto Sans KR";cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--gold2);background:#2a2015}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#120f0c;color:var(--ink);border-radius:16px;padding:6px 11px;font-size:13px;cursor:pointer;min-height:36px}
+.chip.on{border-color:var(--gold);background:#3a2c15;color:var(--gold2)}
+.chip small{color:var(--dim);font-size:11px;margin-left:4px}
+.note{color:var(--dim);font-size:13px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px 6px;border-bottom:1px solid #2a2219;text-align:left;vertical-align:top}
+th{color:var(--gold);font-weight:500}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:5px;background:#3a2c15;border-radius:3px;margin-top:3px}.bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.scroll{overflow-x:auto}
+.log{max-height:240px;overflow:auto;font-size:13px}
+.log div{padding:3px 0;border-bottom:1px solid #221b13}
+.log .e{color:var(--bad)}
+.cnt{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--dim)}
+.cnt span{background:#120f0c;border:1px solid var(--line);border-radius:4px;padding:2px 7px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--gold);border-radius:10px;max-width:min(560px,94vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{margin:0 0 10px;font:700 17px Cinzel,serif;color:var(--gold2)}
+.opt{display:block;width:100%;margin:8px 0;white-space:pre-line;text-align:center;color:var(--desec)}
+.span2{grid-column:1/-1}
+details summary{cursor:pointer;color:var(--gold);font-weight:500;min-height:32px}
+.notes li{margin:4px 0;font-size:14px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9;font:600 18px Cinzel,serif;color:var(--gold)}
+.stack2{display:flex;flex-direction:column;gap:18px}
+.ico{vertical-align:middle;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.btn .ic{display:flex;gap:8px;align-items:center}.btn .ic>span{min-width:0}
+.langb{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:8px 12px;min-height:44px;font:500 14px "Noto Sans KR";cursor:pointer}
+.hdr-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.evtot{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:10px 0}
+.evtot b{font:700 clamp(22px,4vw,30px) Cinzel,serif;color:var(--gold2)}
+.pr td input{width:110px;min-height:34px;padding:4px 6px;font-size:14px;text-align:right}
+.est{color:var(--dim);font-size:11px}
+.mk td{padding:5px 4px;vertical-align:middle}.mk tr[data-mk]{cursor:pointer}.mk tr.on{background:rgba(201,162,90,.12)}
+.up{color:#7fc37a}.dn{color:#e07a6a}.lay{font-size:10px;padding:1px 5px;border-radius:6px;border:1px solid var(--line);color:var(--dim);margin-left:4px}.lay.market{color:#7fc37a;border-color:#4d7a49}.lay.manual{color:#e8c46a;border-color:#8a7136}
+#mktChart svg{width:100%;height:auto;display:block;margin-top:8px}
+td .ico{margin-right:6px}
+</style>
+</head>
+<body>
+<div id="loading"><div><span data-i18n="loading"></span> <span id="lp"></span></div></div>
+<header>
+  <div><h1 data-i18n="title"></h1><div class="sub" id="ver" data-i18n="sub"></div></div>
+  <div class="hdr-r"><button class="langb" id="langBtn"></button><div class="seg" role="tablist"><button id="g1" class="on">PoE 1</button><button id="g2">PoE 2</button></div></div>
+</header>
+<main>
+  <div class="stack2">
+    <section class="card">
+      <h2 data-i18n="base"></h2>
+      <div class="row">
+        <div><label for="cls" data-i18n="itemClass"></label><select id="cls"></select></div>
+        <div><label for="ilvl" data-i18n="ilvl"></label><input id="ilvl" type="number" min="1" max="100" value="86"></div>
+      </div>
+      <div style="margin-top:10px"><label for="base" data-i18n="baseType"></label><select id="base"></select></div>
+      <div id="inflBox" style="margin-top:10px"><label data-i18n="infl"></label><div class="chips" id="infl"></div></div>
+      <div class="toolbar"><button class="btn pri" id="newBtn" data-i18n="newItem"></button></div>
+      <div id="tip"></div>
+      <div class="toolbar">
+        <button class="btn sm" id="undo" data-i18n="undo"></button>
+        <button class="btn sm" id="lockBtn"></button>
+        <button class="btn sm" id="copyBtn" data-i18n="copy"></button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+    <section class="card ai">
+      <h2 data-i18n="aiH"></h2>
+      <p class="note" data-i18n="aiIntro"></p>
+      <label for="aiWish" data-i18n="wish"></label>
+      <textarea id="aiWish"></textarea>
+      <div class="toolbar"><button class="btn sm" id="aiGoal" data-i18n="aiGoal"></button></div>
+      <label style="margin-top:6px" data-i18n="curTargets"></label>
+      <div class="chips" id="targets2"></div>
+      <div class="toolbar"><button class="btn pri" id="recBtn" data-i18n="recBtn"></button></div>
+      <div class="prog" id="recProg" hidden><i></i></div>
+      <div id="recOut"></div>
+      <div class="aitext" id="aiText" hidden></div>
+      <p class="note" id="aiAvail"></p>
+    </section>
+    <section class="card">
+      <h2 data-i18n="evH"></h2>
+      <p class="note" data-i18n="evIntro"></p>
+      <div class="row">
+        <div class="span2"><label for="evMethod" data-i18n="evMethod"></label><select id="evMethod"></select></div>
+        <div><label for="evRuns" data-i18n="evRuns"></label><input id="evRuns" type="number" value="40" min="5" max="500"></div>
+      </div>
+      <div class="toolbar"><button class="btn pri" id="evGo" data-i18n="evGo"></button><button class="btn" id="evCmp" data-i18n="evCmp"></button></div>
+      <div class="prog" id="evProg" hidden><i></i></div>
+      <div id="evOut"></div>
+    </section>
+    <section class="card">
+      <h2 data-i18n="slotH"></h2>
+      <p class="note" data-i18n="slotNote"></p>
+      <div class="toolbar"><button class="btn sm" id="slotSave" data-i18n="slotSave"></button><button class="btn sm" id="slotSwap" data-i18n="slotSwap"></button><button class="btn sm" id="slotClr" data-i18n="slotClr"></button></div>
+      <div id="slotView" class="note"></div>
+    </section>
+    <section class="card">
+      <h2 data-i18n="autoH"></h2>
+      <div class="row">
+        <div><label for="autoAct" data-i18n="autoAct"></label><select id="autoAct"></select></div>
+        <div><label for="autoMax" data-i18n="autoMax"></label><input id="autoMax" type="number" value="5000" min="1" max="200000"></div>
+        <div><label for="autoTier" data-i18n="tierRule"></label><select id="autoTier"></select></div>
+      </div>
+      <label style="margin-top:10px" data-i18n="targetsLbl"></label>
+      <div class="chips" id="targets"></div>
+      <div class="row" style="margin-top:8px"><div><label for="autoMode" data-i18n="cond"></label><select id="autoMode"></select></div></div>
+      <div class="toolbar"><button class="btn pri" id="autoRun" data-i18n="run"></button></div>
+      <div class="msg" id="autoMsg"></div>
+    </section>
+    <section class="card"><h2 data-i18n="usedH"></h2><div class="cnt" id="cnt"></div><h2 style="margin-top:12px" data-i18n="logH"></h2><div class="log" id="log"></div></section>
+  </div>
+  <div class="stack2">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 data-i18n="currH" style="margin:0"></h2><label style="display:flex;gap:6px;align-items:center;margin:0;min-height:36px"><input type="checkbox" id="rolesT" style="width:auto;min-height:0" checked> <span data-i18n="rolesT"></span></label></div>
+      <div class="tabs" id="cats" style="margin-top:8px"></div>
+      <div id="catBody"></div>
+    </section>
+    <section class="card" id="omenCard">
+      <h2 data-i18n="omenH"></h2>
+      <div class="chips" id="omens"></div>
+    </section>
+    <section class="card">
+      <h2 data-i18n="poolH"></h2>
+      <div class="row"><div><label for="poolSide" data-i18n="view"></label><select id="poolSide"></select></div>
+      <div><label for="poolQ" data-i18n="search"></label><input id="poolQ"></div></div>
+      <p class="note" id="poolNote"></p>
+      <div class="scroll"><table id="poolT"></table></div>
+    </section>
+    <section class="card" id="mktCard">
+      <h2 data-i18n="mktH"></h2>
+      <p class="note" id="mktStatus"></p>
+      <div class="row"><div><label for="mktDay" data-i18n="mktDay"></label><select id="mktDay"></select></div>
+      <div><label for="mktQ" data-i18n="search"></label><input id="mktQ"></div></div>
+      <div class="toolbar"><button class="btn sm pri" id="mktUpd" data-i18n="mktUpd"></button><button class="btn sm" id="mktExp" data-i18n="mktExp"></button><label class="btn sm" style="cursor:pointer"><span data-i18n="mktImp"></span><input type="file" id="mktImpF" accept=".json,application/json" hidden></label></div>
+      <div class="scroll"><table class="pr mk" id="mktT"></table></div>
+      <div id="mktChart"></div>
+    </section>
+    <section class="card">
+      <details id="pricesBox"><summary data-i18n="pricesH"></summary><p class="note" id="pricesNote"></p>
+      <details style="margin:6px 0 10px"><summary data-i18n="impH"></summary><p class="note" id="impHelp"></p><textarea id="impTxt" style="min-height:90px"></textarea><div class="toolbar"><button class="btn sm" id="impGo" data-i18n="impGo"></button></div><p class="note" id="impMsg"></p></details>
+      <div class="row"><div><input id="priceQ"></div><div><button class="btn sm" id="priceReset" data-i18n="pricesReset"></button></div></div>
+      <div class="scroll" style="max-height:420px;overflow:auto"><table class="pr" id="priceT"></table></div></details>
+    </section>
+    <section class="card">
+      <details id="guideBox"><summary data-i18n="guideH"></summary><div id="guideBody"></div></details>
+    </section>
+    <section class="card">
+      <details><summary data-i18n="notesH"></summary><div id="notes"></div></details>
+    </section>
+  </div>
+</main>
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="toolbar"><button class="btn sm" id="dlgX" data-i18n="close"></button></div></dialog>
+<script src="i18n.js"></script>
+<script src="market.js"></script>
+<script src="prices.js"></script>
+<script src="guide.js"></script>
+<script src="engine.js"></script>
+<script src="advisor.js"></script>
+<script src="ev.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

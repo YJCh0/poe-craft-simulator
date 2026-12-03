@@ -1,0 +1,6 @@
+node_modules/
+desktop/node_modules/
+desktop/out/
+desktop/site/
+*.zip
+.DS_Store

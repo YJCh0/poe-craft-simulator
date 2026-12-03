@@ -1,0 +1,16 @@
+{
+  "name": "poe-crafting-simulator",
+  "productName": "PoE Crafting Simulator",
+  "version": "1.0.0",
+  "description": "Path of Exile 1 & 2 crafting simulator with daily price tracking",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "node build.mjs --copy-only && electron .",
+    "build:win": "node build.mjs --platform=win32 --arch=x64"
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.0.1",
+    "electron": "^39.2.0"
+  }
+}

@@ -1,0 +1,707 @@
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const C = window.Craft, I = window.I18N, P = window.Prices, t = I.t, tr = I.tr;
+const S = { slot: null, lastEss: null, game: 'poe1', item: null, hist: [], omens: new Set(), fossils: [], cat: '기본', lock: false, imprint: null, used: {}, targets: [], log: [] };
+const CATS = { poe1: ['기본', '정수', '화석', '하베스트', '벤치', '베일', '엘드리치', '영향력', '재조합기', '파울본', '야수'], poe2: ['기본', '정수', '합금', '신성모독', '촉매', '룬'] };
+const ko = () => I.lang === 'ko';
+const nm = a => ko() ? a.ko : a.en;            // action display name
+const alt = a => ko() ? a.en : a.ko;           // secondary name
+const clsName = c => ko() ? (I.CLS_KO[c] || c) : (I.CLS_EN[c] || c);
+const CAT_KO = { '하베스트': '푸르미 제작소', '벤치': '제작대', '신성모독': '훼손 (뼈)', '야수': '야수 제작' };
+const catName = c => ko() ? (CAT_KO[c] || c) : (I.CAT[c] || c);
+const pct = x => x <= 0 ? '0%' : x < 0.001 ? '<0.1%' : (x * 100).toFixed(x < 0.1 ? 1 : 0) + '%';
+const ic = k => P.icon(k);
+
+// ---------- static text ----------
+function applyStatic() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $('langBtn').textContent = t('langBtn'); $('lockBtn').innerHTML = ic("Hinekora's Lock") + ' ' + esc(t('lock')); $('lockBtn').title = t('lockTip');
+  $('aiWish').placeholder = t('wishPh'); $('poolQ').placeholder = t('searchPh'); $('priceQ').placeholder = t('priceSearch');
+  const tv = $('autoTier').value || '2';
+  $('autoTier').innerHTML = `<option value="99">${esc(t('anyTier'))}</option>` + [1, 2, 3].map(n => `<option value="${n}">${esc(n === 1 ? 'T1' : t('tWithin', { n }))}</option>`).join(''); $('autoTier').value = tv;
+  const am = $('autoMode').value || 'all'; $('autoMode').innerHTML = `<option value="all">${esc(t('condAll'))}</option><option value="any">${esc(t('condAny'))}</option>`; $('autoMode').value = am;
+  const ps = $('poolSide').value || 'all'; $('poolSide').innerHTML = `<option value="all">${esc(t('both'))}</option><option value="p">${esc(t('prefix'))}</option><option value="s">${esc(t('suffix'))}</option>`; $('poolSide').value = ps;
+  if (S.ver) $('ver').textContent = t('dataVer', { a: S.ver.poe1, b: S.ver.poe2 });
+  $('aiAvail').textContent = SAMPLE ? t('aiOk') : t('aiNo');
+  $('rolesT').checked = SHOW_ROLES;
+}
+$('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
+
+async function load() {
+  applyStatic();
+  const r = await fetch('data.json'); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
+  for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; $('lp').textContent = (got / 1e6).toFixed(1) + ' MB' + (total ? ' / ' + (total / 1e6).toFixed(1) + ' MB' : ''); }
+  const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
+  const D = JSON.parse(new TextDecoder().decode(buf));
+  C.prep('poe1', D.poe1); C.prep('poe2', D.poe2); S.ver = D.ver; applyStatic();
+  $('loading').remove(); setGame('poe1');
+}
+function fillClasses() {
+  const d = C.DB[S.game]; const cls = Object.keys(d.byCls).sort((a, b) => clsName(a).localeCompare(clsName(b), I.lang));
+  $('cls').innerHTML = cls.map(c => `<option value="${esc(c)}">${esc(clsName(c))}</option>`).join('');
+}
+function setGame(g) {
+  S.game = g; S.item = null; S.slot = null; S.hist = []; S.omens.clear(); S.fossils = []; S.cat = '기본'; S.targets = []; S.used = {}; S.log = [];
+  $('g1').classList.toggle('on', g === 'poe1'); $('g2').classList.toggle('on', g === 'poe2');
+  $('inflBox').style.display = g === 'poe1' ? '' : 'none'; $('omenCard').style.display = g === 'poe2' ? '' : 'none';
+  fillClasses(); const d = C.DB[g]; $('cls').value = d.byCls['Body Armour'] ? 'Body Armour' : Object.keys(d.byCls)[0];
+  $('ilvl').value = g === 'poe1' ? 86 : 82;
+  fillBases(); renderInfl(); renderOmens(); newItem(); renderCats(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); $('evOut').innerHTML = '';
+  autoUpdate(g);
+}
+function fillBases() {
+  const list = C.DB[S.game].byCls[$('cls').value] || [];
+  $('base').innerHTML = list.map(b => `<option value="${esc(b.name)}">${esc(b.name)} (Lv ${b.lvl})</option>`).join('');
+  $('base').value = list.length ? list[list.length - 1].name : '';
+}
+function renderInfl() { const cur = S.inflSel || []; $('infl').innerHTML = Object.keys(C.INFL_NAMES).map(k => `<button class="chip ${cur.includes(k) ? 'on' : ''}" data-k="${k}">${C.INFL_NAMES[k]}</button>`).join(''); }
+$('infl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; S.inflSel = S.inflSel || []; if (S.inflSel.includes(k)) S.inflSel = S.inflSel.filter(x => x !== k); else if (S.inflSel.length < 2) S.inflSel.push(k); renderInfl(); };
+function newItem() {
+  const name = $('base').value; if (!name) return;
+  S.item = C.newItem(S.game, name, Math.max(1, Math.min(100, +$('ilvl').value || 1)), S.game === 'poe1' ? [...(S.inflSel || [])] : []);
+  S.hist = []; S.lockPreview = null; setMsg(''); $('recOut').innerHTML = ''; $('aiText').hidden = true; $('evOut').innerHTML = '';
+  addLog(t('newItemLog', { n: name, l: S.item.ilvl })); render();
+}
+$('g1').onclick = () => setGame('poe1'); $('g2').onclick = () => setGame('poe2');
+$('cls').onchange = () => { fillBases(); newItem(); renderCats(); };
+$('base').addEventListener('change', () => renderCats()); $('base').onchange = newItem; $('ilvl').onchange = newItem; $('newBtn').onclick = newItem;
+
+// ---------- item tooltip ----------
+function tierTag(it, m) { const mod = C.DB[it.game].mods[m.id]; if (!mod) return ''; const tt = C.tierOf(it, mod); return tt ? `<span class="tierT ${tt.t === 1 ? 't1' : ''}">T${tt.t}</span>` : ''; }
+function tipHTML(it) {
+  const rar = it.rarity; const prot = C.protectedSet(it);
+  let h = `<div class="tip ${rar}"><div class="hd">${rar === 'rare' ? `<div>${esc(t('rare'))}</div>` : rar === 'magic' ? `<div>${esc(t('magic'))}</div>` : ''}${esc(it.base.name)}</div>`;
+  const meta = [clsName(it.base.cls), t('ilvlMeta', { n: it.ilvl })];
+  if ((it.infl || []).length) meta.push(t('inflMeta', { x: it.infl.map(k => C.INFL_NAMES[k]).join(' + ') }));
+  if (it.quality && it.quality.tag) meta.push(t('quality', { v: it.quality.val, t: it.quality.tag }));
+  if (it.sockets) meta.push(t('sockets', { n: it.sockets }) + ((it.runes || []).length ? ' — ' + it.runes.map(r => I18N.lang === 'ko' ? C.RUNES2[r][1] : C.RUNES2[r][0]).join(', ') : ''));
+  if ((it.runes || []).includes('serle') && it.rarity === 'rare') meta.push(t('affixCap', { p: C.maxAff(it, 'p'), s: C.maxAff(it, 's') }));
+  h += `<div class="sec meta">${esc(meta.join(' · '))}</div>`;
+  if (it.imps.length) h += `<div class="sec">${it.imps.map(m => `<div class="ml imp ${m.corr ? 'corrimp' : ''}"><span class="tg i">${esc(m.eld === 'X' ? t('exarch') : m.eld === 'E' ? t('eater') : m.corr ? t('corrImp') : t('impl'))}</span>${esc(C.modText(it, m))}</div>`).join('')}</div>`;
+  const order = it.mods.map((m, i) => ({ m, i })).sort((a, b) => (a.m.side > b.m.side ? 1 : -1));
+  h += `<div class="sec">${order.length ? order.map(({ m, i }) => {
+    const cls = m.frac ? 'frac' : m.crafted ? 'craft' : (m.desec || m.hiddenD) ? 'desec' : (m.veiled || m.unveiled) ? 'veil' : '';
+    const tag = `<span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>`;
+    if (!m.id) { const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `<div class="ml ${cls}">${tag}<button data-rev="${i}">${esc(lbl)}</button></div>`; }
+    const extra = [m.frac ? t('fractured') : '', m.crafted ? (m.ess ? t('essence') : t('crafted')) : '', m.desec ? t('desec') : '', m.unveiled ? t('veiledT') : '', prot.has(i) ? t('protectedT') : '', m.mult ? '×' + m.mult : ''].filter(Boolean).join('·');
+    return `<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${tag}<span>${esc(C.modText(it, m))}${extra ? ` <span class="tierT">(${esc(extra)})</span>` : ''}</span>${tierTag(it, m)}</div>`;
+  }).join('') : `<div class="meta">${esc(t('noMods'))}</div>`}</div>`;
+  if (it.corrupted || it.sanctified) h += `<div class="flags">${it.corrupted ? esc(t('corrupted')) : ''} ${it.sanctified ? `<span style="color:#ffd56b">${esc(t('sanctified'))}</span>` : ''}</div>`;
+  return h + '</div>';
+}
+function render() { const it = S.item; if (!it) return; $('tip').innerHTML = tipHTML(it); $('lockBtn').classList.toggle('pri', S.lock); renderPool(); renderCnt(); }
+$('tip').onclick = e => { const b = e.target.closest('[data-rev]'); if (b) openReveal(+b.dataset.rev); };
+function setMsg(s, cls) { $('msg').textContent = s; $('msg').className = 'msg ' + (cls || ''); }
+function addLog(s, err) { S.log.unshift({ s, err }); S.log = S.log.slice(0, 200); $('log').innerHTML = S.log.map(x => `<div class="${x.err ? 'e' : ''}">${esc(x.s)}</div>`).join(''); }
+function renderCnt() {
+  const g = S.game; const ent = Object.entries(S.used).sort((a, b) => b[1] * P.price(g, b[0]) - a[1] * P.price(g, a[0]));
+  if (!ent.length) { $('cnt').innerHTML = `<span>${esc(t('none'))}</span>`; return; }
+  let tot = 0; ent.forEach(([k, v]) => tot += v * P.price(g, k));
+  $('cnt').innerHTML = ent.map(([k, v]) => `<span>${ic(k)} ${esc(k)} × ${v.toLocaleString()}</span>`).join('') + `<span style="color:var(--gold2)">${esc(t('usedTotal', { v: P.fmt(g, tot) }))}</span>`;
+}
+
+// ---------- apply ----------
+// consume: list of [priceKey, qty]
+function apply(label, fn, opts = {}) {
+  const it = S.item; const before = C.clone(it); before.base = it.base; const seed = C.getSeed();
+  const ctx = { omens: S.omens, imprint: S.imprint, slot: S.slot };
+  const work = C.clone(it); work.base = it.base;
+  try { fn(work, ctx); } catch (e) { C.setSeed(seed); if (e instanceof C.CraftErr) { const m = tr(e.message); setMsg(m, 'err'); addLog(`${label}: ${m}`, true); return false; } throw e; }
+  if (ctx.replace) { Object.assign(work, ctx.replace); work.base = ctx.replace.base || it.base; }
+  if (S.lock && !opts.noLock) { const after = C.getSeed(); C.setSeed(seed); S.lockPreview = { label, work, ctx, after, consume: opts.consume }; showForesee(); return false; }
+  commit(label, work, ctx, before, opts.consume); return true;
+}
+function commit(label, work, ctx, before, consume) {
+  S.hist.push(before); if (S.hist.length > 80) S.hist.shift();
+  if (ctx.destroy) work = C.newItem(S.game, S.item.base.name, S.item.ilvl, S.item.infl);
+  if (ctx.consumeSlot) S.slot = null;
+  S.item = work; if (ctx.setImprint) S.imprint = ctx.setImprint;
+  const om = (ctx.used || []); om.forEach(o => S.omens.delete(o));
+  for (const [k, q] of (consume || [[label, 1]])) S.used[k] = (S.used[k] || 0) + q;
+  om.forEach(o => { const k = omenKey(o); S.used[k] = (S.used[k] || 0) + 1; });
+  S.lock = !!ctx.setLock;
+  const note = ctx.note ? tr(ctx.note) : '';
+  setMsg(note || t('used', { x: label }), ctx.destroy ? 'err' : 'ok'); addLog(label + (note ? ' → ' + note : '')); renderOmens(); render(); renderSlot(); if (['신성모독', '베일', '야수'].includes(S.cat)) renderCats();
+}
+function showForesee() {
+  const p = S.lockPreview;
+  dlg(t('foreseeH'), `<p class="note">${esc(t('foreseeP', { x: p.label }))}</p>${tipHTML(p.work)}<div class="toolbar"><button class="btn pri" id="fsOk">${esc(t('foreseeOk'))}</button></div>`);
+  $('fsOk').onclick = () => { C.setSeed(p.after); const before = C.clone(S.item); before.base = S.item.base; S.lockPreview = null; $('dlg').close(); commit(p.label, p.work, p.ctx, before, p.consume); };
+}
+$('lockBtn').onclick = () => { S.lock = !S.lock; setMsg(S.lock ? t('lockOn') : '', 'ok'); render(); };
+$('undo').onclick = () => { if (!S.hist.length) return; S.item = S.hist.pop(); setMsg(t('undone'), 'ok'); render(); };
+$('copyBtn').onclick = async () => { const it = S.item; const s = [it.base.name, ...it.imps.map(m => C.modText(it, m)), '--------', ...it.mods.map(m => m.id ? C.modText(it, m) : '(hidden)')].join('\n'); try { await navigator.clipboard.writeText(s); setMsg(t('copied'), 'ok'); } catch (e) { setMsg(t('copyBlocked'), 'err'); } };
+
+// ---------- stash ----------
+function renderSlot() { const b = S.slot; $('slotView').innerHTML = b ? `<b>${esc(b.base.name)}</b> · ${esc(t(b.rarity + 'R'))}${(b.infl || []).length ? ' · ' + b.infl.map(k => C.INFL_NAMES[k]).join('+') : ''}<br>${b.mods.map(m => m.id ? esc(C.modText(b, m)).replace(/\n/g, ' / ') : '(hidden)').join('<br>')}` : esc(t('empty')); }
+$('slotSave').onclick = () => { S.slot = C.clone(S.item); S.slot.base = S.item.base; renderSlot(); };
+$('slotSwap').onclick = () => { if (!S.slot) return; const a = S.item; S.item = S.slot; S.slot = a; render(); renderSlot(); renderCats(); };
+$('slotClr').onclick = () => { S.slot = null; renderSlot(); };
+
+// ---------- dialog / reveal ----------
+function dlg(title, body) { $('dlgT').textContent = title; $('dlgB').innerHTML = body; if (!$('dlg').open) $('dlg').showModal(); }
+$('dlgX').onclick = () => $('dlg').close();
+const isTarget = (g, id) => { const m = C.DB[g].mods[id]; return m && S.targets.some(x => x.key === m.type + '|' + m.gen); };
+function optCard(it, id, exSet) {
+  const d = C.DB[it.game]; const m = d.mods[id]; const tt = C.tierOf(it, m); const ex = exSet.has(id); const tgt = isTarget(it.game, id);
+  return `<button class="btn opt" data-pick="${esc(id)}" style="text-align:left;${tgt ? 'border-color:var(--good);' : ''}">
+    <span style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px"><span class="tg ${m.gen}" style="font-size:10px;padding:0 5px;border-radius:3px;color:#000">${esc(m.gen === 'p' ? t('pfx') : t('sfx'))}</span>${it.game === 'poe2' ? `<span class="stats" style="margin:0"><span style="color:${ex ? 'var(--desec)' : 'var(--dim)'}">${esc(ex ? t('exclusive') : t('regular'))}</span></span>` : ''}${tt ? `<span class="tierT">T${tt.t}</span>` : ''}${tgt ? `<span style="color:var(--good);font-size:12px">★ ${esc(t('isTarget'))}</span>` : ''}</span>
+    <span style="color:var(--desec);white-space:pre-line">${esc(m.text)}</span>${m.name ? `<small>${esc(m.name)}</small>` : ''}</button>`;
+}
+function openReveal(idx, keep) {
+  const it = S.item; const m = it.mods[idx];
+  const opts = keep || C.revealOptions(it, idx);
+  if (!opts.length) { setMsg(t('noReveal'), 'err'); return; }
+  const { ex } = C.revealPool(it, idx); const exSet = new Set(ex.map(e => e.m.id));
+  const hasT = opts.some(id => isTarget(it.game, id));
+  const body = `<p class="note">${esc(it.game === 'poe1' ? t('revealP1') : t('revealP2'))}${it.game === 'poe2' ? ' ' + esc(t('exRule')) : ''}</p>
+    ${S.targets.length ? `<p class="note" style="color:${hasT ? 'var(--good)' : 'var(--dim)'}">${esc(hasT ? t('revealHasT') : t('revealNoT'))}</p>` : ''}
+    ${opts.map(id => optCard(it, id, exSet)).join('')}
+    ${m.echo ? `<button class="btn sm" id="reroll">${ic('Omen of Abyssal Echoes', 16)} ${esc(t('echoes'))}</button>` : ''}
+    <details style="margin-top:10px" id="rvPool"><summary>${esc(t('revealAll'))}</summary><div id="rvPoolBody" class="note">${esc(t('calc'))}</div></details>`;
+  dlg(it.game === 'poe1' ? t('revealH1') : t('revealH2'), body);
+  $('dlgB').onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; const id = b.dataset.pick; $('dlg').close(); apply(it.game === 'poe1' ? t('unveilLog') : t('wellLog'), w => C.reveal(w, idx, id), { noLock: true, consume: [] }); };
+  if (m.echo) $('reroll').onclick = () => { m.echo = 0; S.used['Omen of Abyssal Echoes'] = (S.used['Omen of Abyssal Echoes'] || 0); openReveal(idx); };
+  $('rvPool').ontoggle = () => { if (!$('rvPool').open || $('rvPoolBody').dataset.done) return; setTimeout(() => {
+    const ch = C.revealChances(it, idx, 1200); const d = C.DB[it.game]; const anyT = ch.filter(x => isTarget(it.game, x.id)).reduce((a, x) => a + x.p, 0);
+    $('rvPoolBody').dataset.done = 1;
+    $('rvPoolBody').innerHTML = `${S.targets.length ? `<p style="color:var(--good)">${esc(t('revealPT', { p: pct(Math.min(1, anyT)) }))}</p>` : ''}<p>${esc(t('revealPoolNote'))}</p><div class="scroll"><table><tr><th>${esc(t('modTop'))}</th><th class="n">${esc(t('chance'))}</th></tr>${ch.map(x => `<tr style="${isTarget(it.game, x.id) ? 'color:var(--good)' : ''}"><td>${x.ex ? `<span style="color:var(--desec)">◆</span> ` : ''}${esc(d.mods[x.id].text.replace(/\n/g, ' / '))}${d.mods[x.id].name ? ` <span class="tierT">${esc(d.mods[x.id].name)}</span>` : ''}</td><td class="n">${pct(x.p)}</td></tr>`).join('')}</table></div>`;
+  }, 20); };
+}
+function hiddenList(it) { return it.mods.map((m, i) => ({ m, i })).filter(x => !x.m.id); }
+// ---------- currency panel ----------
+const omenKey = id => { const o = C.OMENS2.find(x => x[0] === id); return o ? 'Omen of ' + o[2] : id; };
+function actsIn(cat) { return Object.values(C.A).filter(a => a.game === S.game && a.cat === cat); }
+let SHOW_ROLES = true; try { SHOW_ROLES = localStorage.getItem('poecraft.roles') !== '0'; } catch (e) {}
+const role = a => { const g = window.Guide && Guide.get(a, I.lang); return g ? g[0] : ''; };
+function btnA(a) { const r = SHOW_ROLES ? role(a) : ''; return `<button class="btn" data-a="${a.id}" title="${esc(role(a))}"><span class="ic">${ic(a.en)}<span>${esc(nm(a))}<small>${esc(r || alt(a))}</small></span></span></button>`; }
+function guideNote(k) { const g = window.Guide && Guide.raw(k, I.lang); return g && SHOW_ROLES ? `<p class="note" style="border-left:3px solid var(--gold);padding-left:8px">${esc(g[0])} — ${esc(g[1])} ${esc(g[2])}</p>` : ''; }
+function renderCats() {
+  $('cats').innerHTML = CATS[S.game].map(c => `<button class="${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(catName(c))}</button>`).join('');
+  const it = S.item; if (!it) return; let h = ''; const cat = S.cat;
+  if (S.game === 'poe1' && cat === '정수') {
+    const cls = $('cls').value; const avail = C.DB.poe1.ess.filter(e => e[3][cls]);
+    h = `<label for="essSel">${esc(t('essSel'))}</label><select id="essSel">${avail.map(e => { const mod = C.DB.poe1.mods[e[3][cls]]; return `<option value="${esc(e[0])}">${esc(e[0])} — ${esc(mod ? mod.text.split('\n')[0] : '')}</option>`; }).join('')}</select>
+    <div class="toolbar"><button class="btn pri" id="essGo">${esc(t('useEss'))}</button></div>${guideNote('ess1')}<p class="note">${esc(t('essNote1'))}</p>`;
+  } else if (S.game === 'poe1' && cat === '화석') {
+    h = `${guideNote('fossil')}<p class="note">${esc(t('fosNote'))}</p><div class="chips">${C.DB.poe1.fos.map(f => `<button class="chip ${S.fossils.includes(f.n) ? 'on' : ''}" data-f="${esc(f.n)}">${ic(f.n)} ${esc(f.n.replace(' Fossil', ''))}<small>${esc(f.desc.join(' · '))}</small></button>`).join('')}</div>
+    <div class="toolbar"><button class="btn pri" id="fosGo">${ic(resonator(S.fossils.length || 1))} ${esc(t('fosGo', { n: S.fossils.length }))}</button></div>`;
+  } else if (S.game === 'poe1' && cat === '하베스트') {
+    const tagName = tg => ko() ? (C.HARVEST_TAGS.find(x => x[0] === tg) || [0, tg])[1] : (I.HV_EN[tg] || tg[0].toUpperCase() + tg.slice(1));
+    const rn = x => ko() ? I.RES_KO[x] : x;
+    const costH = list => `<small>${list.map(([k, q]) => `${ic(k, 14)} ${q.toLocaleString()}`).join(' ')} · ${esc(P.fmt(S.game, EV.costOf(S.game, Object.fromEntries(list))))}</small>`;
+    const hb = (data, title, cost) => `<button class="btn" ${data}><span class="ic">${ic('Harvest')}<span>${esc(title)}${costH(cost)}</span></span></button>`;
+    h = `${guideNote('harvest')}<p class="note">${esc(t('hvIntro'))}</p>
+    <label>${esc(t('hvH1'))}</label><div class="grid">${C.HARVEST_TAGS.map(([tg]) => hb(`data-hv="${tg}"`, t('hvReforge', { x: tagName(tg) }), C.harvestCost('tag', tg))).join('')}</div>
+    <label style="margin-top:12px">${esc(t('hvH3'))}</label><div class="grid">${hb('data-hs="1"', t('hvMore'), C.harvestCost('more'))}${hb('data-hs="0"', t('hvLess'), C.harvestCost('less'))}${hb('data-hi="r"', t('hvInfl'), C.harvestCost('inflReforge'))}${hb('data-hi="x"', t('hvInflRand'), C.harvestCost('inflRandom'))}</div>
+    <label style="margin-top:12px">${esc(t('hvH4'))}</label><div class="grid">${C.HARVEST_ADD.map(([tg]) => hb(`data-ha="${tg}"`, t('hvAdd', { x: tagName(tg) }), C.harvestCost('add', tg))).join('')}</div>
+    <label style="margin-top:12px">${esc(t('hvH2'))}</label><div class="grid">${[['Cold', 'Fire'], ['Lightning', 'Fire'], ['Fire', 'Cold'], ['Lightning', 'Cold'], ['Fire', 'Lightning'], ['Cold', 'Lightning']].map(([a, b]) => hb(`data-hr="${a},${b}"`, t('resSwap', { a: rn(a), b: rn(b) }), C.harvestCost('res', a, b))).join('')}</div>
+    <label style="margin-top:12px">${esc(t('hvH5'))}</label><div class="grid">${[['Cold', 'Fire'], ['Lightning', 'Fire'], ['Fire', 'Cold'], ['Lightning', 'Cold'], ['Fire', 'Lightning'], ['Cold', 'Lightning']].map(([a, b]) => hb(`data-hd="${a},${b}"`, t('dmgSwap', { a: rn(a), b: rn(b) }), C.harvestCost('dmg', a, b))).join('')}</div>
+    <p class="note">${esc(t('hvNote'))}</p>`;
+  } else if (S.game === 'poe1' && cat === '벤치') {
+    h = `<div class="row"><div><label for="bq">${esc(t('search'))}</label><input id="bq" value="${esc(S.bq || '')}" placeholder="${esc(t('benchPh'))}"></div>
+      <div><label for="bside">${esc(t('view'))}</label><select id="bside"><option value="all">${esc(t('both'))}</option><option value="p">${esc(t('prefix'))}</option><option value="s">${esc(t('suffix'))}</option><option value="meta">${esc(t('benchMeta'))}</option></select></div>
+      <div><label><input type="checkbox" id="bnow" ${S.bnow ? 'checked' : ''} style="width:auto;min-height:0"> ${esc(t('benchNow'))}</label></div></div>
+      <div class="scroll" style="max-height:520px;overflow:auto"><table id="benchT"></table></div><div class="grid" style="margin-top:8px">${actsIn('벤치').map(btnA).join('')}</div><p class="note">${esc(t('benchNote'))}</p>`;
+  } else if (S.game === 'poe2' && (cat === '정수' || cat === '합금')) {
+    const rows = {};
+    for (const a of actsIn(cat)) { const ms = a.essSpec ? C.essMatch(it, a.essSpec) : [{ text: 'Mark of the Abyssal Lord' }]; if (a.essSpec && !ms.length) continue; const k = cat === '합금' ? a.id : (a.essFam || a.id); (rows[k] = rows[k] || []).push({ a, txt: ms.map(m => m.text.replace(/\n/g, ' / ')).join(' | ') }); }
+    const lbl = a => cat === '합금' || a.essTier === 'C' ? t('use') : t({ Lesser: 'tLesser', N: 'tNormal', Greater: 'tGreater', Perfect: 'tPerfect' }[a.essTier]);
+    const rowName = list => { const a = (list.find(x => x.a.essTier === 'N') || list[0]).a; return ko() ? a.ko : a.en.replace(/^(Lesser|Greater|Perfect) /, ''); };
+    h = `${guideNote(cat === '정수' ? 'ess2' : 'alloy')}<p class="note">${esc((cat === '정수' ? t('ess2Note') : t('alloyNote')) + t('craftSlot'))}</p><div class="scroll"><table>${Object.values(rows).map(list => `<tr><td style="white-space:nowrap">${ic(list[list.length - 1].a.en)} ${esc(rowName(list))}</td><td>${list.map(({ a, txt }) => `<button class="btn sm" data-a="${a.id}" title="${esc(txt)}">${esc(lbl(a))}</button>`).join(' ')}<div class="note" style="margin:2px 0 0">${esc(list[list.length - 1].txt)}</div></td></tr>`).join('') || `<tr><td>${esc(t('noneForClass'))}</td></tr>`}</table></div>`;
+  } else {
+    h = `<div class="grid">${actsIn(cat).map(btnA).join('')}</div>`;
+    if (cat === '신성모독') { const hl = hiddenList(it); h += (hl.length ? `<div class="rec best"><h4>${esc(t('wellH'))}</h4>${hl.map(({ m, i }) => `<button class="btn pri" data-rev2="${i}">${esc(t('revealBtn', { s: m.side === 'p' ? t('prefix') : t('suffix') }))}${m.lord ? ' · ' + esc(m.lord) : ''}${m.echo ? ' · ' + esc(t('echoOn')) : ''}</button>`).join('')}</div>` : '') + `<p class="note">${esc(t('desecNote'))}</p>`; }
+    if (cat === '베일') { const hl = hiddenList(it); if (hl.length) h += `<div class="rec best"><h4>${esc(t('junH'))}</h4>${hl.map(({ m, i }) => `<button class="btn pri" data-rev2="${i}">${esc(t('revealBtn', { s: m.side === 'p' ? t('prefix') : t('suffix') }))}</button>`).join('')}</div>`; }
+    if (cat === '엘드리치') { const dm = C.eldritchDominance(it); h += `<p class="note">${esc(t('eldDom', { x: dm === 'X' ? t('eldX') : dm === 'E' ? t('eldE') : t('eldNone') }))}</p>`; }
+    if (cat === '재조합기') h += `<p class="note">${t('recombNote', { b: S.slot ? 'B: ' + esc(S.slot.base.name) : t('stashEmpty') })}</p>`;
+    if (cat === '영향력') h += `<p class="note">${esc(t('awakNote'))}</p>`;
+    if (cat === '야수') {
+      const groups = [['bImp', ['imprint', 'imprint_restore', 'beast_lock']], ['bMod', ['beast_lynx', 'beast_wolf', 'beast_meta']], ['bInfl', Object.keys(C.A).filter(k => k.startsWith('beast_infl_'))], ['bAsp', Object.keys(C.A).filter(k => k.startsWith('beast_aspect_'))]];
+      h = `<p class="note">${esc(t('beastIntro'))}</p>` + groups.map(([gk, ids]) => `<label style="margin-top:10px">${esc(t(gk))}</label><div class="grid">${ids.map(id => { const a = C.A[id]; const bs = a.beasts || [];
+        return `<button class="btn" data-a="${a.id}"><span class="ic">${ic(bs[0] || a.en)}<span>${esc(nm(a))}<small>${bs.length ? bs.map(b => esc(b)).join(' + ') + ' · ' + esc(P.fmt(S.game, EV.costOf(S.game, Object.fromEntries(bs.map(b => [b, 1]))))) : esc(alt(a))}</small></span></span></button>`; }).join('')}</div>`).join('') +
+        `<p class="note">${esc(t('imprintNote', { s: S.imprint ? t('saved', { n: S.imprint.base.name }) : t('noSave') }))}</p>`;
+    }
+    if (cat === '촉매') h += guideNote('cata') + `<p class="note">${esc(t('cataNote'))}</p>`;
+    if (cat === '신성모독') h += guideNote('bone');
+  }
+  $('catBody').innerHTML = h; fillAuto();
+  if (S.game === 'poe1' && cat === '벤치') { $('bside').value = S.bside || 'all'; renderBench(); $('bq').oninput = () => { S.bq = $('bq').value; renderBench(); }; $('bside').onchange = () => { S.bside = $('bside').value; renderBench(); }; $('bnow').onchange = () => { S.bnow = $('bnow').checked; renderBench(); }; }
+}
+const META_RE = /cannot be changed|Cannot roll|Can have up to 3 Crafted/i;
+function benchOk(it, mod) { const w = C.clone(it); w.base = it.base; try { C.benchCraft(w, mod.id); return true; } catch (e) { return false; } }
+function renderBench() {
+  const it = S.item; const g = S.game; const q = (S.bq || '').toLowerCase(); const side = S.bside || 'all';
+  let list = C.benchOptions(it).filter(o => o.mod.req <= it.ilvl || true);
+  if (side === 'meta') list = list.filter(o => META_RE.test(o.mod.text)); else if (side !== 'all') list = list.filter(o => o.mod.gen === side);
+  if (q) list = list.filter(o => o.mod.text.toLowerCase().includes(q) || o.master.toLowerCase().includes(q));
+  list.sort((a, b) => (META_RE.test(b.mod.text) - META_RE.test(a.mod.text)) || a.mod.type.localeCompare(b.mod.type) || b.mod.req - a.mod.req);
+  const rows = []; for (const o of list) { const ok = benchOk(it, o.mod); if (S.bnow && !ok) continue; rows.push([o, ok]); if (rows.length >= 160) break; }
+  $('benchT').innerHTML = `<tr><th>${esc(t('benchMod'))}</th><th>${esc(t('benchCost'))}</th><th></th></tr>` + rows.map(([o, ok]) => { const cost = P.parseCost(o.cost);
+    return `<tr><td><span class="tg ${o.mod.gen}" style="font-size:10px;padding:0 4px;border-radius:3px;color:#000">${esc(o.mod.gen === 'p' ? t('pfx') : t('sfx'))}</span> ${esc(o.mod.text.replace(/\n/g, ' / '))}<div class="note" style="margin:0">${esc(o.master.split(',')[0])} · Lv ${o.mod.req}</div></td><td style="white-space:nowrap">${cost.map(([k, n]) => `${ic(k, 16)}×${n}`).join(' ')}<div class="note" style="margin:0">${esc(P.fmt(g, EV.costOf(g, Object.fromEntries(cost))))}</div></td><td><button class="btn sm" data-bc="${esc(o.mod.id)}" ${ok ? '' : 'disabled style="opacity:.4"'}>${esc(t('craft'))}</button></td></tr>`; }).join('') || `<tr><td>${esc(t('noneForClass'))}</td></tr>`;
+}
+const resonator = n => ['Primitive', 'Potent', 'Powerful', 'Prime'][Math.max(1, Math.min(4, n)) - 1] + ' Chaotic Resonator';
+$('rolesT').onchange = () => { SHOW_ROLES = $('rolesT').checked; try { localStorage.setItem('poecraft.roles', SHOW_ROLES ? '1' : '0'); } catch (e) {} renderCats(); };
+function renderGuide() {
+  const g = S.game; const seen = new Set(); const rows = {};
+  const famName = (k, a) => ({ ess2: t('gEss2'), ess2p: t('gEss2p'), alloy: t('gAlloy'), bone: t('gBone'), cata: t('gCata'), inf: t('gInf'), beast_infl: t('gBeastInfl'), beast_aspect: t('gAspect'), eld_ember: t('gEmber'), eld_ichor: t('gIchor') }[k] || nm(a));
+  for (const a of Object.values(C.A)) {
+    if (a.game !== g) continue; const k = Guide.key(a); if (!k || seen.has(k)) continue; seen.add(k);
+    (rows[a.cat] = rows[a.cat] || []).push({ k, a, name: famName(k, a) });
+  }
+  const extra = g === 'poe1' ? [['정수', 'ess1', t('gEss1'), 'Deafening Essence of Greed'], ['화석', 'fossil', t('gFossil'), 'Pristine Fossil'], ['하베스트', 'harvest', t('gHarvest'), 'Wild Crystallised Lifeforce']] : [];
+  for (const [c, k, n, icn] of extra) (rows[c] = rows[c] || []).unshift({ k, a: { en: icn }, name: n });
+  $('guideBody').innerHTML = `<p class="note">${esc(t('guideIntro'))}</p>` + CATS[g].filter(c => rows[c]).map(c => `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 6px">${esc(catName(c))}</h3>` + rows[c].map(({ k, a, name }) => { const d = Guide.raw(k, I.lang);
+    return `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #2a2219">${ic(a.en, 28)}<div><b style="color:var(--gold2)">${esc(name)}</b><div>${esc(d[0])}</div><div class="note" style="margin:2px 0">${esc(t('gWhen'))} ${esc(d[1])}</div><div class="note" style="margin:0">${esc(t('gTip'))} ${esc(d[2])}</div></div></div>`; }).join('')).join('') +
+    (g === 'poe2' ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 6px">${esc(t('omenH').split(' — ')[0])}</h3><p class="note">${esc(t('gOmens'))}</p>` : '');
+}
+$('cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.cat = b.dataset.c; renderCats(); };
+$('catBody').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const it = S.item;
+  if (b.dataset.a) { const a = C.A[b.dataset.a]; if (a.essSpec || a.essTier) S.lastEss = a.id; apply(nm(a), (w, ctx) => a.run(w, ctx), { consume: a.beasts ? a.beasts.map(x => [x, 1]) : [[a.en, 1]] }); fillAuto(); if (['엘드리치', '야수', '재조합기', '영향력'].includes(S.cat)) renderCats(); }
+  else if (b.id === 'essGo') { const e2 = C.DB.poe1.ess.find(x => x[0] === $('essSel').value); S.lastEss = 'p1:' + e2[0]; apply(e2[0], w => C.applyPoe1Essence(w, e2), { consume: [[e2[0], 1]] }); fillAuto(); }
+  else if (b.dataset.rev2) { openReveal(+b.dataset.rev2); }
+  else if (b.dataset.f) { const n = b.dataset.f; if (S.fossils.includes(n)) S.fossils = S.fossils.filter(x => x !== n); else if (S.fossils.length < 4) S.fossils.push(n); renderCats(); }
+  else if (b.id === 'fosGo') { const fs = C.DB.poe1.fos.filter(f => S.fossils.includes(f.n)); apply(fossilLabel(), w => C.applyFossils(w, fs), { consume: fossilConsume() }); }
+  else if (b.dataset.hv) { apply(t('hvReforge', { x: b.dataset.hv }), w => C.harvestReforge(w, b.dataset.hv), { consume: C.harvestCost('tag', b.dataset.hv) }); }
+  else if (b.dataset.hs) { const more = b.dataset.hs === '1'; apply(more ? t('hvMore') : t('hvLess'), w => C.harvestSame(w, more), { consume: C.harvestCost(more ? 'more' : 'less') }); }
+  else if (b.dataset.hi) { const r = b.dataset.hi === 'r'; apply(r ? t('hvInfl') : t('hvInflRand'), w => r ? C.harvestInflReforge(w) : C.harvestInflRandom(w), { consume: C.harvestCost(r ? 'inflReforge' : 'inflRandom') }); }
+  else if (b.dataset.ha) { apply(t('hvAdd', { x: b.dataset.ha }), w => C.harvestAdd(w, b.dataset.ha), { consume: C.harvestCost('add', b.dataset.ha) }); }
+  else if (b.dataset.hr) { const [x, y] = b.dataset.hr.split(','); apply(t('resSwap', { a: x, b: y }), w => C.harvestRes(w, x, y), { consume: C.harvestCost('res', x, y) }); }
+  else if (b.dataset.hd) { const [x, y] = b.dataset.hd.split(','); apply(t('dmgSwap', { a: x, b: y }), w => C.harvestDmg(w, x, y), { consume: C.harvestCost('dmg', x, y) }); }
+  else if (b.dataset.bc) { const id = b.dataset.bc; const o = C.benchOptions(it).find(x => x.mod.id === id); apply(t('benchLog', { x: o.mod.text.split('\n')[0] }), w => C.benchCraft(w, id), { consume: P.parseCost(o.cost) }); renderBench(); }
+};
+const fossilLabel = () => resonator(S.fossils.length) + ' + ' + S.fossils.join(' + ');
+const fossilConsume = () => [[resonator(S.fossils.length), 1], ...S.fossils.map(f => [f, 1])];
+
+// ---------- omens ----------
+function renderOmens() { if (S.game !== 'poe2') return; $('omens').innerHTML = C.OMENS2.map(([id, k, en, desc]) => `<button class="chip ${S.omens.has(id) ? 'on' : ''}" data-o="${id}" title="Omen of ${esc(en)}">${ic('Omen of ' + en)} ${esc(ko() ? k : 'Omen of ' + en)}<small>${esc(ko() ? desc : I.OMEN_EN[id] || '')}</small></button>`).join(''); }
+$('omens').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; const id = b.dataset.o; S.omens.has(id) ? S.omens.delete(id) : S.omens.add(id); renderOmens(); };
+
+// ---------- pool ----------
+function renderPool() {
+  const it = S.item; const sideSel = $('poolSide').value || 'all'; const q = $('poolQ').value.trim().toLowerCase();
+  const pt = C.poolTable(it, { sides: sideSel === 'all' ? ['p', 's'] : [sideSel], asRarity: it.rarity === 'normal' ? 'rare' : null, ignoreCap: true });
+  $('poolNote').textContent = t('poolNote', { n: pt.fam.length, w: Math.round(pt.tot).toLocaleString() }) + (it.game === 'poe2' ? t('poolNote2') : '');
+  const rows = pt.fam.filter(f => !q || f.tiers.some(x => x.m.text.toLowerCase().includes(q))).slice(0, 120);
+  $('poolT').innerHTML = `<tr><th></th><th>${esc(t('modTop'))}</th><th class="n">${esc(t('chance'))}</th><th class="n">${esc(t('tiers'))}</th></tr>` + rows.map(f => {
+    const top = f.tiers.slice().sort((a, b) => b.m.req - a.m.req)[0].m; const p = pt.tot ? f.w / pt.tot * 100 : 0; const key = f.type + '|' + f.gen; const on = S.targets.some(x => x.key === key);
+    return `<tr><td><button class="chip ${on ? 'on' : ''}" data-t="${esc(key)}" data-l="${esc(top.text.split('\n')[0])}" aria-label="${esc(t('addTarget'))}">☆</button></td><td><span class="tg ${f.gen}" style="font-size:10px;padding:0 4px;border-radius:3px;color:#000">${esc(f.gen === 'p' ? t('pfx') : t('sfx'))}</span> ${esc(top.text.replace(/\n/g, ' / '))}<div class="bar"><i style="width:${Math.min(100, p * 3).toFixed(1)}%"></i></div></td><td class="n">${p.toFixed(2)}%</td><td class="n">${f.tiers.length}</td></tr>`;
+  }).join('');
+}
+$('poolSide').onchange = renderPool; $('poolQ').oninput = renderPool;
+$('poolT').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
+function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; }
+const untarget = e => { const b = e.target.closest('[data-x]'); if (!b) return; S.targets = S.targets.filter(x => x.key !== b.dataset.x); renderTargets(); renderPool(); };
+$('targets').onclick = untarget; $('targets2').onclick = untarget;
+
+// ---------- repeatable attempts (auto-craft & expected value) ----------
+// each: [id, label, attempt(w) -> consume list]
+function attempts() {
+  const L = []; const g = S.game; const A = C.A;
+  const run = (id, w, o) => { A[id].run(w, { omens: new Set(o || []) }); return [[A[id].en, 1], ...(o || []).map(x => [omenKey(x), 1])]; };
+  const fresh = w => { const n = C.newItem(g, w.base.name, w.ilvl, w.infl); Object.assign(w, n); return [['Base item', 1]]; };
+  const L2 = (id, lab, f) => L.push([id, lab, f]);
+  if (g === 'poe1') {
+    L2('alt', ko() ? '변화의 오브 (+빈 자리면 확장)' : 'Alteration (+ Augment if a slot is free)', w => { const c = run('alt', w); if (w.mods.length < 2) try { c.push(...run('aug', w)); } catch (e) {} return c; });
+    L2('alt1', ko() ? '변화의 오브만' : 'Alteration only', w => run('alt', w));
+    L2('chaos', ko() ? '카오스 오브' : 'Chaos Orb', w => run('chaos', w));
+    L2('alch', ko() ? '정제 + 연금술' : 'Scour + Alchemy', w => [...run('scour', w), ...run('alch', w)]);
+    if (S.lastEss && S.lastEss.startsWith('p1:')) { const e = C.DB.poe1.ess.find(x => x[0] === S.lastEss.slice(3)); if (e) L2('ess', (ko() ? '선택한 정수: ' : 'Selected essence: ') + e[0], w => { C.applyPoe1Essence(w, e); return [[e[0], 1]]; }); }
+    if (S.fossils.length) { const fs = C.DB.poe1.fos.filter(f => S.fossils.includes(f.n)); const cons = fossilConsume(); L2('fos', (ko() ? '선택한 화석: ' : 'Selected fossils: ') + fossilLabel(), w => { C.applyFossils(w, fs); return cons; }); }
+    L2('vchaos', ko() ? '베일드 카오스 오브' : 'Veiled Chaos Orb', w => run('vchaos', w));
+    for (const [tg, k] of C.HARVEST_TAGS) L2('hv_' + tg, ko() ? '푸르미 제작소: ' + k + ' 재련' : 'Horticrafting: reforge with ' + (I.HV_EN[tg] || tg), w => { C.harvestReforge(w, tg); return C.harvestCost('tag', tg); });
+    L2('hv_more', ko() ? '푸르미 제작소: 같은 유형 우선 재련' : 'Horticrafting: reforge, same types more likely', w => { C.harvestSame(w, true); return C.harvestCost('more'); });
+  } else {
+    L2('p2c', ko() ? '카오스 오브' : 'Chaos Orb', w => run('p2_chaos', w));
+    L2('p2cg', ko() ? '상급 카오스 오브' : 'Greater Chaos Orb', w => run('p2_chaosg', w));
+    L2('p2cp', ko() ? '완벽한 카오스 오브' : 'Perfect Chaos Orb', w => run('p2_chaosp', w));
+    L2('p2ta', ko() ? '새 베이스 → 변환 + 확장' : 'Fresh base → Transmute + Augment', w => [...fresh(w), ...run('p2_trans', w), ...run('p2_aug', w)]);
+    L2('p2al', ko() ? '새 베이스 → 연금술' : 'Fresh base → Alchemy', w => [...fresh(w), ...run('p2_alch', w)]);
+    L2('p2ex', ko() ? '현재 상태 + 엑잘티드 1회' : 'Current item + one Exalted Orb', w => run('p2_exalt', w));
+    L2('p2exp', ko() ? '현재 상태 + 완벽한 엑잘티드 1회' : 'Current item + one Perfect Exalted Orb', w => run('p2_exaltp', w));
+    const ea = S.lastEss && C.A[S.lastEss];
+    if (ea && ea.game === 'poe2') {
+      if (ea.cat === '정수' && !['Perfect', 'C'].includes(ea.essTier)) L2('p2ess', (ko() ? '새 베이스 → 변환 → ' : 'Fresh base → Transmute → ') + nm(ea), w => [...fresh(w), ...run('p2_trans', w), ...run(ea.id, w)]);
+      else L2('p2pess', (ko() ? '현재 상태 + ' : 'Current item + ') + nm(ea), w => run(ea.id, w));
+    }
+  }
+  return L;
+}
+const fromStart = id => /^(p2ex|p2exp|p2pess|p2c|p2cg|p2cp)$/.test(id); // these must restart from A each attempt in auto-craft
+function fillAuto() { const cur = $('autoAct').value; $('autoAct').innerHTML = attempts().map(a => `<option value="${a[0]}">${esc(a[1])}</option>`).join(''); if ([...$('autoAct').options].some(o => o.value === cur)) $('autoAct').value = cur; fillEvMethods(); }
+function meets(it, tmax, mode) {
+  if (!S.targets.length) return false; const d = C.DB[it.game];
+  const ok = x => it.mods.some(m => { if (!m.id) return false; const mod = d.mods[m.id]; if (mod.type + '|' + mod.gen !== x.key) return false; const tt = C.tierOf(it, mod); return !tt || tt.t <= tmax; });
+  return mode === 'all' ? S.targets.every(ok) : S.targets.some(ok);
+}
+$('autoRun').onclick = () => {
+  if (!S.targets.length) { $('autoMsg').textContent = t('autoNeed'); $('autoMsg').className = 'msg err'; return; }
+  const a = attempts().find(x => x[0] === $('autoAct').value); const max = Math.min(200000, +$('autoMax').value || 1000); const tmax = +$('autoTier').value; const mode = $('autoMode').value;
+  const start = C.clone(S.item); start.base = S.item.base; let w = C.clone(start); w.base = start.base; let n = 0, hit = false, fails = 0; const spent = {};
+  const t0 = performance.now(); const restart = fromStart(a[0]) || a[0] === 'p2ta' || a[0] === 'p2al' || a[0] === 'p2ess';
+  try {
+    for (n = 1; n <= max; n++) {
+      if (fromStart(a[0])) { w = C.clone(start); w.base = start.base; }
+      try { for (const [k, q] of a[2](w)) spent[k] = (spent[k] || 0) + q; }
+      catch (e) { if (e instanceof C.CraftErr && restart) { fails++; continue; } throw e; }
+      if (meets(w, tmax, mode)) { hit = true; break; }
+      if (performance.now() - t0 > 8000) break;
+    }
+  } catch (e) { if (e instanceof C.CraftErr) { $('autoMsg').textContent = t('autoStop', { m: tr(e.message) }); $('autoMsg').className = 'msg err'; return; } throw e; }
+  const runs = Math.min(n, max);
+  S.hist.push(C.clone(S.item)); S.item = w; for (const k in spent) S.used[k] = (S.used[k] || 0) + spent[k];
+  const msg = (hit ? t('autoHit', { n: runs.toLocaleString() }) : t('autoMiss', { n: runs.toLocaleString(), t: performance.now() - t0 > 8000 ? t('timeLimit') : '' })) + (fails ? t('skipped', { n: fails }) : '') + ' · ' + P.fmt(S.game, EV.costOf(S.game, spent));
+  $('autoMsg').textContent = msg; $('autoMsg').className = 'msg ' + (hit ? 'ok' : 'err'); addLog(t('autoLog', { a: a[1], m: msg })); render();
+};
+
+// ---------- expected value ----------
+function fillEvMethods() { const cur = $('evMethod').value; $('evMethod').innerHTML = `<option value="policy">${esc(t('evPolicy'))}</option>` + attempts().map(a => `<option value="${a[0]}">${esc(a[1])}</option>`).join(''); if ([...$('evMethod').options].some(o => o.value === cur)) $('evMethod').value = cur; }
+$('evCmp').onclick = async () => {
+  if (!S.targets.length) { $('evOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('needTargets'))}</p>`; return; }
+  const g = S.game, it = S.item, tmax = +$('autoTier').value; const runs = Math.max(5, Math.min(200, +$('evRuns').value || 40));
+  const bar = $('evProg').firstElementChild; $('evProg').hidden = false; bar.style.width = '0'; $('evCmp').disabled = true; const seed = C.getSeed();
+  const methods = [['policy', t('evPolicy')], ...attempts().map(a => [a[0], a[1], a[2]])]; const res = [];
+  try {
+    for (let i = 0; i < methods.length; i++) {
+      const [id, label, fn] = methods[i]; $('evOut').innerHTML = `<p class="note">${esc(t('cmpBusy', { x: label, i: i + 1, n: methods.length }))}</p>`;
+      let r; try { r = id === 'policy' ? await EV.policy(it, S.targets, { tmax, runs, onProgress: p => bar.style.width = ((i + p) / methods.length * 100).toFixed(0) + '%' }) : EV.repeat(it, S.targets, fn, { tmax, trials: 3000 }); } catch (e) { r = { ok: 0 }; }
+      res.push({ id, label, r }); bar.style.width = ((i + 1) / methods.length * 100).toFixed(0) + '%'; await new Promise(z => setTimeout(z, 0));
+    }
+  } finally { $('evProg').hidden = true; $('evCmp').disabled = false; C.setSeed(seed ^ 0x7654321); }
+  const ok = res.filter(x => x.r.ok).sort((a, b) => a.r.total - b.r.total); const bad = res.filter(x => !x.r.ok && !x.r.unusable); const unus = res.filter(x => x.r.unusable);
+  if (!ok.length) { $('evOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('evFail', { n: 60 }))}</p>`; return; }
+  const mx = Math.max(...ok.map(x => x.r.p90)) || 1;
+  $('evOut').innerHTML = `<p class="note">${esc(t('cmpBest', { x: ok[0].label, v: P.fmt(g, ok[0].r.total) }))}</p>
+    <div class="scroll"><table><tr><th>${esc(t('evMethod'))}</th><th class="n">${esc(t('evTotal'))}</th></tr>${ok.map((x, i) => `<tr><td>${esc(x.label)}${x.id === 'policy' ? ' · ' + esc(t('evSucc', { p: pct(x.r.okRate) })) : ''}
+      <div style="position:relative;height:14px;margin-top:4px;background:#1c160f;border-radius:3px"><i style="position:absolute;left:${(x.r.median / mx * 100).toFixed(1)}%;width:${(Math.max(0.5, (x.r.p90 - x.r.median) / mx * 100)).toFixed(1)}%;top:5px;height:4px;background:#5a4830"></i><i style="position:absolute;left:0;width:${(x.r.total / mx * 100).toFixed(1)}%;top:0;height:14px;background:${i === 0 ? 'var(--good)' : 'var(--gold)'};opacity:.85;border-radius:3px"></i></div>
+      <div class="note" style="margin:2px 0 0">${esc(t('evMed', { a: P.fmt(g, x.r.median), b: P.fmt(g, x.r.p90) }))}</div></td><td class="n">${esc(P.fmt(g, x.r.total))}</td></tr>`).join('')}</table></div>
+    ${bad.length ? `<p class="note">${esc(t('cmpNever'))} ${esc(bad.map(x => x.label).join(' · '))}</p>` : ''}${unus.length ? `<p class="note">${esc(t('cmpUnusable'))} ${esc(unus.map(x => x.label).join(' · '))}</p>` : ''}
+    <h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartCdf'))}</h3><div class="fig" style="min-height:240px"><svg id="cmpSvg"></svg></div><div class="chips" id="cmpLeg"></div>
+    <p class="note">${esc(t('cmpNote'))}</p>`;
+  drawCompare(ok.slice(0, 5));
+};
+const PAL = ['#7fd17f', '#e9d39b', '#68c7ff', '#ff8a65', '#c59bff'];
+function drawCompare(list) {
+  const svg = $('cmpSvg'); const g = S.game; const series = list.map(x => cdfPoints(x.r));
+  $('cmpLeg').innerHTML = list.map((x, i) => `<span class="chip" style="border-color:${PAL[i]}"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${PAL[i]};margin-right:6px"></span>${esc(x.label)}</span>`).join('');
+  const draw = () => {
+    const W = svg.clientWidth || 360, H = svg.clientHeight || 240; const L = 44, B = 28, T = 10, Rr = 10;
+    const maxX = Math.max(...list.map(x => x.r.p90)) * 1.3 || 1; const X = v => L + (W - L - Rr) * Math.min(v, maxX) / maxX, Y = v => T + (H - T - B) * (1 - v);
+    let out = [0, 0.25, 0.5, 0.75, 1].map(v => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a3024"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#9c8f7b">${Math.round(v * 100)}%</text>`).join('');
+    out += (W > 360 ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1]).map(f => `<text x="${X(f * maxX)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9c8f7b">${esc(P.fmt(g, f * maxX).split(' · ')[0])}</text>`).join('');
+    series.forEach((pts, i) => { const pp = pts.filter(p => p[0] <= maxX); if (!pp.length) return; out += `<path d="${pp.map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${PAL[i]}" stroke-width="2.2"/>`; });
+    svg.innerHTML = out;
+  };
+  draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(svg);
+}
+$('evGo').onclick = async () => {
+  if (!S.targets.length) { $('evOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('needTargets'))}</p>`; return; }
+  const g = S.game, it = S.item, tmax = +$('autoTier').value, method = $('evMethod').value; const runs = Math.max(5, Math.min(500, +$('evRuns').value || 40));
+  const bar = $('evProg').firstElementChild; $('evProg').hidden = false; bar.style.width = '0'; $('evGo').disabled = true;
+  const seed = C.getSeed(); let r;
+  try {
+    if (method === 'policy') r = await EV.policy(it, S.targets, { tmax, runs, onProgress: p => { bar.style.width = (p * 100).toFixed(0) + '%'; $('evOut').innerHTML = `<p class="note">${esc(t('evBusy', { p: (p * 100).toFixed(0) }))}</p>`; } });
+    else { const a = attempts().find(x => x[0] === method); await new Promise(res => setTimeout(res, 20)); r = EV.repeat(it, S.targets, a[2], { tmax, trials: Math.max(1000, runs * 50) }); }
+  } catch (e) { r = { ok: 0, err: e.message }; }
+  finally { $('evProg').hidden = true; $('evGo').disabled = false; C.setSeed(seed ^ 0x1234567); }
+  if (!r.ok) { $('evOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(r.err || (r.unusable ? t('cmpUnusable') : t('evFail', { n: r.maxSteps || 60 })))}</p>`; return; }
+  const max = r.rows.reduce((m, x) => Math.max(m, x.sub), 0) || 1;
+  $('evOut').innerHTML = `<div class="evtot"><span class="note">${esc(t('evTotal'))}</span><b>${esc(P.fmt(g, r.total))}</b></div>
+    <p class="note">${esc(t('evMed', { a: P.fmt(g, r.median), b: P.fmt(g, r.p90) }))}${r.mode === 'policy' ? ' · ' + esc(t('evSucc', { p: pct(r.okRate) })) : ''}</p>
+    <div class="scroll"><table><tr><th>${esc(t('evCol'))}</th><th class="n">${esc(t('evAvg'))}</th><th class="n">${esc(t('evUnit'))}</th><th class="n">${esc(t('evSub'))}</th></tr>
+    ${r.rows.map(x => `<tr><td>${ic(x.k)}${esc(x.k)}${x.est ? ' <span class="est">*</span>' : ''}<div class="bar"><i style="width:${(x.sub / max * 100).toFixed(1)}%"></i></div></td><td class="n">${x.avg < 10 ? x.avg.toFixed(2) : Math.round(x.avg).toLocaleString()}</td><td class="n">${esc(P.fmt(g, x.unit))}</td><td class="n">${esc(P.fmt(g, x.sub))}</td></tr>`).join('')}</table></div>
+    <p class="note">${esc(r.mode === 'policy' ? t('evPolicyNote', { n: r.maxSteps }) : t('evSpamNote', { p: pct(r.p), n: r.trials.toLocaleString() }))}</p>
+    <h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartCdf'))}</h3><div class="fig" style="min-height:220px"><svg id="cdfSvg"></svg></div>
+    ${r.mode === 'policy' ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartHist'))}</h3><div id="histBox"></div>` : ''}`;
+  drawEvCharts(r);
+};
+
+// ---------- charts ----------
+function cdfPoints(r) {
+  if (r.mode === 'repeat') { const pts = []; const maxX = r.p90 * 1.6; for (let i = 0; i <= 60; i++) { const x = maxX * i / 60; const n = x / r.costPer; pts.push([x, 1 - Math.pow(1 - r.p, n)]); } return pts; }
+  const s = r.totals.slice().sort((a, b) => a - b); return s.map((x, i) => [x, (i + 1) / s.length * r.okRate]);
+}
+function drawEvCharts(r) {
+  const svg = $('cdfSvg'); if (!svg) return; const g = S.game; const pts = cdfPoints(r);
+  const draw = () => {
+    const W = svg.clientWidth || 360, H = svg.clientHeight || 220; const L = 44, B = 28, T = 10, Rr = 10;
+    const maxX = Math.max(...pts.map(p => p[0])) || 1; const X = v => L + (W - L - Rr) * v / maxX, Y = v => T + (H - T - B) * (1 - v);
+    const yt = [0, 0.25, 0.5, 0.75, 1]; const xt = [0, 0.25, 0.5, 0.75, 1].map(f => f * maxX);
+    const path = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+    const step = r.mode === 'policy' ? pts.map((p, i) => (i ? `L${X(p[0]).toFixed(1)} ${Y(pts[i - 1][1]).toFixed(1)} ` : `M${X(0)} ${Y(0)} L${X(p[0]).toFixed(1)} ${Y(0)} `) + `L${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ') : path;
+    const med = r.median, p90 = r.p90;
+    svg.innerHTML = yt.map(v => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a3024" stroke-width="1"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#9c8f7b">${Math.round(v * 100)}%</text>`).join('') +
+      (W > 360 ? xt : xt.filter((_, i) => i % 2 === 0)).map(v => `<text x="${X(v)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9c8f7b">${esc(P.fmt(g, v).split(' · ')[0])}</text>`).join('') +
+      [[med, '50%'], [p90, '90%']].map(([v, l]) => `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="#c8aa6e" stroke-dasharray="3 3" stroke-opacity=".7"/><text x="${X(v) + 4}" y="${T + 12}" font-size="11" fill="#e9d39b">${l}</text>`).join('') +
+      `<path d="${step}" fill="none" stroke="#e9d39b" stroke-width="2.2"/>`;
+  };
+  draw(); if (window.ResizeObserver) { const ro = new ResizeObserver(draw); ro.observe(svg); }
+  const hb = $('histBox'); if (!hb || !r.totals) return;
+  const s = r.totals; const mx = Math.max(...s) || 1; const nb = 10; const bins = Array(nb).fill(0); s.forEach(v => bins[Math.min(nb - 1, Math.floor(v / mx * nb))]++); const top = Math.max(...bins) || 1;
+  hb.innerHTML = bins.map((c, i) => `<div style="display:flex;gap:8px;align-items:center;font-size:12.5px"><span style="width:120px;flex:none;color:var(--dim);text-align:right;white-space:nowrap">≤ ${esc(P.fmt(g, mx * (i + 1) / nb).split(' · ')[0])}</span><div class="bar" style="flex:1;height:12px;margin:3px 0"><i style="width:${(c / top * 100).toFixed(1)}%"></i></div><span style="width:28px;text-align:right">${c}</span></div>`).join('');
+}
+
+// ---------- price import (poe.ninja / official currency exchange) ----------
+const GGG_IDS = { chaos: 'Chaos Orb', divine: 'Divine Orb', exalted: 'Exalted Orb', alch: 'Orb of Alchemy', alt: 'Orb of Alteration', aug: 'Orb of Augmentation', transmute: 'Orb of Transmutation', regal: 'Regal Orb', annul: 'Orb of Annulment', scour: 'Orb of Scouring', blessed: 'Blessed Orb', chance: 'Orb of Chance', vaal: 'Vaal Orb', fusing: 'Orb of Fusing', jew: "Jeweller's Orb", chrome: 'Chromatic Orb', mirror: 'Mirror of Kalandra', 'fracturing-orb': 'Fracturing Orb', 'veiled-chaos-orb': 'Veiled Chaos Orb', sacred: 'Sacred Orb', regret: 'Orb of Regret', gcp: "Gemcutter's Prism", 'greater-chaos-orb': 'Greater Chaos Orb', 'perfect-chaos-orb': 'Perfect Chaos Orb', 'greater-exalted-orb': 'Greater Exalted Orb', 'perfect-exalted-orb': 'Perfect Exalted Orb', 'greater-regal-orb': 'Greater Regal Orb', 'perfect-regal-orb': 'Perfect Regal Orb', artificers: "Artificer's Orb" };
+function importPrices(txt) {
+  const g = S.game; const base = P.UNIT[g]; let o; try { o = JSON.parse(txt); } catch (e) { return t('impBad'); }
+  if (o && Array.isArray(o.lines)) { const n = Market.importJSON(g, o); if (!n) return t('impBad'); renderMarket(); renderPrices(); renderCnt(); return t('impOk', { n }) + ' — ' + t('mktOk', { n, d: Market.today() }); }
+  const got = {};
+  if (o && Array.isArray(o.lines) && o.core) {           // poe.ninja exchange overview (PoE1 & PoE2)
+    const name = id => (o.core.items && o.core.items[id] && o.core.items[id].name) || id;
+    for (const l of o.lines) if (typeof l.primaryValue === 'number') got[name(l.id)] = l.primaryValue;
+    const primaryName = name(o.core.primary); if (got[primaryName] == null) got[primaryName] = 1;
+  } else if (o && Array.isArray(o.lines) && o.lines[0] && 'chaosEquivalent' in o.lines[0]) { // poe.ninja PoE1 stash currency overview (chaos)
+    for (const l of o.lines) got[l.currencyTypeName] = l.chaosEquivalent; got['Chaos Orb'] = 1;
+  } else if (o && Array.isArray(o.markets)) {             // official currency-exchange hourly feed (ratios per market pair)
+    const baseId = Object.keys(GGG_IDS).find(k => GGG_IDS[k] === base);
+    for (const m of o.markets) {
+      if (!m.market_pair || !m.market_pair.includes(baseId)) continue; const other = m.market_pair.find(x => x !== baseId);
+      const lo = m.lowest_ratio || {}, hi = m.highest_ratio || {}; const rb = ((lo[baseId] || 0) + (hi[baseId] || 0)) / 2, ro = ((lo[other] || 0) + (hi[other] || 0)) / 2;
+      if (rb > 0 && ro > 0 && GGG_IDS[other]) got[GGG_IDS[other]] = rb / ro;
+    }
+    got[base] = 1;
+  } else return t('impBad');
+  const unit = got[base]; if (!unit) return t('impNoBase', { u: base });
+  let n = 0; for (const k in got) { if (k === base) continue; P.setPrice(g, k, +(got[k] / unit).toPrecision(5)); priceKeysExtra.add(k); n++; }
+  renderPrices(); renderCnt(); return t('impOk', { n });
+}
+
+// ---------- prices ----------
+let priceKeysExtra = new Set();
+function renderPrices() {
+  const g = S.game; const u = P.UNIT[g];
+  $('pricesNote').textContent = t('pricesNote', { u, d: +P.price(g, 'Divine Orb').toPrecision(4), src: P.src(g) });
+  $('impHelp').innerHTML = t(g === 'poe1' ? 'impHelp1' : 'impHelp2');
+  const ks = new Set([...P.keys(g), ...Object.keys(S.used), ...priceKeysExtra]);
+  const snapK = Market.snapshot(g); if (snapK) for (const k of Object.keys(snapK)) if (ks.has(k) || /Orb|Omen|Essence|Fossil|Resonator|Rib|Collarbone|Jawbone|Cranium|Rune|Triumph|Hunt|Catalyst/.test(k)) ks.add(k);
+  if (g === 'poe1') { C.DB.poe1.ess.forEach(e => ks.add(e[0])); C.DB.poe1.fos.forEach(f => ks.add(f.n)); }
+  else Object.values(C.A).filter(a => a.game === 'poe2').forEach(a => ks.add(a.en)); if (g === 'poe2') C.OMENS2.forEach(o => ks.add('Omen of ' + o[2]));
+  const q = $('priceQ').value.trim().toLowerCase();
+  $('priceT').innerHTML = [...ks].filter(k => !q || k.toLowerCase().includes(q)).sort().map(k => `<tr><td>${ic(k)}${esc(k)}${P.isEst(g, k) ? ' <span class="est">*</span>' : ''}${P.layer(g, k) !== 'default' ? `<span class="lay ${P.layer(g, k)}">${esc(t(P.layer(g, k) === 'market' ? 'layMarket' : 'layManual'))}</span>` : ''}</td><td class="n"><input type="number" step="any" min="0" data-pk="${esc(k)}" value="${+(+P.price(g, k)).toPrecision(5)}"></td></tr>`).join('');
+}
+$('priceT').onchange = e => { const i = e.target.closest('[data-pk]'); if (!i) return; P.setPrice(S.game, i.dataset.pk, i.value === '' ? null : +i.value); renderCnt(); $('pricesNote').textContent = t('pricesNote', { u: P.UNIT[S.game], d: +P.price(S.game, 'Divine Orb').toPrecision(4), src: P.src(S.game) }); };
+$('priceQ').oninput = renderPrices;
+$('impGo').onclick = () => { $('impMsg').textContent = importPrices($('impTxt').value.trim()); };
+$('priceReset').onclick = () => { P.reset(S.game); renderPrices(); renderCnt(); };
+
+// ---------- market tracker ----------
+const MK_KEYS = {
+  poe1: ['Divine Orb', 'Exalted Orb', 'Orb of Annulment', 'Fracturing Orb', 'Orb of Alteration', 'Orb of Scouring', 'Vaal Orb', 'Regal Orb', 'Orb of Fusing', 'Chromatic Orb', 'Awakener\'s Orb', 'Eldritch Chaos Orb'],
+  poe2: ['Divine Orb', 'Chaos Orb', 'Orb of Annulment', 'Fracturing Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb', 'Greater Chaos Orb', 'Omen of Dextral Exaltation', 'Omen of Sinistral Exaltation', 'Omen of Dextral Annulment', "Serle's Triumph", "Kolr's Hunt"],
+};
+let MK_SEL = null, MK_REMOTE_OK = null;
+function spark(pts, w = 96, h = 26) {
+  if (pts.length < 2) return '';
+  const vs = pts.map(p => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), r = hi - lo || hi || 1;
+  const d = pts.map((p, i) => `${(i / (pts.length - 1) * (w - 4) + 2).toFixed(1)},${(h - 3 - (p[1] - lo) / r * (h - 6)).toFixed(1)}`).join(' ');
+  const up = vs[vs.length - 1] >= vs[0];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${d}" fill="none" stroke="${up ? '#7fc37a' : '#e07a6a'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+}
+const pctS = v => v == null ? '<span class="est">—</span>' : `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+function renderMarket() {
+  const g = S.game; const ds = Market.days(g); const sel = Market.selected(g); const u = P.UNIT[g];
+  const info = sel ? Market.info(g, sel) : null;
+  const viaRemote = MK_REMOTE_OK !== false;
+  $('mktStatus').textContent = (Market.isDesktop() || viaRemote && ds.length) ? t('mktDesk', { n: ds.length, l: Market.league(g) || '—', d: ds[ds.length - 1] || '—', x: Market.isDesktop() && !viaRemote ? t('mktDirect') : '' }) : t('mktWeb', { n: ds.length });
+  $('mktUpd').hidden = !Market.canFetch();
+  $('mktDay').innerHTML = ds.length ? ds.slice().reverse().map((d, i) => { const x = Market.info(g, d); return `<option value="${d}" ${d === sel ? 'selected' : ''}>${d}${i === 0 ? ' · ' + esc(t('mktLatest')) : ''}${x && x.bf ? ' · ' + esc(t('mktBf')) : ''}</option>`; }).join('') : `<option>${esc(t('mktNone'))}</option>`;
+  const snap = Market.snapshot(g) || {}; const q = $('mktQ').value.trim().toLowerCase();
+  let keys = q ? Object.keys(snap).filter(k => k.toLowerCase().includes(q)).sort((a, b) => snap[b] - snap[a]).slice(0, 25) : MK_KEYS[g].filter(k => snap[k] != null);
+  const [c1, c2, c3, c4, c5] = t('mktCols').split('|');
+  $('mktT').innerHTML = keys.length ? `<tr><th style="text-align:left">${c1}</th><th>${c2} (${esc(u.replace(/ Orb$/, ''))})</th><th>${c3}</th><th>${c4}</th><th>${c5}</th></tr>` + keys.map(k => `<tr data-mk="${esc(k)}" class="${k === MK_SEL ? 'on' : ''}"><td>${ic(k)}${esc(k)}</td><td class="n">${fmtN(snap[k])}</td><td class="n">${pctS(Market.change(g, k, 1))}</td><td class="n">${pctS(Market.change(g, k, 7))}</td><td>${spark(Market.series(g, k, 30))}</td></tr>`).join('') : '';
+  drawMkChart();
+}
+function fmtN(v) { return v >= 100 ? Math.round(v).toLocaleString() : v >= 1 ? v.toFixed(2) : v.toPrecision(3); }
+function drawMkChart() {
+  const g = S.game; const k = MK_SEL; const el = $('mktChart'); if (!k) { el.innerHTML = ''; return; }
+  const pts = Market.series(g, k, 180); if (pts.length < 2) { el.innerHTML = `<p class="note">${esc(k)}: ${esc(t('mktNone'))}</p>`; return; }
+  const W = 360, H = 150, L = 46, B = 22; const vs = pts.map(p => p[1]); const lo = Math.min(...vs), hi = Math.max(...vs), r = hi - lo || hi || 1;
+  const X = i => L + i / (pts.length - 1) * (W - L - 6), Y = v => 8 + (1 - (v - lo) / r) * (H - B - 8);
+  const line = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+  const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="#9a8f7a">${fmtN(v)}</text><line x1="${L}" x2="${W - 6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a3326" stroke-width=".5"/>`).join('');
+  const dots = pts.map((p, i) => { const bf = (Market.info(g, p[0]) || {}).bf; return `<circle cx="${X(i).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.2" fill="${bf ? 'none' : '#c9a25a'}" stroke="#c9a25a"><title>${p[0]}: ${fmtN(p[1])}${bf ? ' (sparkline)' : ''}</title></circle>`; }).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(k)}">${ticks}<polyline points="${line}" fill="none" stroke="#c9a25a" stroke-width="1.6"/>${dots}<text x="${L}" y="${H - 6}" font-size="10" fill="#9a8f7a">${pts[0][0]}</text><text x="${W - 6}" y="${H - 6}" font-size="10" fill="#9a8f7a" text-anchor="end">${pts[pts.length - 1][0]}</text></svg><p class="note">${esc(k)} · ${esc(P.UNIT[g])}</p>`;
+}
+$('mktT').onclick = e => { const r = e.target.closest('[data-mk]'); if (!r) return; MK_SEL = MK_SEL === r.dataset.mk ? null : r.dataset.mk; renderMarket(); };
+$('mktQ').oninput = renderMarket;
+$('mktDay').onchange = () => { Market.select(S.game, $('mktDay').value); renderMarket(); renderPrices(); renderCnt(); };
+$('mktUpd').onclick = async () => { $('mktStatus').textContent = t('mktBusy'); const r = await Market.update(S.game, true); afterUpdate(r); };
+$('mktExp').onclick = () => { const b = new Blob([Market.exportAll()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `poecraft-market-${Market.today()}.json`; document.body.appendChild(a); a.click(); a.remove(); };
+$('mktImpF').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { Market.importAll(await f.text()); renderMarket(); renderPrices(); renderCnt(); $('mktStatus').textContent = t('mktImpOk'); } catch (er) { $('mktStatus').textContent = t('mktImpBad'); } e.target.value = ''; };
+function afterUpdate(r) {
+  if (r) MK_REMOTE_OK = !!(r.remote || (r.cached && Market.days(S.game).length)); if (r && r.why === 'remote unavailable') MK_REMOTE_OK = false;
+  renderMarket(); renderPrices(); renderCnt();
+  if (!r || r.why === 'web' || (r.why === 'remote unavailable' && !Market.isDesktop())) return;
+  $('mktStatus').textContent = (r.ok ? (r.cached ? t('mktCached') : r.remote ? t('mktSync', { n: Market.days(S.game).length, d: Market.days(S.game).slice(-1)[0] || '—' }) : t('mktOk', { n: r.n, d: Market.today() })) : t('mktFail', { e: r.why || '?' })) + ' ' + $('mktStatus').textContent;
+}
+async function autoUpdate(g) { if (!Market.canFetch()) return; const r = await Market.update(g); if (S.game === g) afterUpdate(r); }
+// keep tracking while the app stays open: re-check every hour (fetches only when the UTC day has changed)
+setInterval(() => { if (Market.canFetch()) for (const g of ['poe1', 'poe2']) Market.update(g).then(r => { if (S.game === g && r && !r.cached) afterUpdate(r); }); }, 3600e3);
+
+// ---------- AI advisor ----------
+let SAMPLE = null;
+(async () => { try { if (window.claude && window.claude.use) SAMPLE = await window.claude.use('sample'); } catch (e) { SAMPLE = null; } $('aiAvail').textContent = SAMPLE ? t('aiOk') : t('aiNo'); $('aiGoal').hidden = !SAMPLE; })();
+function itemSummary(it) {
+  const d = C.DB[it.game];
+  return [`${it.game === 'poe1' ? 'PoE1' : 'PoE2'} ${it.base.name} (${it.base.cls}), ilvl ${it.ilvl}, ${it.rarity}${it.corrupted ? ', corrupted' : ''}${(it.infl || []).length ? ', influence: ' + it.infl.join('+') : ''}`,
+    ...it.imps.map(m => 'implicit: ' + C.modText(it, m)),
+    ...it.mods.map(m => { if (!m.id) return `${m.side === 'p' ? 'prefix' : 'suffix'}: (hidden ${m.veiled ? 'veiled' : 'desecrated'} mod, needs reveal)`; const mod = d.mods[m.id]; const tt = C.tierOf(it, mod); return `${m.side === 'p' ? 'prefix' : 'suffix'}: ${C.modText(it, m).replace(/\n/g, ' / ')}${tt ? ' (T' + tt.t + ')' : ''}${m.frac ? ' [fractured]' : ''}${m.crafted ? ' [crafted]' : ''}`; })].join('\n');
+}
+const candLabel = c => ko() ? (c.labelKo || c.label) : (c.labelEn || c.label);
+function ruleText(rec) {
+  const top = rec.list[0]; if (!top) return t('noCand');
+  if (rec.before === rec.total) return t('rule5');
+  if (top.pAll === 0 && top.gain <= 0.001) return t('rule4', { x: candLabel(top.c) });
+  let s = t('rule1', { x: candLabel(top.c), p: pct(top.pAll), g: (top.gain >= 0 ? '+' : '') + top.gain.toFixed(2) });
+  if (top.pLose > 0.001) s += t('rule2', { p: pct(top.pLose) });
+  s += '.'; if (top.pAll > 0 && top.pAll < 0.5) s += t('rule3', { n: Math.ceil(1 / top.pAll).toLocaleString() });
+  return s;
+}
+let LAST_REC = null;
+function applyCand(c) {
+  if (c.kind === 'action') { c.omens.forEach(o => S.omens.add(o)); renderOmens(); const a = C.A[c.actId]; apply(nm(a), (w, ctx) => a.run(w, ctx), { consume: [[a.en, 1]] }); }
+  else if (c.kind === 'ess') { const e = C.DB.poe1.ess.find(x => x[0] === c.ess); apply(e[0], w => C.applyPoe1Essence(w, e), { consume: c.consume }); }
+  else if (c.kind === 'fos') { const fs = C.DB.poe1.fos.filter(f => c.fos.includes(f.n)); apply(candLabel(c), w => C.applyFossils(w, fs), { consume: c.consume }); }
+  else if (c.kind === 'hv') apply(candLabel(c), w => C.harvestReforge(w, c.tag), { consume: c.consume });
+  else if (c.kind === 'bench') apply(candLabel(c), w => C.benchCraft(w, c.mid), { consume: c.consume });
+  $('recOut').innerHTML = `<p class="note">${esc(t('appliedNext'))}</p>`; $('aiText').hidden = true;
+}
+$('recBtn').onclick = async () => {
+  if (!S.targets.length) { $('recOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('needTargets'))}</p>`; return; }
+  const it = S.item; const tmax = +$('autoTier').value; $('recBtn').disabled = true; $('recProg').hidden = false; const bar = $('recProg').firstElementChild; bar.style.width = '0';
+  $('recOut').innerHTML = `<p class="note">${esc(t('simming', { n: 300 }))}</p>`; $('aiText').hidden = true;
+  let rec; try { rec = await Advisor.advise(it, S.targets, { tmax, trials: 300, onProgress: p => bar.style.width = (p * 100).toFixed(0) + '%' }); } finally { $('recBtn').disabled = false; $('recProg').hidden = true; }
+  LAST_REC = rec;
+  if (!rec.list.length) { $('recOut').innerHTML = `<p class="note">${esc(t('noCand'))}</p>`; return; }
+  const g = S.game; const costOfC = c => EV.costOf(g, Object.fromEntries((c.consume || []).map(([k, q]) => [k, q])));
+  const dots = r => { const n = Math.round(Math.min(5, Math.max(1, r.c.cost))); return '●'.repeat(n) + '○'.repeat(5 - n); };
+  $('recOut').innerHTML = (rec.done ? `<p class="note" style="color:var(--good)">${esc(t('allDone'))}</p>` : '') + rec.list.slice(0, 3).map((r, i) => `<div class="rec ${i === 0 ? 'best' : ''}"><h4>${(r.c.consume || []).map(([k]) => ic(k)).join('')} ${esc(rec.done ? t('recOpt', { n: i + 1 }) : i === 0 ? t('recBest') : t('recAlt', { n: i }))}${esc(candLabel(r.c))}</h4>
+    <div class="stats"><span class="g">${esc(t('pAll', { p: pct(r.pAll) }))}</span><span>${esc(t('gain', { g: (r.gain >= 0 ? '+' : '') + r.gain.toFixed(2) }))}</span><span class="${r.pLose > 0.005 ? 'b' : ''}">${esc(t('lose', { p: pct(r.pLose) }))}</span><span>${esc(t('cost', { c: P.fmt(g, costOfC(r.c)) }))}</span>${r.pAll > 0 && r.pAll < 0.5 ? `<span>${esc(t('repeat', { n: Math.ceil(1 / r.pAll).toLocaleString() }))}</span>` : ''}</div>
+    <button class="btn sm" data-rc="${i}">${esc(t('useThis'))}</button></div>`).join('') +
+    `<details style="margin-top:8px"><summary>${esc(t('others', { n: Math.max(0, rec.list.length - 3) }))}</summary><div class="scroll"><table><tr><th>${esc(t('cur'))}</th><th class="n">${esc(t('colAll'))}</th><th class="n">${esc(t('colGain'))}</th><th class="n">${esc(t('colLose'))}</th></tr>${rec.list.slice(3, 25).map(r => `<tr><td>${esc(candLabel(r.c))}</td><td class="n">${pct(r.pAll)}</td><td class="n">${r.gain.toFixed(2)}</td><td class="n">${pct(r.pLose)}</td></tr>`).join('')}</table></div></details>`;
+  $('aiText').hidden = false; $('aiText').textContent = ruleText(rec);
+  if (SAMPLE) explain(it, rec, tmax);
+};
+$('recOut').onclick = e => { const b = e.target.closest('[data-rc]'); if (!b || !LAST_REC) return; applyCand(LAST_REC.list[+b.dataset.rc].c); };
+let aiAbort = null;
+async function explain(it, rec, tmax) {
+  const box = $('aiText'); const g = S.game;
+  const cands = rec.list.slice(0, 6).map((r, i) => `${i + 1}. ${r.c.labelEn || r.c.label} — one use: all targets ${pct(r.pAll)}, avg target progress ${r.gain.toFixed(2)}, chance to lose an existing target ${pct(r.pLose)}, price ≈ ${P.fmt(g, EV.costOf(g, Object.fromEntries(r.c.consume || [])))}`).join('\n');
+  const langLine = ko() ? 'Answer in Korean. Write game terms with the Korean name and the English name together.' : 'Answer in English.';
+  const fmtLine = ko() ? '추천: / 이유: / 그 다음엔: / 주의:' : 'Pick: / Why: / Then: / Watch out:';
+  const prompt = `You are a friendly coach helping a Path of Exile ${it.game === 'poe1' ? '1 (3.30)' : '2 (0.5)'} player who is new to crafting.
+Below are simulator results: each candidate currency was test-rolled 300 times. Base your advice only on these numbers and prices; do not invent other prices.
+
+[Current item]
+${itemSummary(it)}
+
+[Targets] (tier ${tmax >= 99 ? 'any' : 'T' + tmax + ' or better'})
+${S.targets.map(x => '- ' + x.label).join('\n')}
+Done so far: ${rec.before}/${rec.total}
+
+[Candidates and simulation results] (#1 has the best score)
+${cands}
+
+${langLine} Keep it short (at most 10 lines, no markdown symbols), using exactly these four labels: ${fmtLine}
+- Pick: one candidate (usually #1, but you may choose a safer or cheaper one for a beginner, with the reason)
+- Why: 1–2 sentences explaining the odds in plain words
+- Then: the next 2–3 steps depending on the result, using arrows
+- Watch out: one common beginner mistake here`;
+  if (aiAbort) aiAbort.abort(); aiAbort = new AbortController();
+  box.textContent = ruleText(rec) + '\n\n' + t('aiWriting');
+  try { const r = await SAMPLE(prompt, { modelTier: 'default', signal: aiAbort.signal, onText: ({ text }) => { box.textContent = text; } }); box.textContent = r.text; }
+  catch (e) { if (e && e.name === 'AbortError') return; box.textContent = ruleText(rec) + (e && e.code === 'rate_limited' ? '\n\n' + t('aiRate') : e && e.code === 'not_granted' ? '' : '\n\n' + t('aiFail')); }
+}
+$('aiGoal').onclick = async () => {
+  const wish = $('aiWish').value.trim(); if (!wish) { $('aiWish').focus(); return; } if (!SAMPLE) return;
+  const it = S.item; const tmp = C.clone(it); tmp.base = it.base; tmp.mods = []; tmp.rarity = 'rare';
+  const pt = C.poolTable(tmp, { ignoreCap: true });
+  const fams = pt.fam.slice(0, 220).map(f => { const top = f.tiers.slice().sort((a, b) => b.m.req - a.m.req)[0].m; return { key: f.type + '|' + f.gen, label: top.text.split('\n')[0] }; });
+  const btn = $('aiGoal'); btn.disabled = true; btn.textContent = t('aiGoalBusy');
+  try {
+    const prompt = `Path of Exile ${it.game === 'poe1' ? '1' : '2'} item crafting. Base: ${it.base.name} (${it.base.cls}).
+Player request: "${wish}"
+Mod families that can roll on this base (key | top-tier example, p = prefix, s = suffix):
+${fams.map(f => f.key + ' | ' + f.label).join('\n')}
+
+Pick 1–4 families that match the request. At most 3 prefixes and 3 suffixes. Use keys exactly as listed.
+Output JSON only: {"keys":["..."],"tier":1|2|3|99,"comment":"one sentence on why (${ko() ? 'in Korean' : 'in English'})"}
+tier: 1 if they want the best, 2 by default, 3 if they want it cheap.`;
+    let out;
+    if (SAMPLE.json) out = await SAMPLE.json(prompt, { modelTier: 'default' });
+    else { const r = await SAMPLE(prompt, { modelTier: 'default' }); out = JSON.parse((r.text.match(/\{[\s\S]*\}/) || ['{}'])[0]); }
+    const D2 = C.DB[it.game]; const grpOf = k => { const m = D2.modList.find(x => x.type + '|' + x.gen === k); return m ? m.groups : []; }; const used = new Set();
+    const keys = (out && Array.isArray(out.keys) ? out.keys : []).filter(k => fams.some(f => f.key === k)).filter(k => { const gr = grpOf(k); if (gr.some(x => used.has(x))) return false; gr.forEach(x => used.add(x)); return true; }).slice(0, 6);
+    if (!keys.length) { setMsg(t('aiNoMatch'), 'err'); return; }
+    S.targets = keys.map(k => ({ key: k, label: fams.find(f => f.key === k).label }));
+    if ([1, 2, 3, 99].includes(out.tier)) $('autoTier').value = String(out.tier);
+    renderTargets(); renderPool(); setMsg(t('aiTargets', { c: typeof out.comment === 'string' ? out.comment : '' }), 'ok');
+  } catch (e) { setMsg(e && e.code === 'rate_limited' ? t('aiRate') : t('aiGoalFail'), 'err'); }
+  finally { btn.disabled = false; btn.textContent = t('aiGoal'); }
+};
+
+// ---------- notes ----------
+const NOTES = {
+  en: {
+    poe1: `<h3 class="cinzel" style="color:var(--gold)">PoE 1 (3.30 Covens of Umbra data)</h3><ul class="notes">
+<li><b>Mod selection</b>: the first spawn weight matching the item's tags (base + influence) from the game files. Item level ≥ required level, one mod per mod group, max 3 prefixes / 3 suffixes (jewels 2), magic 1/1.</li>
+<li><b>Rare mod count</b>: 4 mods 8/12, 5 mods 3/12, 6 mods 1/12 (jewels 3–4). Alteration/Transmutation: prefix + suffix 50%, single side 25% each.</li>
+<li><b>Fossils</b>: each matching mod tag multiplies the weight by fossil weight/100 (0 removes); fossil-only mods only with that fossil. Sanctified rolls values lucky.</li>
+<li><b>Essences</b>: guaranteed mod per class from game data + random rest; on a rare it reforges.</li>
+<li><b>Harvest</b>: reforge guaranteeing one mod with the tag, keep-prefix/keep-suffix reforges, same-tier resistance swaps.</li>
+<li><b>Meta-crafts</b>: "cannot be changed" protects from Scouring/Annulment, "cannot roll attack/caster" removes those from later adds. 3.30 "N prefixes cannot be changed" is modelled as locking N random prefixes.</li>
+<li><b>Eldritch</b>: Ember/Ichor give exactly their tier (Lesser 1 … Exceptional 4); the higher tier dominates; Eldritch Chaos/Exalt/Annul act on prefixes (Exarch) or suffixes (Eater); ties do nothing. Orb of Conflict raises one, lowers another (Lesser is removed), up to Perfect (6).</li>
+<li><b>Recombinator</b>: base 50:50; pooled count 1–6 → final count odds (1: 41/59%, 2: 0/67/33%, 3: 0/40/50/10%, 4: 0/10/60/30%, 5: 43/57% for 2/3, 6: 30/70%); fill order 50:50; at most one exclusive mod; mods that can't roll on the base drop.</li>
+<li><b>Vaal</b>: 25% no change / corrupted implicit / socket reroll (not simulated) / rare reforge.</li>
+<li><b>Approximations</b>: Foulborn "higher level more likely" (weight × (1 + 3·(level/85)²)), 3.30 recombinator tweak for 1–3 pooled mods, no Dominance, sockets/links, uniques or 3.30 item tiers.</li></ul>`,
+    poe2: `<h3 class="cinzel" style="color:var(--gold)">PoE 2 (0.5 Return of the Ancients data)</h3><ul class="notes">
+<li><b>Weights</b>: not in the PoE2 game files. Fitted to Craft of Exile's published weight samples (a bow pool) as a level curve: required level ≤45 → 1000, ≤55 → 700, ≤64 → 450, ≤72 → 300, ≤79 → 200, 80+ → 100. Attributes/leech/requirements flat; local physical % and +skill levels ×0.25 at the top.</li>
+<li><b>Greater/Perfect currency</b>: minimum modifier level — Transmute/Augment 44/70, Regal/Chaos/Exalt 35/50; a family the floor would remove entirely keeps its lower tiers.</li>
+<li><b>Essences</b>: poe2db tables — exact mods and ranges per class for Lesser/normal/Greater, Perfect-only mods, corrupted essences. 0.5: essence mods use the single crafted slot.</li>
+<li><b>13 Alloys</b>: remove a random mod and add a class-specific crafted mod (shares the crafted slot).</li>
+<li><b>Desecration</b>: Jawbone (weapons/quivers), Collarbone (jewellery), Rib (armour), Cranium (jewels); Gnawed = ilvl ≤64, Ancient = min mod level 40; no desecrated prefixes on body/gloves/boots/helmets; a full item loses a random mod; one desecrated mod per item; the Abyssal mark is replaced by a higher tier (approx. min level 65). Reveal 1 of 3, Echoes rerolls once.</li>
+<li><b>Vaal (0.5)</b>: 25% no change / reroll up to 3 mods / Vaal enchantment / +1 socket (weapons, armour; wand/staff: quality). Omen of Corruption removes "no change". Architect's Orb: 50% destroy / 50% second enchantment.</li>
+<li><b>Omens</b>: sinistral/dextral, greater (2), homogenising, whittling (lowest level), light (desecrated only), catalysing (spends all catalyst quality, tag weight × (1 + quality/5), approx.), sanctification (×78–122% then locked), blessed.</li>
+<li><b>Still approximate</b>: the weight curve itself, relative weights inside desecration reveals (equal), runeforging, Genesis Tree and fluxes are not modelled.</li></ul>`,
+    ev: `<h3 class="cinzel" style="color:var(--gold)">Advisor and expected cost</h3><ul class="notes">
+<li><b>Next currency</b>: every applicable candidate (base orbs, omens aimed at the missing side, essences/fossils/harvest/bench crafts that hit a target) is applied 300 times to copies of your item. Score = progress (targets met + credit for free slots on the side a missing target needs) + 2 × chance to finish − 1.6 × chance to lose a target − price penalty (0.3·log10(1 + price as % of a Divine)) − fracturing an unwanted mod.</li>
+<li><b>Expected cost, recommended route</b>: replays the whole craft from A many times, taking the advisor's best useful pick at every step (decisions cached per state, alternatives rotated if a state repeats), up to 60 steps. Averages are over runs that reach B; the success rate is shown.</li>
+<li><b>Expected cost, repeat method</b>: estimates the success chance p of one attempt from A, then expected attempts = 1/p; median and 90% use the geometric distribution.</li>
+<li><b>Prices</b>: snapshot defaults, * = estimate. Edit any price; it is remembered in this browser.</li></ul>`,
+    src: `<p class="note">Sources: RePoE (game data), poe2db/poedb (essences, alloys, omens, desecration rules), poe2wiki (Vaal outcomes), Craft of Exile (PoE2 weight samples and method), community recombinator measurements, poe.ninja and timesaver.gg (price snapshots). Currency icons are original drawings, not game art.</p>`,
+  },
+  ko: {
+    poe1: `<h3 class="cinzel" style="color:var(--gold)">PoE 1 (3.30 Covens of Umbra 데이터)</h3><ul class="notes">
+<li><b>모드 선택</b>: 아이템 태그(베이스+영향력)에 맞는 첫 spawn weight(게임 파일 값). ilvl ≥ 요구 레벨, 같은 모드 그룹 중복 불가, 접두/접미 최대 3개(주얼 2개), 마법 1/1.</li>
+<li><b>희귀 모드 수</b>: 4개 8/12, 5개 3/12, 6개 1/12 (주얼 3~4개). 변화/변환: 접두+접미 50%, 단일 각 25%.</li>
+<li><b>화석</b>: 모드 태그마다 화석 가중치/100을 곱함(0이면 제외), 화석 전용 모드는 해당 화석이 있을 때만.</li>
+<li><b>정수</b>: 종류별 보장 모드 + 나머지 무작위. 희귀에 쓰면 재구성.</li>
+<li><b>하베스트</b>: 지정 태그 1개 보장 재구성, 접두/접미 유지 재구성, 같은 티어 저항 변환.</li>
+<li><b>메타 제작</b>: 변경 불가는 정제·소멸에서 보호, 공격/시전 불가는 이후 풀에서 제외. 3.30 'N개 접두사 변경 불가'는 무작위 N개 잠금으로 근사.</li>
+<li><b>엘드리치</b>: 엠버/이코르는 등급 그대로(하급1~특출4), 높은 쪽이 우세, 동급이면 사용 불가. 충돌의 오브: 하나↑, 하나↓(하급이면 제거), 최대 완벽(6).</li>
+<li><b>재조합기</b>: 베이스 50:50, 풀 개수별 최종 개수 확률(커뮤니티 실측), 배타 모드 최대 1개.</li>
+<li><b>바알</b>: 25% 무변화 / 타락 고유 속성 / 소켓 변경(생략) / 희귀 재구성.</li>
+<li><b>근사·생략</b>: 파울본 오브 고레벨 우대, 재조합 1~3개 풀 3.30 조정, 도미넌스·소켓·유니크·3.30 아이템 티어.</li></ul>`,
+    poe2: `<h3 class="cinzel" style="color:var(--gold)">PoE 2 (0.5 Return of the Ancients 데이터)</h3><ul class="notes">
+<li><b>가중치</b>: 게임 파일에 없음. Craft of Exile 공개 표본에서 맞춘 요구 레벨 곡선(≤45:1000, ≤55:700, ≤64:450, ≤72:300, ≤79:200, 80+:100).</li>
+<li><b>상급/완벽 화폐</b>: 최소 모드 레벨 — 변환·확장 44/70, 제왕·카오스·엑잘 35/50.</li>
+<li><b>정수</b>: poe2db 표 그대로(하급/일반/상급·완벽 전용·타락 정수). 정수 모드는 제작 모드 1개 한도.</li>
+<li><b>합금 13종</b>: 무작위 1개 제거 후 전용 제작 모드.</li>
+<li><b>신성모독</b>: 뼈별 대상, 갉아먹힌 ilvl ≤64, 고대 최소 레벨 40, 방어구 4부위 접두 없음, 1개 한도, 심연 표식 대체, 3개 중 택1.</li>
+<li><b>바알 (0.5)</b>: 25% 무변화 / 최대 3개 재굴림 / 바알 인챈트 / 소켓 +1. 건축가의 오브: 50% 파괴 / 50% 두 번째 인챈트.</li>
+<li><b>징조</b>: 좌/우, 상위, 균질화, 깎아내기, 빛, 촉매화, 신성화, 축복.</li>
+<li><b>남은 근사</b>: 가중치 곡선, 신성모독 공개 풀 상대 가중치, 룬 단조·창세 나무·플럭스 미구현.</li></ul>`,
+    ev: `<h3 class="cinzel" style="color:var(--gold)">추천과 기댓값</h3><ul class="notes">
+<li><b>다음 화폐</b>: 쓸 수 있는 후보를 아이템 사본에 300번씩 적용. 점수 = 진전(달성 목표 + 필요한 쪽 빈 자리 가점) + 2×완성 확률 − 1.6×목표 손실 확률 − 가격 벌점(0.3·log10(1+디바인 대비 %)) − 원치 않는 모드 분열 벌점.</li>
+<li><b>기댓값, 추천 경로</b>: A부터 매 단계 도우미의 최선 선택으로 제작 전체를 여러 번 재현(최대 60단계). B에 도달한 경우의 평균이며 성공률을 함께 표시.</li>
+<li><b>기댓값, 반복 방식</b>: A에서 시도 1회의 성공 확률 p를 구해 기대 시도 = 1/p, 중앙값·90%는 기하분포.</li>
+<li><b>시세</b>: 스냅샷 기본값, * = 추정. 직접 고치면 이 브라우저에 저장됩니다.</li></ul>`,
+    src: `<p class="note">참고: RePoE(게임 데이터), poe2db/poedb(정수·합금·징조·신성모독), poe2wiki(바알 결과), Craft of Exile(PoE2 가중치 표본), 재조합기 커뮤니티 실측, poe.ninja·timesaver.gg(시세 스냅샷). 화폐 아이콘은 게임 그림이 아닌 직접 그린 아이콘입니다.</p>`,
+  },
+};
+function renderNotes() { const N = NOTES[I.lang]; $('notes').innerHTML = (S.game === 'poe1' ? N.poe1 + N.poe2 : N.poe2 + N.poe1) + N.ev + N.src; }
+load().catch(e => { $('lp').textContent = 'Failed to load data: ' + e.message; });
+}
