@@ -19,5 +19,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
+      - run: sleep 20   # GitHub sometimes needs a moment before a just-uploaded artifact can be found
       - id: d
         uses: actions/deploy-pages@v4
