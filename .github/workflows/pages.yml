@@ -1,9 +1,6 @@
 name: Web page
 on:
-  push:
-    branches: [main]
-    paths: ['site/**', 'data/**']
-  workflow_dispatch: {}
+  workflow_dispatch: {}   # enable Settings → Pages → Source: GitHub Actions first, then run this once
 permissions:
   contents: read
   pages: write
@@ -15,7 +12,7 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p _site && cp -r site/* _site/ && cp -r data _site/data
+      - run: mkdir -p _site && cp -r site/* _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }

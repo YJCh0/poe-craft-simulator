@@ -2,6 +2,9 @@ name: Daily prices
 on:
   schedule:
     - cron: '23 1 * * *'   # every day 01:23 UTC (10:23 KST)
+  push:                    # also run when the collector itself changes (and on the first push)
+    branches: [main]
+    paths: ['scripts/collect.mjs', 'site/market.js', '.github/workflows/prices.yml']
   workflow_dispatch: {}
 permissions:
   contents: write
