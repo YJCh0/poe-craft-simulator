@@ -64,10 +64,22 @@ function setPrice(game, k, v) { if (v == null || isNaN(v)) delete OVR[game][k]; 
 function reset(game) { OVR[game] = {}; save(); }
 function keys(game) { return Object.keys(game === 'poe1' ? P1 : P2); }
 function divine(game) { return price(game, 'Divine Orb'); }
-function fmt(game, v) { // value in base unit → "x Chaos (y Div)" style
-  const d = divine(game); const u = game === 'poe1' ? 'c' : 'ex';
-  const a = v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(1) : v.toFixed(2);
-  return `${a} ${u}` + (v >= d * 0.05 ? ` · ${(v / d).toFixed(v / d >= 10 ? 1 : 2)} div` : '');
+function mirror(game) { return price(game, 'Mirror of Kalandra'); }
+// unit ladder — PoE1: Chaos → Divine → Mirror, PoE2: Exalted → Divine → Mirror
+const num = x => x >= 100 ? Math.round(x).toLocaleString() : x >= 10 ? x.toFixed(1) : x.toFixed(2);
+function fmt(game, v) { // value in base unit → "x c · y div · z mirror"
+  const d = divine(game), m = mirror(game); const u = game === 'poe1' ? 'c' : 'ex';
+  let s = `${num(v)} ${u}`;
+  if (v >= d * 0.05) s += ` · ${num(v / d)} div`;
+  if (m > 0 && v >= m * 0.05) s += ` · ${(v / m).toFixed(v / m >= 10 ? 1 : 2)} mirror`;
+  return s;
+}
+// the same value as one figure in the largest unit it reaches (for compact labels)
+function fmtTop(game, v) {
+  const d = divine(game), m = mirror(game);
+  if (m > 0 && v >= m) return `${(v / m).toFixed(v / m >= 10 ? 1 : 2)} mirror`;
+  if (v >= d) return `${num(v / d)} div`;
+  return `${num(v)} ${game === 'poe1' ? 'c' : 'ex'}`;
 }
 // bench cost strings like "1× Orb of Alteration + 2× Divine Orb"
 function parseCost(s) { const out = []; for (const part of String(s || '').split(' + ')) { const m = /^(\d+)× (.+)$/.exec(part.trim()); if (m) out.push([m[2], +m[1]]); } return out; }
@@ -131,5 +143,5 @@ function drawn(k, size) {
   const s = `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${grad}${body}<text x="12" y="${txtY}" text-anchor="middle" font-size="${m.length > 1 ? 8.5 : 10}" font-family="Cinzel,serif" font-weight="700" fill="#140d06" fill-opacity=".85">${m.replace(/[<&]/g, '')}</text>${tier ? `<circle cx="19.5" cy="4.5" r="4" fill="#140d06" stroke="${c}" stroke-width="1"/><text x="19.5" y="7" text-anchor="middle" font-size="6" font-weight="700" fill="${c}">${tier}</text>` : ''}</svg>`;
   cache[key] = s; return s;
 }
-root.Prices = { setGame: g => { GAME = g; }, setOfficial, official: () => OFFICIAL, price, isEst, layer, src, mkt, setPrice, reset, keys, divine, fmt, parseCost, icon, SRC, UNIT, def };
+root.Prices = { mirror, fmtTop, setGame: g => { GAME = g; }, setOfficial, official: () => OFFICIAL, price, isEst, layer, src, mkt, setPrice, reset, keys, divine, fmt, parseCost, icon, SRC, UNIT, def };
 })(window);

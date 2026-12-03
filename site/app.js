@@ -390,7 +390,7 @@ function drawCompare(list) {
     const W = svg.clientWidth || 360, H = svg.clientHeight || 240; const L = 44, B = 28, T = 10, Rr = 10;
     const maxX = Math.max(...list.map(x => x.r.p90)) * 1.3 || 1; const X = v => L + (W - L - Rr) * Math.min(v, maxX) / maxX, Y = v => T + (H - T - B) * (1 - v);
     let out = [0, 0.25, 0.5, 0.75, 1].map(v => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a3024"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#9c8f7b">${Math.round(v * 100)}%</text>`).join('');
-    out += (W > 360 ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1]).map(f => `<text x="${X(f * maxX)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9c8f7b">${esc(P.fmt(g, f * maxX).split(' · ')[0])}</text>`).join('');
+    out += (W > 360 ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1]).map(f => `<text x="${X(f * maxX)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9c8f7b">${esc(P.fmtTop(g, f * maxX))}</text>`).join('');
     series.forEach((pts, i) => { const pp = pts.filter(p => p[0] <= maxX); if (!pp.length) return; out += `<path d="${pp.map((p, j) => (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${PAL[i]}" stroke-width="2.2"/>`; });
     svg.innerHTML = out;
   };
@@ -433,14 +433,14 @@ function drawEvCharts(r) {
     const step = r.mode === 'policy' ? pts.map((p, i) => (i ? `L${X(p[0]).toFixed(1)} ${Y(pts[i - 1][1]).toFixed(1)} ` : `M${X(0)} ${Y(0)} L${X(p[0]).toFixed(1)} ${Y(0)} `) + `L${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ') : path;
     const med = r.median, p90 = r.p90;
     svg.innerHTML = yt.map(v => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a3024" stroke-width="1"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#9c8f7b">${Math.round(v * 100)}%</text>`).join('') +
-      (W > 360 ? xt : xt.filter((_, i) => i % 2 === 0)).map(v => `<text x="${X(v)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9c8f7b">${esc(P.fmt(g, v).split(' · ')[0])}</text>`).join('') +
+      (W > 360 ? xt : xt.filter((_, i) => i % 2 === 0)).map(v => `<text x="${X(v)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9c8f7b">${esc(P.fmtTop(g, v))}</text>`).join('') +
       [[med, '50%'], [p90, '90%']].map(([v, l]) => `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="#c8aa6e" stroke-dasharray="3 3" stroke-opacity=".7"/><text x="${X(v) + 4}" y="${T + 12}" font-size="11" fill="#e9d39b">${l}</text>`).join('') +
       `<path d="${step}" fill="none" stroke="#e9d39b" stroke-width="2.2"/>`;
   };
   draw(); if (window.ResizeObserver) { const ro = new ResizeObserver(draw); ro.observe(svg); }
   const hb = $('histBox'); if (!hb || !r.totals) return;
   const s = r.totals; const mx = Math.max(...s) || 1; const nb = 10; const bins = Array(nb).fill(0); s.forEach(v => bins[Math.min(nb - 1, Math.floor(v / mx * nb))]++); const top = Math.max(...bins) || 1;
-  hb.innerHTML = bins.map((c, i) => `<div style="display:flex;gap:8px;align-items:center;font-size:12.5px"><span style="width:120px;flex:none;color:var(--dim);text-align:right;white-space:nowrap">≤ ${esc(P.fmt(g, mx * (i + 1) / nb).split(' · ')[0])}</span><div class="bar" style="flex:1;height:12px;margin:3px 0"><i style="width:${(c / top * 100).toFixed(1)}%"></i></div><span style="width:28px;text-align:right">${c}</span></div>`).join('');
+  hb.innerHTML = bins.map((c, i) => `<div style="display:flex;gap:8px;align-items:center;font-size:12.5px"><span style="width:120px;flex:none;color:var(--dim);text-align:right;white-space:nowrap">≤ ${esc(P.fmtTop(g, mx * (i + 1) / nb))}</span><div class="bar" style="flex:1;height:12px;margin:3px 0"><i style="width:${(c / top * 100).toFixed(1)}%"></i></div><span style="width:28px;text-align:right">${c}</span></div>`).join('');
 }
 
 // ---------- price import (poe.ninja / official currency exchange) ----------
@@ -473,7 +473,7 @@ function importPrices(txt) {
 let priceKeysExtra = new Set();
 function renderPrices() {
   const g = S.game; const u = P.UNIT[g];
-  $('pricesNote').textContent = t('pricesNote', { u, d: +P.price(g, 'Divine Orb').toPrecision(4), src: P.src(g) });
+  $('pricesNote').textContent = t('pricesNote', { u, d: +P.price(g, 'Divine Orb').toPrecision(4), m: Math.round(P.mirror(g) / P.divine(g)).toLocaleString(), src: P.src(g) });
   $('impHelp').innerHTML = t(g === 'poe1' ? 'impHelp1' : 'impHelp2');
   const ks = new Set([...P.keys(g), ...Object.keys(S.used), ...priceKeysExtra]);
 
@@ -482,15 +482,15 @@ function renderPrices() {
   const q = $('priceQ').value.trim().toLowerCase();
   $('priceT').innerHTML = [...ks].filter(k => !q || k.toLowerCase().includes(q)).sort().map(k => `<tr><td>${ic(k)}${esc(k)}${P.isEst(g, k) ? ' <span class="est">*</span>' : ''}${P.layer(g, k) !== 'default' ? `<span class="lay ${P.layer(g, k)}">${esc(t(P.layer(g, k) === 'market' ? 'layMarket' : 'layManual'))}</span>` : ''}</td><td class="n"><input type="number" step="any" min="0" data-pk="${esc(k)}" value="${+(+P.price(g, k)).toPrecision(5)}"></td></tr>`).join('');
 }
-$('priceT').onchange = e => { const i = e.target.closest('[data-pk]'); if (!i) return; P.setPrice(S.game, i.dataset.pk, i.value === '' ? null : +i.value); renderCnt(); $('pricesNote').textContent = t('pricesNote', { u: P.UNIT[S.game], d: +P.price(S.game, 'Divine Orb').toPrecision(4), src: P.src(S.game) }); };
+$('priceT').onchange = e => { const i = e.target.closest('[data-pk]'); if (!i) return; P.setPrice(S.game, i.dataset.pk, i.value === '' ? null : +i.value); renderCnt(); $('pricesNote').textContent = t('pricesNote', { u: P.UNIT[S.game], d: +P.price(S.game, 'Divine Orb').toPrecision(4), m: Math.round(P.mirror(S.game) / P.divine(S.game)).toLocaleString(), src: P.src(S.game) }); };
 $('priceQ').oninput = renderPrices;
 $('impGo').onclick = () => { $('impMsg').textContent = importPrices($('impTxt').value.trim()); };
 $('priceReset').onclick = () => { P.reset(S.game); renderPrices(); renderCnt(); };
 
 // ---------- market tracker ----------
 const MK_KEYS = {
-  poe1: ['Divine Orb', 'Exalted Orb', 'Orb of Annulment', 'Fracturing Orb', 'Orb of Alteration', 'Orb of Scouring', 'Vaal Orb', 'Regal Orb', 'Orb of Fusing', 'Chromatic Orb', 'Awakener\'s Orb', 'Eldritch Chaos Orb'],
-  poe2: ['Divine Orb', 'Chaos Orb', 'Orb of Annulment', 'Fracturing Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb', 'Greater Chaos Orb', 'Omen of Dextral Exaltation', 'Omen of Sinistral Exaltation', 'Omen of Dextral Annulment', "Serle's Triumph", "Kolr's Hunt"],
+  poe1: ['Mirror of Kalandra', 'Divine Orb', 'Exalted Orb', 'Orb of Annulment', 'Fracturing Orb', 'Orb of Alteration', 'Orb of Scouring', 'Vaal Orb', 'Regal Orb', 'Orb of Fusing', 'Chromatic Orb', 'Awakener\'s Orb', 'Eldritch Chaos Orb'],
+  poe2: ['Mirror of Kalandra', 'Divine Orb', 'Chaos Orb', 'Orb of Annulment', 'Fracturing Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb', 'Greater Chaos Orb', 'Omen of Dextral Exaltation', 'Omen of Sinistral Exaltation', 'Omen of Dextral Annulment', "Serle's Triumph", "Kolr's Hunt"],
 };
 let MK_SEL = null, MK_REMOTE_OK = null;
 function spark(pts, w = 96, h = 26) {

@@ -104,7 +104,7 @@ const UI = {
   mktBusy: ['Fetching poe.ninja…', 'poe.ninja에서 받는 중…'], mktOk: ['Saved {n} prices for {d}.', '{d} 시세 {n}개 저장.'], mktCached: ['Today\'s snapshot is already saved.', '오늘 시세는 이미 저장돼 있어요.'], mktFail: ['Update failed: {e}', '업데이트 실패: {e}'],
   mktLatest: ['latest', '최신'], mktBf: ['from sparkline', '스파크라인 추정'], mktCols: ['Item|Price|1d|7d|30 days', '아이템|시세|1일|7일|30일'], mktImpOk: ['History merged.', '기록을 합쳤어요.'], mktImpBad: ['Not a tracker history file.', '트래커 기록 파일이 아니에요.'],
   layMarket: ['market', '시세'], layManual: ['manual', '수동'],
-  pricesH: ['Prices (editable)', '시세 (편집 가능)'], pricesNote: ['Unit: {u}. 1 Divine = {d} {u}. Source: {src}. Items marked * are estimates — edit them to match your league.', '단위: {u}. 1 디바인 = {d} {u}. 출처: {src}. * 표시는 추정치이니 리그 시세에 맞게 고치세요.'],
+  pricesH: ['Prices (editable)', '시세 (편집 가능)'], pricesNote: ['Units: {u} → Divine → Mirror. 1 Divine = {d} {u}, 1 Mirror = {m} Divine. Source: {src}. Items marked * are estimates — edit them to match your league.', '단위: {u} → 디바인 → 미러. 1 디바인 = {d} {u}, 1 미러 = {m} 디바인. 출처: {src}. * 표시는 추정치이니 리그 시세에 맞게 고치세요.'],
   pricesReset: ['Reset to defaults', '기본값으로'], priceSearch: ['Filter prices', '시세 검색'],
   baseItem: ['Base item', '베이스 아이템'],
   hvIntro: ['Horticrafting Station crafts (3.30). Costs are in Crystallised Lifeforce, converted with the price list.', '푸르미 제작소 제작(3.30). 비용은 생기 결정이며 시세표로 환산합니다.'],
