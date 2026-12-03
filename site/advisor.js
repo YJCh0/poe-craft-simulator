@@ -73,6 +73,9 @@ function candidates(it, targets, S) {
   } else {
     for (const s of ['', 'g', 'p']) { push(actCand('p2_trans' + s)); push(actCand('p2_aug' + s)); push(actCand('p2_regal' + s)); push(actCand('p2_chaos' + s)); push(actCand('p2_exalt' + s)); }
     push(actCand('p2_alch'));
+    // PoE2 has no Scour: when an item is full of junk, buying a fresh base and alching it again is often far cheaper than omens
+    if (it.mods.length) out.push(mk('restart', 'New base + Orb of Alchemy', 1, w => { const nb = C.newItem(w.game, w.base.name, w.ilvl, w.infl); for (const k of Object.keys(w)) delete w[k]; Object.assign(w, nb); C.A.p2_alch.run(w, { omens: new Set() }); },
+      { kind: 'restart', consume: [['Base item', 1], ['Orb of Alchemy', 1]], labelEn: 'New base + Orb of Alchemy', labelKo: '새 베이스 + 연금술' }));
     // omen variants aimed at the missing side
     for (const s of ['', 'g', 'p']) {
       if (needSides.has('p')) { push(actCand('p2_exalt' + s, ['sin_exalt'])); push(actCand('p2_regal' + s, ['sin_coro'])); }
@@ -97,11 +100,13 @@ function candidates(it, targets, S) {
 }
 
 // price-aware cost: 0.3·log10(1 + price as % of a Divine); falls back to the rough rank
-let COST_K = 0.8;
+let COST_K = 0.8; const COST_LIN = 0.15; // score points per Divine Orb
 function costPenalty(game, c) {
   const P = root.Prices; if (!P || !c.consume) return 0.12 * c.cost;
   let v = 0; for (const [k, q] of c.consume) v += q * P.price(game, k);
-  return COST_K * Math.log10(1 + v / P.divine(game) * 100);
+  const dv = v / P.divine(game);
+  // log term keeps cheap orbs comparable; the linear term stops multi-divine omens/orbs being used as if they were nearly free
+  return COST_K * Math.log10(1 + dv * 100) + COST_LIN * dv;
 }
 // Evaluate all candidates (sync). Returns sorted list with stats.
 function evaluateOne(item, targets, tmax, before, v0, c, N) {

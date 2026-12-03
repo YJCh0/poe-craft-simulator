@@ -17,7 +17,7 @@ async function policy(item, targets, opts = {}) {
   const tmax = opts.tmax || 99, runs = opts.runs || 40, maxSteps = opts.maxSteps || 60, trials = opts.trials || 40; if (opts.costK == null) opts.costK = 1.5;
   const cache = new Map(); const out = []; let lastYield = performance.now();
   for (let r = 0; r < runs; r++) {
-    const w = C.clone(item); w.base = item.base; const spent = {}; let ok = false, steps = 0; const seen = {};
+    const w = C.clone(item); w.base = item.base; const spent = {}; let ok = false, steps = 0; const seen = {}; const trace = opts.trace ? [] : null;
     for (; steps < maxSteps; steps++) {
       if (A.metSet(w, targets, tmax).size === targets.length) { ok = true; break; }
       // hidden mods (veiled / desecrated) are revealed by picking the best option for the targets
@@ -28,22 +28,27 @@ async function policy(item, targets, opts = {}) {
       for (let attempt = 0; attempt < 2 && !applied; attempt++) {
         if (!c || attempt === 1) {
           const ev = A.evaluateSync(w, targets, { tmax, trials, costK: opts.costK }); if (!ev.list.length) break;
-          // only actions that can move us forward; rotate through them if this state keeps repeating
-          const useful = ev.list.filter(r => r.gv > 0.01 || r.pAll > 0); const L = useful.length ? useful : ev.list;
-          c = L[seen[k] > 6 ? (seen[k] - 6) % L.length : 0].c; if (seen[k] <= 6) cache.set(k, c);
+          const unit = r => costOf(w.game, Object.fromEntries((r.c.consume || []).map(([n, q]) => [n, q])));
+          // price cap: 20x the cheapest available action, at least half a Divine Orb (stops multi-divine omens being spammed on cheap targets)
+          const cap = Math.max(Math.min(...ev.list.map(unit)) * 20, 0.5 * root.Prices.divine(w.game));
+          const progress = r => r.gv > 0.01 || r.pAll > 0, affordable = r => unit(r) <= cap;
+          let R = ev.list.filter(r => progress(r) && affordable(r));  // affordable actions that move the item forward
+          if (!R.length) R = ev.list.filter(affordable);                // none: best-scored affordable move (e.g. start over)
+          if (!R.length) R = ev.list;
+          c = R[seen[k] > 6 ? (seen[k] - 6) % R.length : 0].c; if (seen[k] <= 6) cache.set(k, c); // stuck in a repeating state: rotate through the candidates
         }
         const before = C.clone(w); before.base = w.base;
         try { c.run(w); applied = true; } catch (e) { if (!(e instanceof C.CraftErr)) throw e; Object.assign(w, before); }
       }
       if (!applied) break;
-      addTo(spent, c.consume || []);
+      addTo(spent, c.consume || []); if (trace) trace.push(c.labelEn || c.label);
       if (performance.now() - lastYield > 40) { if (opts.onProgress) opts.onProgress((r + steps / maxSteps) / runs); await new Promise(res => setTimeout(res, 0)); lastYield = performance.now(); }
     }
     addTo(spent, [['Base item', 1]]);
-    out.push({ ok, spent, steps, final: opts.debug ? w : undefined });
+    out.push({ ok, spent, steps, trace, final: (opts.debug || opts.keepFinal) ? w : undefined });
   }
   if (opts.debug) opts.debug(out);
-  return summarize(item.game, out, 'policy', { maxSteps });
+  return summarize(item.game, out, 'policy', { maxSteps, runsOut: opts.keepRuns ? out : undefined });
 }
 // Repeat one attempt function from A until success; attempt(w) mutates w and returns its consumption list
 function repeat(item, targets, attempt, opts = {}) {

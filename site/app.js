@@ -658,6 +658,7 @@ function applyCand(c) {
   else if (c.kind === 'fos') { const fs = C.DB.poe1.fos.filter(f => c.fos.includes(f.n)); apply(candLabel(c), w => C.applyFossils(w, fs), { consume: c.consume }); }
   else if (c.kind === 'hv') apply(candLabel(c), w => C.harvestReforge(w, c.tag), { consume: c.consume });
   else if (c.kind === 'bench') apply(candLabel(c), w => C.benchCraft(w, c.mid), { consume: c.consume });
+  else if (c.kind === 'restart') apply(candLabel(c), w => c.run(w), { consume: c.consume });
   $('recOut').innerHTML = `<p class="note">${esc(t('appliedNext'))}</p>`; $('aiText').hidden = true;
 }
 $('recBtn').onclick = async () => {
