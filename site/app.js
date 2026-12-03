@@ -476,7 +476,7 @@ function renderPrices() {
   $('pricesNote').textContent = t('pricesNote', { u, d: +P.price(g, 'Divine Orb').toPrecision(4), src: P.src(g) });
   $('impHelp').innerHTML = t(g === 'poe1' ? 'impHelp1' : 'impHelp2');
   const ks = new Set([...P.keys(g), ...Object.keys(S.used), ...priceKeysExtra]);
-  const snapK = Market.snapshot(g); if (snapK) for (const k of Object.keys(snapK)) if (ks.has(k) || /Orb|Omen|Essence|Fossil|Resonator|Rib|Collarbone|Jawbone|Cranium|Rune|Triumph|Hunt|Catalyst/.test(k)) ks.add(k);
+
   if (g === 'poe1') { C.DB.poe1.ess.forEach(e => ks.add(e[0])); C.DB.poe1.fos.forEach(f => ks.add(f.n)); }
   else Object.values(C.A).filter(a => a.game === 'poe2').forEach(a => ks.add(a.en)); if (g === 'poe2') C.OMENS2.forEach(o => ks.add('Omen of ' + o[2]));
   const q = $('priceQ').value.trim().toLowerCase();
@@ -509,9 +509,10 @@ function renderMarket() {
   $('mktUpd').hidden = !Market.canFetch();
   $('mktDay').innerHTML = ds.length ? ds.slice().reverse().map((d, i) => { const x = Market.info(g, d); return `<option value="${d}" ${d === sel ? 'selected' : ''}>${d}${i === 0 ? ' · ' + esc(t('mktLatest')) : ''}${x && x.bf ? ' · ' + esc(t('mktBf')) : ''}</option>`; }).join('') : `<option>${esc(t('mktNone'))}</option>`;
   const snap = Market.snapshot(g) || {}; const q = $('mktQ').value.trim().toLowerCase();
-  let keys = q ? Object.keys(snap).filter(k => k.toLowerCase().includes(q)).sort((a, b) => snap[b] - snap[a]).slice(0, 25) : MK_KEYS[g].filter(k => snap[k] != null);
+  const val = k => Market.value(g, k);
+  let keys = q ? [...new Set(Object.keys(snap).map(Market.pretty))].filter(k => k.toLowerCase().includes(q)).sort((a, b) => (val(b) || 0) - (val(a) || 0)).slice(0, 25) : MK_KEYS[g].filter(k => val(k) != null);
   const [c1, c2, c3, c4, c5] = t('mktCols').split('|');
-  $('mktT').innerHTML = keys.length ? `<tr><th style="text-align:left">${c1}</th><th>${c2} (${esc(u.replace(/ Orb$/, ''))})</th><th>${c3}</th><th>${c4}</th><th>${c5}</th></tr>` + keys.map(k => `<tr data-mk="${esc(k)}" class="${k === MK_SEL ? 'on' : ''}"><td>${ic(k)}${esc(k)}</td><td class="n">${fmtN(snap[k])}</td><td class="n">${pctS(Market.change(g, k, 1))}</td><td class="n">${pctS(Market.change(g, k, 7))}</td><td>${spark(Market.series(g, k, 30))}</td></tr>`).join('') : '';
+  $('mktT').innerHTML = keys.length ? `<tr><th style="text-align:left">${c1}</th><th>${c2} (${esc(u.replace(/ Orb$/, ''))})</th><th>${c3}</th><th>${c4}</th><th>${c5}</th></tr>` + keys.map(k => `<tr data-mk="${esc(k)}" class="${k === MK_SEL ? 'on' : ''}"><td>${ic(k)}${esc(k)}</td><td class="n">${fmtN(val(k))}</td><td class="n">${pctS(Market.change(g, k, 1))}</td><td class="n">${pctS(Market.change(g, k, 7))}</td><td>${spark(Market.series(g, k, 30))}</td></tr>`).join('') : '';
   drawMkChart();
 }
 function fmtN(v) { return v >= 100 ? Math.round(v).toLocaleString() : v >= 1 ? v.toFixed(2) : v.toPrecision(3); }

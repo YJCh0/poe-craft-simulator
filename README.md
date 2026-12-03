@@ -12,7 +12,7 @@ Path of Exile 1 & 2 item crafting simulator with an AI "next currency" helper, e
 | `desktop/` | Electron shell that packages `site/` as a Windows app (`.exe`). |
 | `scripts/collect.mjs` | Daily price collector. It uses the same `site/market.js` as the app. |
 | `data/` | Price history written by the collector (`market.json` = up to 180 days, `latest.json` = newest day). |
-| `.github/workflows/` | `prices.yml` (collects prices every day at 01:23 UTC), `release.yml` (builds the Windows app when a `v*` tag is pushed), `pages.yml` (publishes the web page to GitHub Pages when run by hand). |
+| `.github/workflows/` | `prices.yml` (collects prices every day at 01:23 UTC), `release.yml` (builds the Windows app and publishes it as a release when `desktop/package.json` changes), `pages.yml` (publishes the web page to GitHub Pages when run by hand). |
 
 ## How the price tracking works
 
@@ -27,11 +27,8 @@ On the first run, the last 7 days are estimated from poe.ninja's sparklines. The
 1. Nothing is required: **Daily prices** runs on the first push and then every day. Its workflow file grants itself `contents: write` so it can commit to `data/`.
    If a run fails with *Permission denied to github-actions[bot]*, set **Settings → Actions → General → Workflow permissions** to *Read and write permissions*.
 2. *(Optional)* To publish the web page at `https://yjch0.github.io/poe-craft-simulator/`, set **Settings → Pages → Source: GitHub Actions**, then run **Actions → Web page → Run workflow** once (and again after changing `site/`). The page reads prices from `data/` on the `main` branch, so it doesn't need redeploying every day.
-4. To build the Windows app, push a tag:
-   ```
-   git tag v1.0.0 && git push origin v1.0.0
-   ```
-   The zip is attached to the GitHub release.
+4. To build the Windows app, bump `version` in `desktop/package.json` and push (or run **Actions → Build Windows app**):
+   the workflow publishes the zip as release `v<version>`.
 
 ## Local development
 

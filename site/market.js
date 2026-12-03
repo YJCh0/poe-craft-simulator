@@ -26,10 +26,27 @@ const getJSON = url => isDesktop() ? root.native.fetchJSON(url) : fetch(url, { c
 const canFetch = () => isDesktop() || (!!CFG.remote && typeof fetch === 'function');
 const fresh = g => { const ds = Object.keys(DB[g].days).filter(d => !DB[g].days[d].bf).sort(); const last = ds[ds.length - 1]; return !!last && last >= shift(today(), -1); };
 
+// poe.ninja short ids for core currencies (other ids are slugs of the English name)
+const ALIAS = { chaos: 'Chaos Orb', divine: 'Divine Orb', exalted: 'Exalted Orb', alch: 'Orb of Alchemy', alt: 'Orb of Alteration', annul: 'Orb of Annulment',
+  aug: 'Orb of Augmentation', bauble: "Glassblower's Bauble", blessed: 'Blessed Orb', chance: 'Orb of Chance', fusing: 'Orb of Fusing', jewellers: "Jeweller's Orb",
+  regal: 'Regal Orb', regret: 'Orb of Regret', scour: 'Orb of Scouring', scrap: "Armourer's Scrap", transmute: 'Orb of Transmutation', vaal: 'Vaal Orb',
+  wisdom: 'Scroll of Wisdom', gcp: "Gemcutter's Prism", mirror: 'Mirror of Kalandra', chrome: 'Chromatic Orb', whetstone: "Blacksmith's Whetstone",
+  artificers: "Artificer's Orb", etcher: "Arcanist's Etcher" };
+const slug = n => String(n).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// value of item `name` in a snapshot, whether it was stored by name, by poe.ninja short id or by slug
+function lookup(snap, name) {
+  if (!snap) return null; if (snap[name] != null) return snap[name];
+  const sl = slug(name); if (snap[sl] != null) return snap[sl];
+  for (const [id, nm] of Object.entries(ALIAS)) if (nm === name && snap[id] != null) return snap[id];
+  if (/ Crystallised Lifeforce$/.test(name)) return lookup(snap, name.replace(' Crystallised', ''));
+  return null;
+}
+const pretty = k => ALIAS[k] || (/^[a-z0-9-]+$/.test(k) ? k.split('-').map(w => w === 'of' || w === 'the' ? w : w[0].toUpperCase() + w.slice(1)).join(' ') : k);
+
 // poe.ninja exchange overview → { name: value in game unit }, plus back-filled history per day
 function parseExchange(game, o) {
-  const items = (o.core && o.core.items) || o.items || [];
-  const nameOf = {}; (Array.isArray(items) ? items : Object.values(items)).forEach(x => { if (x && x.id) nameOf[x.id] = x.name; });
+  const nameOf = {};
+  for (const items of [o.items, o.core && o.core.items]) if (items) (Array.isArray(items) ? items : Object.values(items)).forEach(x => { if (x && x.id && x.name) nameOf[x.id] = x.name; });
   const unit = UNIT_ID[game]; const primary = o.core && o.core.primary;
   const lines = o.lines || [];
   const pv = {}; for (const l of lines) if (typeof l.primaryValue === 'number' && l.primaryValue > 0) pv[l.id] = l;
@@ -42,7 +59,7 @@ function parseExchange(game, o) {
   const unitHist = hist(pv[unit], unitNow);
   const now = {}, back = [];
   for (const [id, l] of Object.entries(pv)) {
-    const nm = nameOf[id] || id; now[nm] = l.primaryValue / unitNow;
+    const nm = nameOf[id] || ALIAS[id] || id; now[nm] = l.primaryValue / unitNow;
     const h = hist(l, l.primaryValue);
     if (h && unitHist) h.forEach((v, i) => { const u = unitHist[i]; if (v && u) { (back[i] = back[i] || {})[nm] = v / u; } });
   }
@@ -127,10 +144,11 @@ function days(game) { return Object.keys(DB[game].days).sort(); }
 function selected(game) { const ds = days(game); const s = DB[game].sel; return s && DB[game].days[s] ? s : ds[ds.length - 1] || ''; }
 function select(game, d) { DB[game].sel = d; save(); }
 function snapshot(game, d) { const x = DB[game].days[d || selected(game)]; return x ? x.p : null; }
+function value(game, name, d) { return lookup(snapshot(game, d), name); }
 function info(game, d) { return DB[game].days[d || selected(game)] || null; }
 function series(game, name, n = 30, upTo) {
   const end = upTo || selected(game); const out = [];
-  for (const d of days(game)) { if (d > end) break; const v = DB[game].days[d].p[name]; if (v != null) out.push([d, v]); }
+  for (const d of days(game)) { if (d > end) break; const v = lookup(DB[game].days[d].p, name); if (v != null) out.push([d, v]); }
   return out.slice(-n);
 }
 function change(game, name, n = 1) { const s = series(game, name, n + 1); if (s.length < 2) return null; const a = s[0][1], b = s[s.length - 1][1]; return a ? (b / a - 1) * 100 : null; }
@@ -151,5 +169,5 @@ function config(c) { Object.assign(CFG, c); if ('remote' in c) { try { localStor
 // for the collector: plain DB without UI selection state
 function dump() { const o = JSON.parse(JSON.stringify(DB)); for (const g of ['poe1', 'poe2']) delete o[g].sel; delete o.remoteAt; o.updated = new Date().toISOString(); return o; }
 
-root.Market = { canFetch, isDesktop, update, pullRemote, config, dump, REMOTE_DEFAULT, importJSON, days, selected, select, snapshot, info, series, change, league, clear, exportAll, importAll, today, TYPES };
+root.Market = { value, lookup, pretty, slug, canFetch, isDesktop, update, pullRemote, config, dump, REMOTE_DEFAULT, importJSON, days, selected, select, snapshot, info, series, change, league, clear, exportAll, importAll, today, TYPES };
 })(typeof window !== 'undefined' ? window : globalThis);

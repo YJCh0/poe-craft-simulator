@@ -55,7 +55,7 @@ try { const s = JSON.parse(localStorage.getItem('poecraft.prices') || 'null'); i
 function save() { try { localStorage.setItem('poecraft.prices', JSON.stringify(OVR)); } catch (e) {} }
 function def(game, k) { const T = game === 'poe1' ? P1 : P2; return T[k] || patternDefault(game, k); }
 // price layers: your manual override → tracked market snapshot (selected day) → built-in default
-function mkt(game, k) { const M = root.Market; if (!M) return null; if (k === UNIT[game]) return null; const s = M.snapshot(game); return s && s[k] != null ? s[k] : null; }
+function mkt(game, k) { const M = root.Market; if (!M) return null; if (k === UNIT[game]) return null; return M.value(game, k); }
 function price(game, k) { const o = OVR[game][k]; if (o != null) return o; const m = mkt(game, k); return m != null ? m : def(game, k)[0]; }
 function isEst(game, k) { return OVR[game][k] == null && mkt(game, k) == null && !!def(game, k)[1]; }
 function layer(game, k) { return OVR[game][k] != null ? 'manual' : mkt(game, k) != null ? 'market' : 'default'; }

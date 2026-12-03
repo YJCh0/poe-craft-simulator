@@ -1,10 +1,14 @@
 name: Build Windows app
+# Builds the .exe and publishes it as release v<version from desktop/package.json>.
+# Bump "version" in desktop/package.json to make a new release; editing the same version updates its zip.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['desktop/package.json', '.github/workflows/release.yml']
   workflow_dispatch: {}
 permissions:
   contents: write
+concurrency: { group: release, cancel-in-progress: true }
 jobs:
   windows:
     runs-on: windows-latest
@@ -12,16 +16,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm ci || npm install
+      - run: npm ci
         working-directory: desktop
       - run: npm run build:win
         working-directory: desktop
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path "desktop/out/PoE Crafting Simulator-win32-x64" -DestinationPath PoE-Crafting-Simulator-win64.zip
+        run: |
+          Copy-Item "desktop/README-ko.txt" "desktop/out/PoE Crafting Simulator-win32-x64/README-한국어.txt"
+          Compress-Archive -Path "desktop/out/PoE Crafting Simulator-win32-x64" -DestinationPath PoE-Crafting-Simulator-win64.zip
+          "VERSION=$((Get-Content desktop/package.json | ConvertFrom-Json).version)" | Out-File -FilePath $env:GITHUB_ENV -Append
       - uses: actions/upload-artifact@v4
         with: { name: PoE-Crafting-Simulator-win64, path: PoE-Crafting-Simulator-win64.zip }
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with: { files: PoE-Crafting-Simulator-win64.zip }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: PoE Crafting Simulator v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: PoE-Crafting-Simulator-win64.zip
+          body: |
+            Windows x64. Unzip, then run `PoE Crafting Simulator.exe` (SmartScreen may warn because the app is unsigned: More info → Run anyway).
+            압축을 푼 뒤 `PoE Crafting Simulator.exe`를 실행하세요. 서명되지 않은 앱이라 SmartScreen 경고가 나오면 "추가 정보 → 실행"을 누르세요.
