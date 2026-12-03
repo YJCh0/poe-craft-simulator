@@ -72,7 +72,7 @@ $('cls').onchange = () => { fillBases(); newItem(); renderCats(); };
 $('base').addEventListener('change', () => renderCats()); $('base').onchange = newItem; $('ilvl').onchange = newItem; $('newBtn').onclick = newItem;
 
 // ---------- item tooltip ----------
-function tierTag(it, m) { const mod = C.DB[it.game].mods[m.id]; if (!mod) return ''; const tt = C.tierOf(it, mod); return tt ? `<span class="tierT ${tt.t === 1 ? 't1' : ''}">T${tt.t}</span>` : ''; }
+function tierTag(it, m) { const mod = C.DB[it.game].mods[m.id]; if (!mod) return ''; const tt = C.tierOf(it, mod); return (mod.name ? `<span class="afx">${esc(mod.name)}</span>` : '') + (tt ? `<span class="tierT ${tt.t === 1 ? 't1' : ''}" title="${esc(t('tierOf', { t: tt.t, n: tt.n, l: mod.req }))}">T${tt.t}</span>` : ''); }
 function tipHTML(it) {
   const rar = it.rarity; const prot = C.protectedSet(it);
   let h = `<div class="tip ${rar}"><div class="hd">${rar === 'rare' ? `<div>${esc(t('rare'))}</div>` : rar === 'magic' ? `<div>${esc(t('magic'))}</div>` : ''}${esc(it.base.name)}</div>`;
@@ -284,18 +284,33 @@ function renderOmens() { if (S.game !== 'poe2') return; $('omens').innerHTML = C
 $('omens').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; const id = b.dataset.o; S.omens.has(id) ? S.omens.delete(id) : S.omens.add(id); renderOmens(); };
 
 // ---------- pool ----------
+const POOL_OPEN = new Set();
 function renderPool() {
   const it = S.item; const sideSel = $('poolSide').value || 'all'; const q = $('poolQ').value.trim().toLowerCase();
-  const pt = C.poolTable(it, { sides: sideSel === 'all' ? ['p', 's'] : [sideSel], asRarity: it.rarity === 'normal' ? 'rare' : null, ignoreCap: true });
-  $('poolNote').textContent = t('poolNote', { n: pt.fam.length, w: Math.round(pt.tot).toLocaleString() }) + (it.game === 'poe2' ? t('poolNote2') : '');
-  const rows = pt.fam.filter(f => !q || f.tiers.some(x => x.m.text.toLowerCase().includes(q))).slice(0, 120);
-  $('poolT').innerHTML = `<tr><th></th><th>${esc(t('modTop'))}</th><th class="n">${esc(t('chance'))}</th><th class="n">${esc(t('tiers'))}</th></tr>` + rows.map(f => {
-    const top = f.tiers.slice().sort((a, b) => b.m.req - a.m.req)[0].m; const p = pt.tot ? f.w / pt.tot * 100 : 0; const key = f.type + '|' + f.gen; const on = S.targets.some(x => x.key === key);
-    return `<tr><td><button class="chip ${on ? 'on' : ''}" data-t="${esc(key)}" data-l="${esc(top.text.split('\n')[0])}" aria-label="${esc(t('addTarget'))}">☆</button></td><td><span class="tg ${f.gen}" style="font-size:10px;padding:0 4px;border-radius:3px;color:#000">${esc(f.gen === 'p' ? t('pfx') : t('sfx'))}</span> ${esc(top.text.replace(/\n/g, ' / '))}<div class="bar"><i style="width:${Math.min(100, p * 3).toFixed(1)}%"></i></div></td><td class="n">${p.toFixed(2)}%</td><td class="n">${f.tiers.length}</td></tr>`;
+  const opts = { sides: sideSel === 'all' ? ['p', 's'] : [sideSel], asRarity: it.rarity === 'normal' ? 'rare' : null, ignoreCap: true };
+  const pt = C.poolTable(it, opts);
+  // per-side totals: a new prefix is drawn from the prefix pool only (and a suffix from the suffix pool)
+  const sideTot = { p: 0, s: 0 }; for (const f of pt.fam) sideTot[f.gen] += f.w;
+  $('poolNote').textContent = t('poolNote', { n: pt.fam.length, w: Math.round(pt.tot).toLocaleString() }) + (it.game === 'poe2' ? (C.weightsMeta() ? t('poolNoteW2') : t('poolNote2')) : '') + ' ' + t('poolNoteOpen');
+  const rows = pt.fam.filter(f => !q || f.tiers.some(x => x.m.text.toLowerCase().includes(q) || (x.m.name || '').toLowerCase().includes(q))).slice(0, 150);
+  const fmtP = v => v >= 10 ? v.toFixed(1) + '%' : v >= 0.1 ? v.toFixed(2) + '%' : v > 0 ? v.toPrecision(2) + '%' : '0%';
+  $('poolT').innerHTML = `<tr><th></th><th>${esc(t('modTop'))}</th><th class="n" title="${esc(t('chanceSideTip'))}">${esc(t('chanceSide'))}</th><th class="n">${esc(t('chance'))}</th><th class="n">${esc(t('tiers'))}</th></tr>` + rows.map(f => {
+    const tiers = f.tiers.slice().sort((a, b) => b.m.req - a.m.req); const top = tiers[0].m;
+    const p = pt.tot ? f.w / pt.tot * 100 : 0, ps = sideTot[f.gen] ? f.w / sideTot[f.gen] * 100 : 0;
+    const key = f.type + '|' + f.gen; const on = S.targets.some(x => x.key === key); const open = POOL_OPEN.has(key);
+    let html = `<tr class="fam ${open ? 'open' : ''}" data-f="${esc(key)}"><td><button class="chip ${on ? 'on' : ''}" data-t="${esc(key)}" data-l="${esc(top.text.split('\n')[0])}" aria-label="${esc(t('addTarget'))}">☆</button></td><td><span class="caret">${open ? '▾' : '▸'}</span> <span class="tg ${f.gen}" style="font-size:10px;padding:0 4px;border-radius:3px;color:#000">${esc(f.gen === 'p' ? t('pfx') : t('sfx'))}</span> ${esc(top.text.replace(/\n/g, ' / '))}<div class="bar"><i style="width:${Math.min(100, ps * 2).toFixed(1)}%"></i></div></td><td class="n">${fmtP(ps)}</td><td class="n">${fmtP(p)}</td><td class="n">${f.tiers.length}</td></tr>`;
+    if (open) {
+      const tags = [...new Set(f.tiers.flatMap(x => x.m.itags))].filter(Boolean);
+      const src = it.game === 'poe2' ? (C.weightSource(top, it.base) === 'measured' ? t('wMeasured') : t('wEstimate')) : t('wGame');
+      html += `<tr class="det"><td></td><td colspan="4"><div class="detmeta">${esc(t('detGroup'))}: <b>${esc(top.groups.join(', ') || '—')}</b> · ${esc(t('detType'))}: ${esc(f.type)}${tags.length ? ' · ' + esc(t('detTags')) + ': ' + tags.map(x => `<span class="mtag">${esc(x)}</span>`).join(' ') : ''} · ${esc(t('detWeight'))}: ${esc(src)}</div>
+        <table class="tiers"><tr><th>${esc(t('detTier'))}</th><th>${esc(t('detName'))}</th><th class="n">${esc(t('detLevel'))}</th><th>${esc(t('detValue'))}</th><th class="n">${esc(t('detW'))}</th><th class="n" title="${esc(t('chanceSideTip'))}">${esc(t('chanceSide'))}</th><th class="n">${esc(t('detInFam'))}</th></tr>` +
+        tiers.map((x, i) => `<tr class="${it.ilvl < x.m.req ? 'lock' : ''}"><td><span class="tierT ${i === 0 ? 't1' : ''}">${f.gen === 'p' ? 'P' : 'S'}${i + 1}</span></td><td>${esc(x.m.name || '—')}</td><td class="n">${x.m.req}</td><td>${esc(x.m.text).replace(/\n/g, '<br>')}</td><td class="n">${Math.round(x.w).toLocaleString()}</td><td class="n">${fmtP(sideTot[f.gen] ? x.w / sideTot[f.gen] * 100 : 0)}</td><td class="n">${fmtP(f.w ? x.w / f.w * 100 : 0)}</td></tr>`).join('') + `</table></td></tr>`;
+    }
+    return html;
   }).join('');
 }
 $('poolSide').onchange = renderPool; $('poolQ').oninput = renderPool;
-$('poolT').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
+$('poolT').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) { const r = e.target.closest('tr.fam'); if (r) { const k = r.dataset.f; if (POOL_OPEN.has(k)) POOL_OPEN.delete(k); else POOL_OPEN.add(k); renderPool(); } return; } const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
 function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; }
 const untarget = e => { const b = e.target.closest('[data-x]'); if (!b) return; S.targets = S.targets.filter(x => x.key !== b.dataset.x); renderTargets(); renderPool(); };
 $('targets').onclick = untarget; $('targets2').onclick = untarget;

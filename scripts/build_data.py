@@ -1,0 +1,129 @@
+import json, re, sys
+D = '/home/claude/data'
+
+def clean(t):
+    if not t: return t
+    t = re.sub(r'\[([^\]|]+)\|([^\]]+)\]', r'\2', t)
+    t = re.sub(r'\[([^\]]+)\]', r'\1', t)
+    return t
+
+def wt(sw):
+    return ','.join(f"{s['tag']}:{s['weight']}" for s in sw)
+
+def modrow(k, v, dom):
+    g = v['generation_type']
+    gt = 'p' if g == 'prefix' else 's' if g == 'suffix' else 'x'
+    return [k, gt, '|'.join(v['groups']), v['required_level'], clean(v['text']) or k,
+            wt(v['spawn_weights']), ','.join(v['implicit_tags']), dom, v.get('type', '')] + ([v['name']] if v.get('name') else [])
+
+# ---------------- PoE1 ----------------
+def poe1():
+    M = json.load(open(f'{D}/repoe/data/mods.json'))
+    B = json.load(open(f'{D}/repoe/data/base_items.json'))
+    E = json.load(open(f'{D}/repoe/data/essences.json'))
+    F = json.load(open(f'{D}/repoe/data/fossils.json'))
+    BO = json.load(open(f'{D}/repoe/data/crafting_bench_options.json'))
+    IC = json.load(open(f'{D}/repoe/data/item_classes.json'))
+    classes = ['Amulet','Ring','Belt','Body Armour','Boots','Gloves','Helmet','Shield','Quiver','Bow','Claw','Dagger','Rune Dagger',
+               'One Hand Axe','One Hand Mace','One Hand Sword','Thrusting One Hand Sword','Sceptre','Staff','Warstaff',
+               'Two Hand Axe','Two Hand Mace','Two Hand Sword','Wand','Jewel','AbyssJewel']
+    bases = []
+    seen = set()
+    for k, v in B.items():
+        if v['release_state'] != 'released' or v['item_class'] not in classes or v['domain'] not in ('item', 'abyss_jewel', 'misc', 'jewel'):
+            continue
+        if v['name'] in seen: continue
+        seen.add(v['name'])
+        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits']])
+    mods = {}
+    def add(k, dom):
+        v = M[k]
+        mods[k] = modrow(k, v, dom)
+    for k, v in M.items():
+        d, g = v['domain'], v['generation_type']
+        if d == 'item' and g in ('prefix', 'suffix'):
+            add(k, 's' if v['is_essence_only'] else 'i')
+        elif d in ('abyss_jewel', 'jewel') and g in ('prefix', 'suffix'):
+            add(k, 'J')
+        elif d == 'unveiled' and g in ('prefix', 'suffix'):
+            add(k, 'u')
+        elif d == 'item' and g == 'searing_exarch_implicit':
+            add(k, 'X')
+        elif d == 'item' and g == 'eater_of_worlds_implicit':
+            add(k, 'E')
+        elif d == 'item' and g == 'corrupted':
+            add(k, 'z')
+    for b in bases:
+        for im in b[4]:
+            if im in M and im not in mods: add(im, 'm')
+    # essences
+    ess = []
+    for k, v in E.items():
+        if not v.get('mods'): continue
+        b = B.get(k)
+        name = b['name'] if b else k
+        for c, mid in v['mods'].items():
+            if mid in M and mid not in mods: add(mid, 's')
+        ess.append([name, v['level'], v['item_level_restriction'] or 0, v['mods'], v.get('is_corruption_only', False)])
+    ess.sort(key=lambda e: (e[1], e[0]))
+    # fossils
+    fos = []
+    for k, v in F.items():
+        for mid in v['added_mods'] + v['forced_mods']:
+            if mid in M and mid not in mods: add(mid, 'd')
+        if not v['name'] or 'Fossil' not in v['name']: continue
+        fos.append({'n': v['name'], 'p': {x['tag']: x['weight'] for x in v['positive_mod_weights']},
+                    'q': {x['tag']: x['weight'] for x in v['negative_mod_weights']},
+                    'a': v['added_mods'], 'f': v['forced_mods'], 'desc': list(v['descriptions'].values()),
+                    'cq': v['changes_quality'], 'lucky': v['rolls_lucky'], 'mir': v['mirrors'],
+                    'ce': v['corrupted_essence_chance']})
+    # bench
+    cur_names = {k: v['name'] for k, v in B.items() if v['item_class'] == 'StackableCurrency'}
+    bench = []
+    for o in BO:
+        mid = o['actions'].get('add_explicit_mod')
+        if not mid or mid not in M: continue
+        if mid not in mods: add(mid, 'c')
+        cost = ' + '.join(f"{n}× {cur_names.get(c, c.split('/')[-1])}" for c, n in o['cost'].items())
+        bench.append([mid, o['item_classes'], cost, o['master']])
+    infl = {c: IC[c].get('influence_tags', []) for c in classes if c in IC}
+    return {'bases': bases, 'mods': list(mods.values()), 'ess': ess, 'fos': fos, 'bench': bench, 'infl': infl}
+
+# ---------------- PoE2 ----------------
+def poe2():
+    M = json.load(open(f'{D}/repoe2/data/mods.json'))
+    B = json.load(open(f'{D}/repoe2/data/base_items.json'))
+    classes = ['Amulet','Ring','Belt','Body Armour','Boots','Gloves','Helmet','Shield','Buckler','Focus','Quiver','Bow','Crossbow',
+               'Spear','Flail','Dagger','Claw','One Hand Mace','Two Hand Mace','One Hand Axe','Two Hand Axe','One Hand Sword',
+               'Two Hand Sword','Warstaff','Staff','Wand','Sceptre','Jewel','Talisman']
+    classes = [c for c in classes if c not in ('Flail','Dagger','Claw','One Hand Axe','Two Hand Axe','One Hand Sword','Two Hand Sword')]
+    bases = []; seen = set()
+    for k, v in B.items():
+        if v['release_state'] != 'released' or v['item_class'] not in classes: continue
+        if v['name'] in seen: continue
+        seen.add(v['name'])
+        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits']])
+    mods = {}
+    def add(k, dom):
+        mods[k] = modrow(k, M[k], dom)
+    for k, v in M.items():
+        d, g = v['domain'], v['generation_type']
+        if d == 'item' and g in ('prefix', 'suffix'):
+            add(k, 's' if ('Essence' in k or v['is_essence_only']) else 'i')
+        elif d == 'desecrated' and g in ('prefix', 'suffix'):
+            if any(s['tag'] == 'map' and s['weight'] for s in v['spawn_weights']): continue
+            add(k, 'D')
+        elif d == 'item' and g == 'corrupted':
+            add(k, 'z')
+    for b in bases:
+        for im in b[4]:
+            if im in M and im not in mods: add(im, 'm')
+    return {'bases': bases, 'mods': list(mods.values())}
+
+out = {'poe1': poe1(), 'poe2': poe2(),
+       'ver': {'poe1': '3.30.0.6', 'poe2': '0.5.5.10'}}
+for g in ('poe1', 'poe2'):
+    print(g, {k: len(v) for k, v in out[g].items()})
+s = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
+open('/home/claude/build/data.json', 'w').write(s)
+print(len(s) / 1e6, 'MB')
