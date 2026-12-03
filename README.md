@@ -30,6 +30,12 @@ On the first run, the last 7 days are estimated from poe.ninja's sparklines. The
 4. To build the Windows app, bump `version` in `desktop/package.json` and push (or run **Actions → Build Windows app**):
    the workflow publishes the zip as release `v<version>`.
 
+## Mobile
+
+The web page works on phones and can be added to the home screen (it installs as an app and keeps working offline).
+It needs GitHub Pages turned on once: **Settings → Pages → Source: GitHub Actions**, then **Actions → Web page → Run workflow**.
+After that the address is `https://yjch0.github.io/poe-craft-simulator/`. On iPhone: Safari → Share → Add to Home Screen. On Android: Chrome → ⋮ → Install app.
+
 ## Local development
 
 ```bash
@@ -44,6 +50,7 @@ npm run build:win                           # Windows x64 build in desktop/out/
 
 ## Data sources
 
-- Item, mod and base data: [RePoE](https://github.com/repoe-fork) exports (PoE1 3.30.0.6, PoE2 0.5.5.10). PoE2 spawn weights are estimates.
+- Item, mod and base data: [RePoE](https://github.com/repoe-fork) exports (PoE1 3.30.0.6, PoE2 0.5.5.10).
+- PoE2 spawn weights: measured weights from [poe2db.tw](https://poe2db.tw/us/weightings), compiled by Krakenbul (CC BY-NC-SA 3.0, see `data/weights/README.md`). Mods without a measured weight fall back to a level-curve estimate.
 - Prices: [poe.ninja](https://poe.ninja) economy API. Built-in fallback prices are dated defaults.
 - Currency icons are original drawings, not game art.

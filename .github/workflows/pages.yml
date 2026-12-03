@@ -1,6 +1,9 @@
 name: Web page
 on:
-  workflow_dispatch: {}   # enable Settings → Pages → Source: GitHub Actions first, then run this once
+  push:                    # redeploy when the app changes (needs Settings → Pages → Source: GitHub Actions)
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch: {}
 permissions:
   contents: read
   pages: write

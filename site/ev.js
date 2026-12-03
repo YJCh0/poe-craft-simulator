@@ -69,7 +69,9 @@ function summarize(game, out, mode, extra) {
   const rows = Object.keys(sum).map(k => ({ k, avg: sum[k] / ok.length, unit: root.Prices.price(game, k), est: root.Prices.isEst(game, k) }));
   rows.forEach(r => r.sub = r.avg * r.unit); rows.sort((a, b) => b.sub - a.sub);
   const totals = ok.map(o => costOf(game, o.spent));
-  return Object.assign({ mode, ok: 1, okRate, rows, totals, total: totals.reduce((a, b) => a + b, 0) / totals.length, median: quant(totals, 0.5), p90: quant(totals, 0.9), steps: ok.reduce((a, o) => a + o.steps, 0) / ok.length }, extra);
+  // expected cost per finished item: everything spent by every run (failed runs too) divided by the successes
+  const spentAll = out.reduce((a, o) => a + costOf(game, o.spent), 0);
+  return Object.assign({ mode, ok: 1, okRate, rows, totals, total: spentAll / ok.length, okOnly: totals.reduce((a, b) => a + b, 0) / totals.length, median: quant(totals, 0.5), p90: quant(totals, 0.9), steps: ok.reduce((a, o) => a + o.steps, 0) / ok.length }, extra);
 }
 root.EV = { policy, repeat, costOf };
 })(typeof window !== 'undefined' ? window : globalThis);

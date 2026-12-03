@@ -28,6 +28,8 @@ function applyStatic() {
 }
 $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
 
+// installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 async function load() {
   applyStatic();
   const r = await fetch('data.json'); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];

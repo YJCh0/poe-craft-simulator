@@ -57,10 +57,12 @@ function itemTags(it) {
 // Measured PoE2 weights (e.g. poe2db / Krakenbul recombinator data) override the level-curve estimate per mod id.
 let W2 = {}, W2META = null;
 function setWeights2(table, meta) { W2 = table || {}; W2META = meta || null; for (const g of ['poe2']) { const d = DB[g]; if (d) { d.baseCache = {}; if (d.tierCache) d.tierCache = {}; } } }
-function weightSource(m, cls) { return (cls && W2[cls + '|' + m.id] != null) || W2[m.id] != null ? 'measured' : 'estimate'; }
-function p2w(m, cls) {
-  if (cls && W2[cls + '|' + m.id] != null) return W2[cls + '|' + m.id];
-  if (W2[m.id] != null) return W2[m.id];
+// weight table keys: "Class/attr_tag|modId" (e.g. "Gloves/str_dex_armour|IncreasedLife7"), then "Class|modId", then "modId"
+function variantKey(base) { const a = (base.tags || []).find(t => /_shield$/.test(t)) || (base.tags || []).find(t => /^(str|dex|int)(_(dex|int))*_armour$/.test(t)); return base.cls + (a ? '/' + a : ''); }
+function measured(m, base) { if (!base) return W2[m.id]; const v = W2[variantKey(base) + '|' + m.id]; if (v != null) return v; const c = W2[base.cls + '|' + m.id]; return c != null ? c : W2[m.id]; }
+function weightSource(m, base) { return measured(m, base) != null ? 'measured' : 'estimate'; }
+function p2w(m, base) {
+  const mw = measured(m, base); if (mw != null) return mw;
   if (m.dom === 'D') return 1000;
   if (/^(Strength|Dexterity|Intelligence|AllAttributes|.*Leech.*|LocalAttributeRequirements)$/.test(m.type)) return 1000;
   const r = m.req; let w = r <= 45 ? 1000 : r <= 55 ? 700 : r <= 64 ? 450 : r <= 72 ? 300 : r <= 79 ? 200 : 100;
@@ -127,7 +129,7 @@ function pool(it, opts = {}) {
   const ck = it.base.name + runeKey(it) + '|' + [...(it.infl || [])].sort().join(',');
   d.baseCache = d.baseCache || {};
   let bl = d.baseCache[ck];
-  if (!bl) { bl = d.baseCache[ck] = []; for (const m of d.modList) { let w0 = baseWeight(m, tags); if (w0 <= 0) continue; if (it.game === 'poe2' && w0 === 1) w0 = p2w(m, it.base.cls); bl.push([m, w0]); } }
+  if (!bl) { bl = d.baseCache[ck] = []; for (const m of d.modList) { let w0 = baseWeight(m, tags); if (w0 <= 0) continue; if (it.game === 'poe2' && w0 === 1) w0 = p2w(m, it.base); bl.push([m, w0]); } }
   for (const [m, w0] of bl) {
     if (!doms.includes(m.dom) || !sides.includes(m.gen)) continue;
     if (m.req > ilvl) continue;
@@ -878,5 +880,5 @@ function poolTable(it, opts) {
 }
 
 root.Craft = { prep, DB, A, newItem, pool, poolTable, modText, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
-  revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, weightsMeta: () => W2META };
+  revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
 })(typeof window !== 'undefined' ? window : globalThis);
