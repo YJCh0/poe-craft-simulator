@@ -16,12 +16,25 @@ function cost2(id) {
 const OMEN_COST = 1.5;
 
 function famKey(mod) { return mod.type + '|' + mod.gen; }
+// A mod outside the natural ladder (bench craft and other special sources) has no tier of its own:
+// rank it by its rolled value against the natural tiers of the same stat, so a bench craft only meets the tiers it reaches.
+const eqCache = {};
+function equivTier(it, mod, m) {
+  const d = C.DB[it.game]; const key = it.game + '|' + it.base.name + '|' + mod.type + '|' + mod.gen;
+  let nat = eqCache[key];
+  if (!nat) { const tags = C.itemTags(it); nat = eqCache[key] = d.modList.filter(x => x.type === mod.type && x.gen === mod.gen && x.id !== mod.id && x.dom !== mod.dom && x.ranges && x.ranges[0] && C.baseWeight(x, tags) > 0).sort((a, b) => b.req - a.req); }
+  if (!nat.length || !mod.ranges || !mod.ranges[0]) return null;
+  const [lo, hi] = mod.ranges[0]; const f = m && m.r && m.r[0] != null ? m.r[0] : 0.5; const v = lo + f * (hi - lo);
+  const i = nat.findIndex(x => Math.min(x.ranges[0][0], x.ranges[0][1]) <= v);
+  return { t: i < 0 ? nat.length + 1 : i + 1, n: nat.length, equiv: true };
+}
 function metSet(it, targets, tmax) {
   const d = C.DB[it.game]; const s = new Set();
   for (const m of it.mods) {
     if (!m.id) continue; const mod = d.mods[m.id]; const k = famKey(mod);
     const tg = targets.find(t => t.key === k); if (!tg) continue;
-    const tr = C.tierOf(it, mod); if (!tr || tr.t <= (tg.tmax != null ? tg.tmax : tmax)) s.add(k);
+    const lim = tg.tmax != null ? tg.tmax : tmax;
+    const tr = C.tierOf(it, mod) || equivTier(it, mod, m); if (!tr || tr.t <= lim) s.add(k);
   }
   return s;
 }
@@ -160,5 +173,5 @@ async function advise(item, targets, opts = {}) {
 }
 function needCount(it, targets, before) { return targets.length - before.size > 0 ? 1 : 0; }
 
-root.Advisor = { advise, evaluateSync, metSet, stateValue };
+root.Advisor = { advise, evaluateSync, metSet, stateValue, equivTier };
 })(typeof window !== 'undefined' ? window : globalThis);
