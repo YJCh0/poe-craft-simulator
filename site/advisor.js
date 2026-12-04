@@ -81,8 +81,10 @@ function candidates(it, targets, S) {
     // bench craft exactly a needed family (deterministic)
     const bo = C.benchOptions(it);
     const seen = new Set();
-    for (const o of bo.slice().sort((a, b) => b.mod.req - a.mod.req)) { const k = famKey(o.mod); if (!need.some(t => t.key === k) || seen.has(k)) continue; if (o.mod.req > it.ilvl) continue; seen.add(k); out.push(mk('bench:' + o.mod.id, `Bench: ${o.mod.text.replace(/\n/g, ' / ')}`, 1, w => C.benchCraft(w, o.mod.id), { kind: 'bench', mid: o.mod.id, note: o.cost, consume: root.Prices ? root.Prices.parseCost(o.cost) : [], labelKo: `벤치 제작: ${o.mod.text.replace(/\n/g, ' / ')}` })); }
-    if (it.mods.some(m => m.crafted)) push(actCand('bench_rm'));
+    for (const o of bo.slice().sort((a, b) => b.mod.req - a.mod.req)) { const k = famKey(o.mod); const tg = need.find(t => t.key === k); if (!tg || seen.has(k)) continue; if (o.mod.req > it.ilvl) continue;
+      /* skip if even a perfect bench roll misses the target tier */ { const eq = equivTier(it, o.mod, { r: [1] }); if (eq && eq.t > (tg.tmax != null ? tg.tmax : S.tmax)) continue; } seen.add(k); out.push(mk('bench:' + o.mod.id, `Bench: ${o.mod.text.replace(/\n/g, ' / ')}`, 1, w => C.benchCraft(w, o.mod.id), { kind: 'bench', mid: o.mod.id, note: o.cost, consume: root.Prices ? root.Prices.parseCost(o.cost) : [], labelKo: `벤치 제작: ${o.mod.text.replace(/\n/g, ' / ')}` })); }
+    // removing a bench craft only helps when it blocks a slot a target needs
+    if (it.mods.some(m => m.crafted && !metSet(it, targets, S.tmax).has(famKey(d.mods[m.id])))) push(actCand('bench_rm'));
   } else {
     for (const s of ['', 'g', 'p']) { push(actCand('p2_trans' + s)); push(actCand('p2_aug' + s)); push(actCand('p2_regal' + s)); push(actCand('p2_chaos' + s)); push(actCand('p2_exalt' + s)); }
     push(actCand('p2_alch'));
