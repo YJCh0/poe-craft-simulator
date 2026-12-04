@@ -32,7 +32,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); con
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.4.1';
+const DATA_VER = '1.4.2';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -698,7 +698,7 @@ $('impB').onclick = () => pasteDlg(t('impB'), t('impBHelp'), { extra: `<label cl
   if (res.game !== S.game) { $('pasteMsg').innerHTML = `<span style="color:var(--bad)">${esc(t('pasteOtherGame'))}</span>`; return; }
   const keepTier = $('pasteTier').checked; const tg = ItemText.targetsFrom(res).map(x => keepTier ? x : Object.assign({}, x, { tmax: null, label: x.label.replace(/ \(T\d+\+\)$/, '') }));
   if (!tg.length) { $('pasteMsg').textContent = t('pasteNoTargets'); return; }
-  S.targets = tg; renderTargets(); renderPool();
+  S.targets = tg; S.goalIlvl = res.item.ilvl; renderTargets(); renderPool();
   const benchN = res.rows.filter(r => r.bench).length; const other = S.item && res.item.base.name !== S.item.base.name;
   const msg = t('impBLog', { n: tg.length }) + (benchN ? ' ' + t('impBBench', { n: benchN }) : '') + (other ? ' ' + t('impBOther', { a: S.item.base.name, b: res.item.base.name }) : '') + (res.unmatched.length ? ' ' + t('pasteUm', { n: res.unmatched.length, x: res.unmatched.slice(0, 4).join(' · ') }) : '');
   setMsg(msg, 'ok'); addLog(msg); $('routeOut').innerHTML = `<p class="note">${esc(msg)}</p>`; $('dlg').close();
@@ -717,6 +717,8 @@ $('routeBtn').onclick = async () => {
   try {
     await new Promise(z => setTimeout(z, 20));
     fb = bestFallback(it, tmax);
+    // a goal pasted from a higher item level: compare with a new base of that level (higher tiers become possible)
+    if (S.goalIlvl && S.goalIlvl > it.ilvl) { const nb = C.newItem(g, it.base.name, S.goalIlvl, it.infl); var fbNew = bestFallback(nb, tmax); }
     r = await EV.policy(it, S.targets, { tmax, runs: Math.max(10, Math.min(60, +$('evRuns').value || 30)), maxSteps: 60, lookahead: true, priceCap: false, fallback: fb, ownItem: true, trace: true, keepRuns: true, traceLabel: c => candLabel(c), onProgress: p => bar.style.width = (p * 100).toFixed(0) + '%' });
   } catch (e) { r = { ok: 0, err: e.message }; }
   finally { $('routeProg').hidden = true; $('routeBtn').disabled = false; C.setSeed(seed ^ 0x2468ace); }
@@ -744,6 +746,7 @@ $('routeBtn').onclick = async () => {
     const ex = direct[Math.floor(direct.length / 2)];
     h += `<div class="rec"><h4>${esc(t('routeEx', { n: direct.length, t: runs.length }))}</h4><ol class="route">${squash(ex.trace).map(([x, n]) => `<li>${esc(x)}${n > 1 ? ` <b>×${n}</b>` : ''}</li>`).join('')}</ol><div class="note">${esc(t('routeExCost', { v: P.fmt(g, cost(ex)) }))}</div></div>`;
   } else if (fb) h += `<div class="rec"><h4>${esc(t('routeEx', { n: 0, t: runs.length }))}</h4><div class="note">${esc(t('routeOnlyRepeat', { x: fb.label }))}</div></div>`;
+  if (typeof fbNew !== 'undefined' && fbNew && (!fb || fbNew.total < fb.total * 0.9)) h += `<div class="rec"><h4>${esc(t('routeNewBaseH', { n: S.goalIlvl }))}</h4><div class="note">${esc(t('routeNewBase', { n: S.goalIlvl, x: fbNew.label, v: P.fmt(g, fbNew.total), a: fb ? P.fmt(g, fb.total) : '—' }))}</div></div>`;
   // what it costs
   const rows = (r.rows || []).slice(0, 8);
   h += `<div class="evtot"><span class="note">${esc(t('routeTotal'))}</span><b>${esc(P.fmt(g, r.total))}</b></div><p class="note">${esc(t('evMed', { a: P.fmt(g, r.median), b: P.fmt(g, r.p90) }))}${fb ? ' · ' + esc(t('routeVsRepeat', { x: fb.label, v: P.fmt(g, fb.total) })) : ''}${r.viaLoop ? ' · ' + esc(t('evLoop', { n: r.viaLoop })) : ''}</p>
