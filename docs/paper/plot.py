@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 from matplotlib.patches import FancyBboxPatch
 import numpy as np
-LANG=sys.argv[1]; KO=LANG=='ko'
+LANG=sys.argv[1]; KO=LANG=='ko'; NOTITLE=len(sys.argv)>2 and sys.argv[2]=='--latex'
+import os
 fm.fontManager.addfont('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'); fm.fontManager.addfont('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
 plt.rcParams.update({'font.family':'Noto Sans CJK KR','font.size':10.5,'axes.edgecolor':'#bdbdbd','axes.linewidth':0.8,'axes.labelcolor':'#444444','xtick.color':'#555555','ytick.color':'#555555',
   'axes.grid':True,'grid.color':'#ebebeb','grid.linewidth':0.8,'axes.axisbelow':True,'axes.spines.top':False,'axes.spines.right':False,'legend.frameon':False,'figure.dpi':100,'savefig.dpi':200,'text.color':'#191919'})
@@ -13,8 +14,10 @@ D=json.load(open('figdata.json')); CAP={}
 T=lambda ko,en: ko if KO else en
 GN={'poe1':'PoE1','poe2':'PoE2'}; GC={'poe1':C1,'poe2':C2}
 def save(fig,name,title,sub=None):
-    fig.tight_layout(); fig.suptitle(title,x=0.012,ha='left',fontsize=13,fontweight='bold',y=1.03)
-    CAP[name]=sub or ''
+    fig.tight_layout(); CAP[name]=sub or ''
+    if NOTITLE:  # LaTeX: the caption carries the title and number, so the figure has none; vector PDF
+        os.makedirs('latex/fig',exist_ok=True); fig.savefig(f'latex/fig/{name}.pdf',bbox_inches='tight',facecolor='white'); plt.close(fig); return
+    fig.suptitle(title,x=0.012,ha='left',fontsize=13,fontweight='bold',y=1.03)
     fig.savefig(f'fig/{name}_{LANG}.png',bbox_inches='tight',facecolor='white'); plt.close(fig)
 def rbar(ax,x,h,w,color,**k): return ax.bar(x,h,w,color=color,edgecolor='white',linewidth=1.5,**k)
 
@@ -142,4 +145,4 @@ ax=axs[1]; h=np.arange(1,201); ax.plot(h,100/np.sqrt(h),color=C1,lw=2); ax.set_x
 for hh in (3,10,40): ax.scatter([hh],[100/math.sqrt(hh)],s=40,color=C1,edgecolor='white',zorder=3); ax.text(hh*1.12,100/math.sqrt(hh)+2,f'{hh}{T("번"," hits")}: ±{100/math.sqrt(hh):.0f}%',fontsize=9)
 ax.set_xlabel(T('적중 횟수 (로그)','Hits (log)')); ax.set_ylabel(T('기댓값의 상대 오차 (1σ, %)','Relative error of the estimate (1σ, %)')); ax.set_title(T('적중이 적으면 기댓값이 흔들림','Few hits, unstable estimate'),loc='left',fontsize=10.5)
 save(fig,'f12_noise',T('그림 12. 반복 방식 기댓값의 불확실성','Figure 12. Uncertainty of repeat-method estimates'),T('오른쪽 곡선은 포아송 근사 1/√적중','Right: Poisson approximation, 1/√hits'))
-json.dump(CAP,open(f'fig/captions_{LANG}.json','w'),ensure_ascii=False); print('done',LANG)
+(None if NOTITLE else json.dump(CAP,open(f'fig/captions_{LANG}.json','w'),ensure_ascii=False)); print('done',LANG)
