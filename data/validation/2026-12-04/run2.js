@@ -54,7 +54,7 @@ const items = S.filter((_, i) => i % +nSh === +shard).filter(s => !done.has(s.id
       row.baselines.push(b); if (b.expectedDiv && (!best || b.expectedDiv < best.b.expectedDiv)) best = { b, est };
     }
     const fallback = best ? { p: best.est.p, consume: best.est.consume, label: best.b.name } : null;
-    const pol = await EV.policy(start, core, { tmax: 99, runs: RUNS, maxSteps: MAXS, trials: 40, trace: true, keepRuns: true, keepFinal: true, priceCap: process.env.CAP === '1', fallback });
+    const pol = await EV.policy(start, core, { tmax: 99, runs: RUNS, maxSteps: MAXS, trials: 40, trace: true, keepRuns: true, keepFinal: true, priceCap: process.env.CAP === '1', fallback, lookahead: process.env.LA === '1' });
     const runs = pol.runsOut || []; const okRuns = runs.filter(r => r.ok); const direct = okRuns.filter(r => !r.viaLoop);
     const spentAll = {}; runs.forEach(r => { for (const k in r.spent) spentAll[k] = (spentAll[k] || 0) + r.spent[k]; });
     const perFinished = okRuns.length ? Object.entries(spentAll).map(([k, q]) => ({ k, q: q / okRuns.length, div: q / okRuns.length * P.price(g, k) / div })).sort((x, y) => y.div - x.div) : [];
