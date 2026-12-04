@@ -1,0 +1,284 @@
+{
+ "poe1": {
+  "a127": {
+   "sim": 60,
+   "fin": 45,
+   "direct": 45,
+   "rate": 0.2833333333333333,
+   "ev": 6.093639244186046,
+   "rat": 69.87373,
+   "cheaper": 8,
+   "nrat": 45,
+   "um": 20,
+   "omen": 0.0,
+   "top": [
+    [
+     "Orb of Annulment",
+     0.3600727469387472
+    ],
+    [
+     "Foulborn Exalted Orb",
+     0.14342405453099408
+    ],
+    [
+     "Exalted Orb",
+     0.08284351064592374
+    ]
+   ],
+   "secs": 1107.248
+  },
+  "v_cap": {
+   "sim": 60,
+   "fin": 58,
+   "direct": 48,
+   "rate": 0.235,
+   "ev": 39.61115003454738,
+   "rat": 154.705838186983,
+   "cheaper": 5,
+   "nrat": 58,
+   "um": 4,
+   "omen": 0.0,
+   "top": [
+    [
+     "Chaos Orb",
+     0.7923813998955762
+    ],
+    [
+     "Orb of Scouring",
+     0.1712490168854313
+    ],
+    [
+     "Orb of Alchemy",
+     0.03200334220425764
+    ]
+   ],
+   "secs": 1642.341
+  },
+  "v_off": {
+   "sim": 60,
+   "fin": 58,
+   "direct": 50,
+   "rate": 0.25166666666666665,
+   "ev": 39.59755849563955,
+   "rat": 176.499813162948,
+   "cheaper": 5,
+   "nrat": 58,
+   "um": 4,
+   "omen": 0.0,
+   "top": [
+    [
+     "Chaos Orb",
+     0.8134767105772314
+    ],
+    [
+     "Orb of Scouring",
+     0.15256564624764368
+    ],
+    [
+     "Orb of Alchemy",
+     0.02851087732401562
+    ]
+   ],
+   "secs": 3695.536
+  },
+  "cap_effect": {
+   "n": 58,
+   "up": 31,
+   "geo": 1.076695997332766
+  },
+  "fix_effect": {
+   "n": 43,
+   "up": 35,
+   "geo": 2.6006144375592295
+  }
+ },
+ "poe2": {
+  "a127": {
+   "sim": 52,
+   "fin": 30,
+   "direct": 30,
+   "rate": 0.18173076923076922,
+   "ev": 44.02760119190465,
+   "rat": 772.5113904256921,
+   "cheaper": 2,
+   "nrat": 30,
+   "um": 10,
+   "omen": 0.028150704684664327,
+   "top": [
+    [
+     "Orb of Annulment",
+     0.6775102969697318
+    ],
+    [
+     "Greater Chaos Orb",
+     0.13772938013082764
+    ],
+    [
+     "Chaos Orb",
+     0.09548997112880851
+    ]
+   ],
+   "secs": 568.77
+  },
+  "v_cap": {
+   "sim": 52,
+   "fin": 52,
+   "direct": 34,
+   "rate": 0.1908653846153846,
+   "ev": 96.50715529757619,
+   "rat": 1534.0294654669385,
+   "cheaper": 2,
+   "nrat": 52,
+   "um": 5,
+   "omen": 0.0005977048450909855,
+   "top": [
+    [
+     "Orb of Alchemy",
+     0.7293363342418634
+    ],
+    [
+     "Base item",
+     0.2554739194517168
+    ],
+    [
+     "Orb of Annulment",
+     0.008355195067472735
+    ]
+   ],
+   "secs": 911.0120000000001
+  },
+  "v_off": {
+   "sim": 52,
+   "fin": 52,
+   "direct": 40,
+   "rate": 0.24326923076923077,
+   "ev": 475.83547435205185,
+   "rat": 5411.24093035095,
+   "cheaper": 0,
+   "nrat": 52,
+   "um": 5,
+   "omen": 0.31931201463836784,
+   "top": [
+    [
+     "Orb of Alchemy",
+     0.47344684189399155
+    ],
+    [
+     "Base item",
+     0.165832356273286
+    ],
+    [
+     "Omen of Whittling",
+     0.13327737167183126
+    ]
+   ],
+   "secs": 973.4
+  },
+  "cap_effect": {
+   "n": 52,
+   "up": 50,
+   "geo": 5.168248389843169
+  },
+  "fix_effect": {
+   "n": 30,
+   "up": 14,
+   "geo": 0.8894817437063708
+  }
+ },
+ "exp": {
+  "poe1|100-1000div": {
+   "n": 15,
+   "sim": 14,
+   "direct": 4,
+   "fin": 10,
+   "ev": 148.8984120523964,
+   "price": 180,
+   "cheaper": 5,
+   "um": 6,
+   "lines": 78,
+   "um_old": 45,
+   "err_old": 0
+  },
+  "poe1|1000div-1mirror": {
+   "n": 15,
+   "sim": 14,
+   "direct": 9,
+   "fin": 14,
+   "ev": 119.99812960950459,
+   "price": 1150,
+   "cheaper": 12,
+   "um": 15,
+   "lines": 79,
+   "um_old": 31,
+   "err_old": 1
+  },
+  "poe1|1mirror+": {
+   "n": 15,
+   "sim": 12,
+   "direct": 9,
+   "fin": 11,
+   "ev": 20.376688561046514,
+   "price": 3773,
+   "cheaper": 11,
+   "um": 12,
+   "lines": 71,
+   "um_old": 38,
+   "err_old": 2
+  },
+  "poe2|100-1000div": {
+   "n": 15,
+   "sim": 15,
+   "direct": 3,
+   "fin": 6,
+   "ev": 872.5057733081355,
+   "price": 300,
+   "cheaper": 1,
+   "um": 1,
+   "lines": 76,
+   "um_old": 9,
+   "err_old": 0
+  },
+  "poe2|1000div-1mirror": {
+   "n": 15,
+   "sim": 15,
+   "direct": 2,
+   "fin": 4,
+   "ev": 1050.5153436506848,
+   "price": 3280,
+   "cheaper": 3,
+   "um": 8,
+   "lines": 84,
+   "um_old": 24,
+   "err_old": 0
+  },
+  "poe2|1mirror+": {
+   "n": 15,
+   "sim": 14,
+   "direct": 9,
+   "fin": 12,
+   "ev": 610.0129867650588,
+   "price": 313131,
+   "cheaper": 12,
+   "um": 7,
+   "lines": 73,
+   "um_old": 12,
+   "err_old": 0
+  }
+ },
+ "exp_reasons": {
+  "Elevated (Maven) mods": 7,
+  "Bench-crafted line (added last, not rolled)": 41,
+  "No method finished": 27,
+  "Fractured start": 30,
+  "Lines the simulator could not match": 24,
+  "AI did not finish within 90 steps in any of 20 runs": 21,
+  "Mirrored copy": 10,
+  "No rollable target mods": 6,
+  "Corrupted listing": 12
+ },
+ "exp_frac": 30,
+ "exp_q": 19,
+ "exp_um": 49,
+ "exp_lines": 461,
+ "exp_um_old": 159
+}
