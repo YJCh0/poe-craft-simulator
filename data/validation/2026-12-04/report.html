@@ -1,0 +1,172 @@
+<meta charset="utf-8"><div style="font-family:Arial;font-size:11pt;line-height:1.4">
+<h1 style="font-family:Arial">PoE 제작 시뮬레이터 검증 보고서</h1>
+<p style="font-family:Arial;font-size:11pt">2026-12-04 · 시뮬레이터 1.2.7 · 무작위 매물 120개와 고가 매물 180개 · 수치 원본: 검증 시트 · 재현 자료: 저장소 data/validation/2026-12-04</p>
+<h2 style="font-family:Arial">요약</h2>
+<p style="font-family:Arial;font-size:11pt">시뮬레이터는 일반 매물의 모드 구성을 정확히 재현한다. 무작위로 고른 120개 매물에서 모드 줄의 94%를 시뮬레이터 모드와 맞췄고, 거래소가 표시한 티어와 비교한 465줄 중 447줄이 같았다. 다른 줄은 대부분 두 효과가 섞인 모드를 검증 스크립트가 한 효과 모드로 잘못 짝지은 경우였다.</p>
+<p style="font-family:Arial;font-size:11pt">제작 비용 기댓값은 매물 가격보다 훨씬 크다. 빈 베이스에서 같은 핵심 모드 3개를 만드는 기댓값의 중앙값은 PoE1 6.1 디바인, PoE2 44.0 디바인인데, 매물 가격 중앙값은 0.145·0.075 디바인이다. 무작위 매물은 대부분 사냥 중에 주운 아이템이라 직접 만드는 쪽이 싼 경우는 PoE1 8/45개, PoE2 2/30개뿐이다.</p>
+<p style="font-family:Arial;font-size:11pt">고가 매물(100 디바인 이상, 1,000 디바인 이상, 1 미러 이상)에서는 프로그램이 매물을 재현하지 못하는 경우가 대부분이다. 고가 레어 장비 90개 중 빈 베이스에서 일반 모드만으로 만들 수 있는 아이템은 22개였다. 나머지는 분열(41개), 정수·영향력·베일·훼손 같은 특수 출처 모드(39개), 정상 범위를 넘는 수치(34개), 타락(20개), 거울 복제(4개), 데이터에 없는 베이스(4개) 때문이었다. 만들 수 있는 아이템도 핵심 모드 3개의 기댓값이 가격의 3%를 넘지 않아, 가격은 모드 6개 전체의 조합과 시뮬레이터가 만들지 못하는 요소에서 나온다.</p>
+<p style="font-family:Arial;font-size:11pt">검증 중에 프로그램 오류 4가지를 찾아 고쳤다. AI 도우미가 막힌 상태에서 수십 디바인짜리 징조를 반복해 쓰던 문제, PoE2에서 처음부터 다시 시작하는 선택지가 없던 문제, 제작대 모드가 어떤 티어 목표든 채운 것으로 계산되던 문제, 목표 티어에 닿지 못하는 제작대 모드를 붙였다 떼기를 반복하던 문제다. 그 결과 PoE2 기댓값 중앙값이 2,104 디바인에서 44 디바인으로 내려갔고, PoE1은 제작대 모드를 정직하게 세면서 완성률이 실제 수준으로 내려갔다.</p>
+<h2 style="font-family:Arial">검증 범위와 방법</h2>
+<h3 style="font-family:Arial">표본</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">무작위 매물 120개: PoE1 Covens 60개, PoE2 Forbidden Rites 60개. 매번 무작위 종류(무기·방어구·장신구 23종/21종)와 무작위 아이템 레벨 구간(68~74, 75~81, 82~86)을 골라 최신 매물 100개 중에서 무작위로 뽑았다. 2026-12-04 07:10~07:20 KST.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">고가 매물 원본 90개: 게임마다 가격 구간 3개(100~1,000 디바인, 1,000 디바인~1 미러, 1 미러 이상)에서 종류 제한 없이 15개씩 뽑았다. 고가 매물이 실제로 무엇인지 보기 위한 표본이다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">고가 장비 90개: 같은 가격 구간에서 레어 방어구·무기·장신구를 구간마다 5개씩 뽑았다. 제작 시험은 이 표본으로 했다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">가격 환산: 저장소의 poe.ninja 시세(2026-12-03). PoE1 1 디바인 = 172 카오스, 1 미러 = 1,215 디바인. PoE2 1 디바인 = 416.7 엑잘티드, 1 미러 = 7,312 디바인.</span></li>
+</ul>
+<h3 style="font-family:Arial">절차</h3>
+<ol>
+<li><span style="font-family:Arial;font-size:11pt">공식 거래소 API로 매물을 받고, 모드 문구·거래소 티어·가격을 저장했다. 받은 원본은 브라우저 사본과 해시로 대조했다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">매물의 베이스와 아이템 레벨로 빈 아이템을 만들고, 그 베이스에서 나올 수 있는 모드와 문구·수치 범위를 비교해 각 줄을 시뮬레이터 모드에 맞췄다. 두 줄짜리 혼합 모드를 먼저 맞추고, 제작대 모드는 굴리는 대상에서 뺐다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표는 티어 순위가 가장 높은 모드 3개이고, 각 모드는 매물과 같은 티어 이상이면 성공으로 쳤다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">기본 방식 2가지(PoE1 정제+연금술 반복과 카오스 반복, PoE2 새 베이스+연금술 반복과 카오스 반복, 마법 아이템은 변환·변화 반복)를 2만 번씩 시뮬레이션했다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">AI 도우미(프로그램의 다음 화폐 추천)로 빈 베이스에서 20번 끝까지 제작했다. 한 번에 최대 90단계이고, 매 단계 쓴 화폐와 순서를 기록했다. 기댓값은 실패한 제작까지 포함한 총비용을 완성 개수로 나눈 값이다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">수정 전 코드(1.2.4)와 수정 후 코드(1.2.7)로 같은 매물을 다시 계산해 비교했다.</span></li>
+</ol>
+<h2 style="font-family:Arial">결과 1: 모드와 티어 재현</h2>
+<p style="font-family:Arial;font-size:11pt">무작위 매물의 모드 줄 PoE1 278줄 중 258줄, PoE2 231줄 중 221줄을 맞췄다. 맞추지 못한 줄은 영향력·베일·탐광·정수 전용·훼손 모드, 그리고 거래소가 같은 효과를 한 줄로 합쳐 보여 준 경우다. 거래소 티어(P1, S2 등)와 비교한 결과 PoE1 243/251줄, PoE2 204/214줄이 같았다.</p>
+<h2 style="font-family:Arial">결과 2: 기댓값과 매물 가격</h2>
+<table style="border-collapse:collapse;font-family:Arial;font-size:10pt">
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">항목</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">PoE1</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">PoE2</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">매물 수 / 제작 시뮬레이션</td><td style="border:1px solid #bfb39b;padding:4px 6px;">60 / 60</td><td style="border:1px solid #bfb39b;padding:4px 6px;">60 / 52</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">AI 도우미가 한 번 이상 완성한 매물</td><td style="border:1px solid #bfb39b;padding:4px 6px;">45</td><td style="border:1px solid #bfb39b;padding:4px 6px;">30</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">평균 성공률 (20번 중)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">28%</td><td style="border:1px solid #bfb39b;padding:4px 6px;">18%</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">기댓값 중앙값 (디바인)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">6.09</td><td style="border:1px solid #bfb39b;padding:4px 6px;">44.03</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">매물 가격 중앙값 (디바인)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">0.145</td><td style="border:1px solid #bfb39b;padding:4px 6px;">0.075</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">기댓값 ÷ 매물 가격 (중앙값)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">70배</td><td style="border:1px solid #bfb39b;padding:4px 6px;">773배</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">기댓값이 가격보다 낮은 매물</td><td style="border:1px solid #bfb39b;padding:4px 6px;">8 / 45</td><td style="border:1px solid #bfb39b;padding:4px 6px;">2 / 30</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">테스트 1회 실제 비용 ÷ 가격 (중앙값)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">8.4배</td><td style="border:1px solid #bfb39b;padding:4px 6px;">25.4배</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">AI 도우미가 기본 방식보다 싼 매물</td><td style="border:1px solid #bfb39b;padding:4px 6px;">31 / 38</td><td style="border:1px solid #bfb39b;padding:4px 6px;">14 / 27</td></tr>
+</table><p></p>
+<p style="font-family:Arial;font-size:11pt">기댓값은 같은 아이템을 일부러 만들 때 드는 평균 비용이고, 매물 가격은 판매자가 부른 값이다. 무작위 매물 대부분은 사냥 중에 주운 아이템이라 1 카오스 안팎에 올라와 있고, 같은 모드를 빈 베이스에서 노리면 수십~수백 배가 든다. 테스트 1회 실제 비용은 성공한 제작 한 번의 비용이라 운에 따라 기댓값보다 훨씬 낮게 나온다.</p>
+<p style="font-family:Arial;font-size:11pt">AI 도우미는 PoE1에서 기본 방식보다 싼 경우가 31/38개(기하평균 0.37배)였다. 정수와 제작대, 엑잘티드·소멸을 섞어 쓰기 때문이다. PoE2에서는 14/27개(기하평균 0.85배)로 기본 방식과 비슷하다.</p>
+<h2 style="font-family:Arial">결과 3: 실제 테스트 제작 예시</h2>
+<h3 style="font-family:Arial">PoE1 성공: Gemini Claw (7 디바인 매물)</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">매물: Gemini Claw (아이템 레벨 85, 레어), 가격 7 divine = 7.000 디바인</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표: Adds 23 to 42 Physical Damage (T2 이상) | 59% increased Mana Regeneration Rate (T2 이상) | +34% to Global Critical Strike Multiplier (T2 이상)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">결과: 20번 중 7번 완성, 기댓값 6.08 디바인 (중앙값 1.36), 가격의 0.9배</span></li>
+<li><span style="font-family:Arial;font-size:11pt">완성 1개당 쓴 화폐: Orb of Annulment 90.0개, Deafening Essence of Contempt 28.4개, Foulborn Exalted Orb 4.3개, Exalted Orb 78.3개, Primal Crystallised Lifeforce 235.7개</span></li>
+<li><span style="font-family:Arial;font-size:11pt">테스트 1회 순서 (73단계, 2.23 디바인): Deafening Essence of Contempt → Orb of Annulment ×2 → Exalted Orb → Orb of Annulment → Orb of Scouring → Deafening Essence of Contempt → Exalted Orb → Orb of Annulment → Orb of Scouring → Deafening Essence of Contempt → Exalted Orb → Orb of Annulment → …</span></li>
+<li><span style="font-family:Arial;font-size:11pt">기본 방식: 정제+연금술 반복 104.6 디바인, 카오스 오브 반복 29.1 디바인</span></li>
+<li><span style="font-family:Arial;font-size:11pt">원인 · 주의: 베일 모드가 있음: 베일드 카오스 오브와 해제가 필요 (목표에서 제외) · 정수 전용 모드가 있음: 정수로만 붙음 (목표에서 제외) · 제작대 모드가 있음: 마지막에 제작대로 붙이는 모드라 굴리지 않음 (비용 미포함) · 시뮬레이터 모드와 맞추지 못한 줄: 22% chance to Impale Enemies on Hit with Attacks | 28% increased Attack Speed</span></li>
+</ul>
+<h3 style="font-family:Arial">PoE1 실패: Dragonbone Rapier (1 디바인 매물)</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">매물: Dragonbone Rapier (아이템 레벨 79, 레어), 가격 1 divine = 1.000 디바인</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표: 27% increased Attack Speed (T1 이상) | 38% increased Critical Strike Chance (T1 이상) | Adds 85 to 140 Cold Damage (T2 이상)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">결과: 20번 모두 90단계 안에 완성하지 못함</span></li>
+<li><span style="font-family:Arial;font-size:11pt">테스트 1회 순서 (실패): Deafening Essence of Hatred → Orb of Annulment → Deafening Essence of Loathing → Orb of Annulment → Exalted Orb → Orb of Annulment → Exalted Orb ×2 → Orb of Annulment → Foulborn Exalted Orb → Orb of Annulment ×2 → Exalted Orb → Orb of Annulment → …</span></li>
+<li><span style="font-family:Arial;font-size:11pt">기본 방식: 정제+연금술 반복 2만 번 중 성공 없음 (최소 105 디바인), 카오스 오브 반복 2만 번 중 성공 없음 (최소 116 디바인)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">원인 · 주의: 제작대 모드가 있음: 마지막에 제작대로 붙이는 모드라 굴리지 않음 (비용 미포함) · AI 도우미가 20회 모두 90단계 안에 완성하지 못함 · 드문 목표: 연금술 1회에 목표가 모두 붙을 확률 ≈ 2.6e-5 (모드별 3.77% × 3.25% × 2.13%)</span></li>
+</ul>
+<h3 style="font-family:Arial">PoE2 성공: Double Belt (10 디바인 매물)</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">매물: Double Belt (아이템 레벨 82, 레어), 가격 10 divine = 10.000 디바인</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표: +166 to maximum Life (T1 이상) | +98 to maximum Mana (T2 이상) | +40% to Fire Resistance (T2 이상)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">결과: 20번 중 2번 완성, 기댓값 64.10 디바인 (중앙값 1.26), 가격의 6.4배</span></li>
+<li><span style="font-family:Arial;font-size:11pt">완성 1개당 쓴 화폐: Orb of Annulment 229.5개, Greater Chaos Orb 21.5개, Chaos Orb 76.5개, Orb of Alchemy 271.0개, 베이스 아이템 271.0개</span></li>
+<li><span style="font-family:Arial;font-size:11pt">테스트 1회 순서 (22단계, 1.26 디바인): Orb of Alchemy → 새 베이스 + 연금술 → Chaos Orb → 새 베이스 + 연금술 ×4 → Orb of Annulment → 새 베이스 + 연금술 ×4 → Chaos Orb → 새 베이스 + 연금술 ×2 → Chaos Orb → 새 베이스 + 연금술 ×2 → Exalted Orb + Omen of Sinistral Exaltation → Exalted Orb → …</span></li>
+<li><span style="font-family:Arial;font-size:11pt">기본 방식: 새 베이스+연금술 반복 185.4 디바인, 카오스 오브 반복 2만 번 중 성공 없음 (최소 1508 디바인)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">원인 · 주의: 훼손(심연) 모드가 있음: 뼈와 공개가 필요 (목표에서 제외) · 시뮬레이터 모드와 맞추지 못한 줄: 28% reduced Duration of Bleeding on You</span></li>
+</ul>
+<h3 style="font-family:Arial">PoE2 실패: Ashbark Talisman (1 디바인 매물)</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">매물: Ashbark Talisman (아이템 레벨 75, 레어), 가격 1 divine = 1.000 디바인</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표: Adds 27 to 40 Physical Damage (T3 이상) | 21% increased Attack Speed (T3 이상) | 103% increased Physical Damage (T5 이상)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">결과: 20번 모두 90단계 안에 완성하지 못함</span></li>
+<li><span style="font-family:Arial;font-size:11pt">테스트 1회 순서 (실패): Greater Orb of Transmutation → Lesser Essence of Abrasion → Greater Exalted Orb + Omen of Dextral Exaltation → Exalted Orb → 새 베이스 + 연금술 ×6 → Orb of Annulment → Chaos Orb → Exalted Orb → 새 베이스 + 연금술 ×2 → Orb of Annulment → Exalted Orb → Orb of Annulment → …</span></li>
+<li><span style="font-family:Arial;font-size:11pt">기본 방식: 새 베이스+연금술 반복 185.4 디바인, 카오스 오브 반복 2만 번 중 성공 없음 (최소 1508 디바인)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">원인 · 주의: AI 도우미가 20회 모두 90단계 안에 완성하지 못함 · 드문 목표: 연금술 1회에 목표가 모두 붙을 확률 ≈ 2.0e-5 (모드별 2.60% × 2.62% × 2.98%)</span></li>
+</ul>
+<h3 style="font-family:Arial">고가 매물: Goliath Greaves (PoE1, 3,773 디바인)</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">매물: Goliath Greaves (아이템 레벨 66, 레어), 가격 3773 divine = 3,773.000 디바인</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표: +36% to Lightning Resistance (T3 이상) | 25% increased Movement Speed (T3 이상) | +14% to Item Rarity (T1 이상)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">결과: 20번 중 11번 완성, 기댓값 2.68 디바인 (중앙값 0.40), 가격의 0.07%</span></li>
+<li><span style="font-family:Arial;font-size:11pt">완성 1개당 쓴 화폐: Orb of Annulment 36.3개, Deafening Essence of Wrath 10.4개, Foulborn Exalted Orb 2.4개, Deafening Essence of Zeal 2.8개, Exalted Orb 29.4개</span></li>
+<li><span style="font-family:Arial;font-size:11pt">테스트 1회 순서 (29단계, 0.63 디바인): Orb of Alchemy → Deafening Essence of Wrath → Orb of Annulment → Chaos Orb → Deafening Essence of Wrath → Exalted Orb → Orb of Annulment → Exalted Orb → Orb of Annulment → Exalted Orb → Orb of Annulment → Exalted Orb → …</span></li>
+<li><span style="font-family:Arial;font-size:11pt">기본 방식: 정제+연금술 반복 14.9 디바인, 카오스 오브 반복 16.6 디바인</span></li>
+</ul>
+<h2 style="font-family:Arial">결과 4: 고가 매물</h2>
+<h3 style="font-family:Arial">고가 매물이 실제로 무엇인가</h3>
+<p style="font-family:Arial;font-size:11pt">가격만으로 뽑은 고가 매물 90개 중 레어 장비는 PoE1 27개, PoE2 40개였다. 나머지는 용병 영장 10개와 초대장 같은 일반 아이템, 젬 3개, 화폐였다. PoE2 1 미러 이상 구간에는 연금술 오브 한 개를 747 미러에 올린 매물처럼 가격이 의미 없는 매물도 있었다. 그래서 제작 시험은 레어 장비만 다시 뽑아서 했다.</p>
+<h3 style="font-family:Arial">가격 구간별 결과</h3>
+<table style="border-collapse:collapse;font-family:Arial;font-size:10pt">
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">게임</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">가격 구간</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">시뮬레이션 / 완성</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">기댓값 중앙값 (디바인)</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">가격 중앙값 (디바인)</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">못 맞춘 모드 줄</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">PoE1</td><td style="border:1px solid #bfb39b;padding:4px 6px;">100~1,000 디바인</td><td style="border:1px solid #bfb39b;padding:4px 6px;">12 / 7</td><td style="border:1px solid #bfb39b;padding:4px 6px;">9.6</td><td style="border:1px solid #bfb39b;padding:4px 6px;">330</td><td style="border:1px solid #bfb39b;padding:4px 6px;">23/73 (32%)</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">PoE1</td><td style="border:1px solid #bfb39b;padding:4px 6px;">1,000 디바인~1 미러</td><td style="border:1px solid #bfb39b;padding:4px 6px;">14 / 10</td><td style="border:1px solid #bfb39b;padding:4px 6px;">6.3</td><td style="border:1px solid #bfb39b;padding:4px 6px;">1,150</td><td style="border:1px solid #bfb39b;padding:4px 6px;">15/70 (21%)</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">PoE1</td><td style="border:1px solid #bfb39b;padding:4px 6px;">1 미러 이상</td><td style="border:1px solid #bfb39b;padding:4px 6px;">11 / 8</td><td style="border:1px solid #bfb39b;padding:4px 6px;">5.1</td><td style="border:1px solid #bfb39b;padding:4px 6px;">8,000</td><td style="border:1px solid #bfb39b;padding:4px 6px;">5/70 (7%)</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">PoE2</td><td style="border:1px solid #bfb39b;padding:4px 6px;">100~1,000 디바인</td><td style="border:1px solid #bfb39b;padding:4px 6px;">14 / 3</td><td style="border:1px solid #bfb39b;padding:4px 6px;">127.8</td><td style="border:1px solid #bfb39b;padding:4px 6px;">400</td><td style="border:1px solid #bfb39b;padding:4px 6px;">32/90 (36%)</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">PoE2</td><td style="border:1px solid #bfb39b;padding:4px 6px;">1,000 디바인~1 미러</td><td style="border:1px solid #bfb39b;padding:4px 6px;">15 / 5</td><td style="border:1px solid #bfb39b;padding:4px 6px;">14.0</td><td style="border:1px solid #bfb39b;padding:4px 6px;">3,369</td><td style="border:1px solid #bfb39b;padding:4px 6px;">38/98 (39%)</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">PoE2</td><td style="border:1px solid #bfb39b;padding:4px 6px;">1 미러 이상</td><td style="border:1px solid #bfb39b;padding:4px 6px;">13 / 4</td><td style="border:1px solid #bfb39b;padding:4px 6px;">26.1</td><td style="border:1px solid #bfb39b;padding:4px 6px;">80,437</td><td style="border:1px solid #bfb39b;padding:4px 6px;">18/79 (23%)</td></tr>
+</table><p></p>
+<p style="font-family:Arial;font-size:11pt">완성한 매물은 모두 핵심 모드 3개의 기댓값이 가격보다 훨씬 낮았다. 이 숫자는 고가 아이템의 값어치를 설명하지 못한다. 만들 수 있는 아이템 10개로 모드 전체를 목표로 다시 계산하면 기댓값이 최대 약 50배 늘어(예: Necrotic Armour 12 → 약 590 디바인) 가격에 가까워지지만, 여전히 가격보다 낮았다. 나머지 차이는 아래 실패 원인과 판매자가 부르는 웃돈에서 나온다.</p>
+<h2 style="font-family:Arial">실패 원인</h2>
+<h3 style="font-family:Arial">무작위 매물</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">목표가 너무 드묾 (31개): 연금술 한 번에 핵심 모드 3개가 모두 붙을 확률이 1만분의 1 미만이었다. AI 도우미가 90단계 안에 끝내지 못했고, 기본 방식도 2만 번 중 한 번도 성공하지 못한 경우가 많다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">AI 도우미가 막힘 (6개): 확률은 아주 낮지 않은데 같은 상태를 반복하다 90단계를 다 썼다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">제작 대상이 아님 (8개): 흰색 베이스이거나 맞춘 모드가 없었다. 흰색 베이스 가격은 베이스 종류와 아이템 레벨 값이다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표에서 빠진 모드: 정수 전용, 베일, 탐광, 영향력, 훼손 모드는 일반 모드 풀에 없어 목표로 삼지 않았다. 제작대 모드는 마지막에 붙이는 것으로 보고 비용에 넣지 않았다.</span></li>
+</ul>
+<h3 style="font-family:Arial">고가 매물</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">분열 아이템 (41/90): 분열의 오브로 고정한 모드 위에서 만든 아이템이다. 거래소 데이터에 어느 모드가 고정됐는지 나오지 않아 같은 출발점을 만들 수 없다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">특수 출처 모드 (39/90): 정수 전용, 영향력과 고양된 영향력(메이븐), 베일, 훼손(심연), 균열 모드처럼 일반 화폐로는 붙지 않는 모드가 값의 큰 부분을 차지했다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">정상 범위를 넘는 수치 (34/90): 일반 모드인데 최고 티어보다 큰 값이 붙어 있었다. 예: 목걸이의 최대 생명력 +453, 쿼터스태프의 물리 피해 291% 증가, 반지의 최대 마나 +294. PoE1 장신구의 촉매 품질, PoE2의 &quot;명시 모드 효과 증가&quot;가 붙은 특수 베이스(Breach Ring, Runeforged 베이스)가 원인이다. 시뮬레이터는 이 배수를 모드 대조에 쓰지 않는다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">타락 (20/90)과 거울 복제 (4/90): 타락으로 생긴 변화와 거울 복제품은 제작으로 만드는 대상이 아니다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">데이터에 없는 베이스 (4/90): Fishing Rod와 Thief&#x27;s Trinket은 시뮬레이터 데이터에 없다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">목표 3개의 한계: 고가 아이템은 모드 6개가 모두 높은 티어인 조합에 값이 붙는다. 핵심 3개만 보는 기댓값은 고가 아이템의 제작 비용을 크게 낮춰 잡는다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">가격 자체의 문제: 1 미러 이상 구간에는 가격이 수십만 디바인을 넘는 매물이 섞여 있어, 등록 가격을 실제 시세로 볼 수 없다.</span></li>
+</ul>
+<h2 style="font-family:Arial">제작 알고리즘</h2>
+<h3 style="font-family:Arial">모드 풀과 확률</h3>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">베이스의 태그와 모드의 태그별 가중치를 비교해 처음 맞는 태그의 가중치를 쓰고, 아이템 레벨 이하·같은 그룹 없음·칸 수 남음 조건을 만족하는 모드 중에서 가중치에 비례해 하나를 뽑는다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">PoE1 가중치는 게임 데이터(RePoE)를, PoE2는 poe2db 측정 가중치를 쓰고, 측정값이 없는 모드만 모드 레벨에 따른 추정식을 쓴다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">티어는 같은 베이스·같은 아이템 레벨에서 나올 수 있는 같은 종류 모드를 모드 레벨 순으로 세운 순위다. 1.2.6부터 제작대 모드처럼 이 순위에 없는 모드는 굴린 수치를 일반 티어와 비교해 티어를 정한다.</span></li>
+</ul>
+<h3 style="font-family:Arial">AI 도우미가 다음 화폐를 고르는 방법</h3>
+<ol>
+<li><span style="font-family:Arial;font-size:11pt">후보 만들기: 기본 오브, PoE2 상급·완벽 오브와 징조 조합, 필요한 모드를 확정으로 주는 정수, 필요한 태그를 미는 화석, 푸르미 제작소, 목표 티어에 닿는 제작대 모드, PoE2 새 베이스+연금술.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">미리 굴려 보기: 후보마다 결과를 40번 시뮬레이션해 목표를 몇 개 채우는지, 채운 목표를 잃을 확률, 빈칸 여유를 점수로 만든다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">가격 반영: 점수에서 가격 부담을 뺀다. 1.2.5부터는 가장 싼 후보의 20배(최소 0.5 디바인)를 넘는 후보는 앞으로 나아가는 싼 후보가 하나도 없을 때만 고른다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">반복 방지: 같은 상태가 6번 넘게 나오면 싼 후보를 차례로 돌려 쓴다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">끝: 목표를 모두 채우거나 90단계를 다 쓰면 멈추고, 쓴 화폐를 시세로 더한다.</span></li>
+</ol>
+<h3 style="font-family:Arial">기본 방식</h3>
+<p style="font-family:Arial;font-size:11pt">같은 시작 상태에서 한 번의 시도(예: 새 베이스+연금술 1회)를 2만 번 시뮬레이션해 성공 확률 p를 구하고, 기댓값 = 시도당 비용 ÷ p로 계산한다. 앱의 &quot;방식 비교&quot;는 AI 도우미와 이 방식들을 같은 표에 놓고 가장 싼 방식을 알려 준다.</p>
+<h2 style="font-family:Arial">수정 전후 비교</h2>
+<table style="border-collapse:collapse;font-family:Arial;font-size:10pt">
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">항목</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">PoE1 수정 전</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">PoE1 수정 후</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">PoE2 수정 전</td><td style="border:1px solid #bfb39b;padding:4px 6px;background:#3b2f1e;color:#ffffff;font-weight:bold">PoE2 수정 후</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">AI 도우미가 완성한 매물</td><td style="border:1px solid #bfb39b;padding:4px 6px;">58/60</td><td style="border:1px solid #bfb39b;padding:4px 6px;">45/60</td><td style="border:1px solid #bfb39b;padding:4px 6px;">33/52</td><td style="border:1px solid #bfb39b;padding:4px 6px;">30/52</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">기댓값 중앙값 (디바인)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">4.36</td><td style="border:1px solid #bfb39b;padding:4px 6px;">6.09</td><td style="border:1px solid #bfb39b;padding:4px 6px;">2,104</td><td style="border:1px solid #bfb39b;padding:4px 6px;">44.0</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">지출 1위 화폐 (비중)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">Orb of Annulment (28%)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">Orb of Annulment (36%)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">Omen of Whittling (32%)</td><td style="border:1px solid #bfb39b;padding:4px 6px;">Orb of Annulment (68%)</td></tr>
+<tr><td style="border:1px solid #bfb39b;padding:4px 6px;">기본 방식보다 싼 매물</td><td style="border:1px solid #bfb39b;padding:4px 6px;">43/48</td><td style="border:1px solid #bfb39b;padding:4px 6px;">31/38</td><td style="border:1px solid #bfb39b;padding:4px 6px;">1/25</td><td style="border:1px solid #bfb39b;padding:4px 6px;">14/27</td></tr>
+</table><p></p>
+<p style="font-family:Arial;font-size:11pt">PoE2는 수정 후 기댓값이 양쪽 모두 완성한 25개 중 24개에서 내려갔고 기하평균 0.02배가 됐다. PoE1은 수정 전 결과가 제작대 모드를 목표 달성으로 잘못 세서 부풀려져 있었다. 이 오류를 고친 뒤의 숫자가 실제에 가깝다.</p>
+<h2 style="font-family:Arial">프로그램을 고친 내용</h2>
+<ol>
+<li><span style="font-family:Arial;font-size:11pt">1.2.5 가격 상한: 막힌 상태에서 돌려 쓰는 후보와 &quot;앞으로 나아가는 후보&quot; 선택에 가격 상한을 걸었다. PoE2에서 휘틀링·소거·소멸 징조(개당 20~32 디바인)가 지출의 78%를 차지하던 문제가 사라졌다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">1.2.5 PoE2 새 베이스 선택지: PoE2에는 정제 오브가 없어 잡모드가 찬 아이템을 비싼 징조로 고치려 했다. 이제 &quot;새 베이스 + 연금술&quot;을 추천할 수 있다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">1.2.6 제작대 모드 티어: 제작대 모드는 일반 티어 순위에 없어서 &quot;티어 없음 = 목표 달성&quot;으로 계산되고 있었다. 굴린 수치를 일반 티어와 비교하도록 고쳤다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">1.2.7 제작대 후보 정리: 목표 티어에 닿지 못하는 제작대 모드는 후보에서 빼고, 제작 모드 제거는 그 모드가 목표가 아닐 때만 추천한다.</span></li>
+</ol>
+<h2 style="font-family:Arial">남은 한계</h2>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">모드 효과 배수(촉매 품질, PoE2 특수 베이스의 명시 모드 효과 증가)를 목표와 모드 대조에 반영하지 않는다. 고가 장신구와 PoE2 특수 베이스는 이 때문에 재현되지 않는다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">분열 베이스에서 시작하는 제작, 영향력·고양된 영향력 베이스, 균열·특수 이름 모드는 모드 풀에 없거나 출발점을 만들 수 없다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">Fishing Rod, Thief&#x27;s Trinket 같은 일부 베이스가 데이터에 없다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">AI 도우미는 한 단계 앞만 본다. 확률이 1만분의 1보다 낮은 목표는 90단계 안에 끝내지 못하고, 이때는 앱의 &quot;방식 비교&quot;에 나오는 반복 방식의 기댓값을 봐야 한다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">매물마다 AI 도우미를 20번만 돌려 결과가 흔들린다. 성공률 10% 근처 매물의 기댓값은 2~3배까지 달라질 수 있다.</span></li>
+<li><span style="font-family:Arial;font-size:11pt">검증 스크립트의 모드 대조는 두 효과 혼합 모드를 한 효과 모드로 잘못 짝짓는 경우가 있다(무작위 매물에서 티어 불일치 18줄).</span></li>
+</ul>
+<h2 style="font-family:Arial">출처</h2>
+<ul>
+<li><span style="font-family:Arial;font-size:11pt">Path of Exile 공식 거래소 API: pathofexile.com/trade, pathofexile.com/trade2 (2026-12-04 조회)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">시세: poe.ninja, 저장소 data/market.json (2026-12-03)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">PoE2 가중치: poe2db.tw (Krakenbul 정리, CC BY-NC-SA 3.0)</span></li>
+<li><span style="font-family:Arial;font-size:11pt">시뮬레이터와 검증 자료: github.com/YJCh0/poe-craft-simulator (data/validation/2026-12-04)</span></li>
+</ul>
+</div>
