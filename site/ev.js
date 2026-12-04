@@ -106,22 +106,29 @@ async function policy(item, targets, opts = {}) {
   if (opts.debug) opts.debug(out);
   return summarize(item.game, out, 'policy', { maxSteps, runsOut: opts.keepRuns ? out : undefined, viaLoop: out.filter(o => o.viaLoop).length, stopped: out.filter(o => o.stopped).length, laStates });
 }
-// Repeat one attempt function from A until success; attempt(w) mutates w and returns its consumption list
+// Repeat one attempt function from A until success; attempt(w) mutates w and returns its consumption list.
+// Rare targets need many tries before the hit rate means anything: keep going in batches until minHits hits,
+// maxTrials tries or the time budget; with no hit at all, fall back to the per-target product estimate.
 function repeat(item, targets, attempt, opts = {}) {
-  const tmax = opts.tmax || 99, N = opts.trials || 3000; let hit = 0, n = 0, errs = 0; const per = {};
-  for (let i = 0; i < N; i++) {
-    const w = C.clone(item); w.base = item.base; let cons;
-    try { cons = attempt(w); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; cons = e.consume || []; errs++; }
-    n++; addTo(per, cons || []);
-    if (A.metSet(w, targets, tmax).size === targets.length) hit++;
+  const tmax = opts.tmax || 99, minHits = opts.minHits || 40, maxN = opts.maxTrials || Math.max(opts.trials || 0, 200000), batch = opts.trials || 3000, budget = opts.budgetMs || 1500;
+  let hit = 0, n = 0, errs = 0; const per = {}; const perT = targets.map(() => 0); const t0 = performance.now();
+  while (n < maxN) {
+    for (let i = 0; i < batch && n < maxN; i++) {
+      const w = C.clone(item); w.base = item.base; let cons;
+      try { cons = attempt(w); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; cons = e.consume || []; errs++; }
+      n++; addTo(per, cons || []);
+      const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) perT[k]++; }); if (m.size === targets.length) hit++;
+    }
+    if (hit >= minHits || performance.now() - t0 > budget || errs === n) break;
   }
-  const p = hit / n; for (const k in per) per[k] /= n;
+  for (const k in per) per[k] /= n;
   const game = item.game; const costPer = costOf(game, per);
-  if (p === 0) return { mode: 'repeat', p: 0, trials: N, ok: 0, unusable: errs === N };
+  let p = hit / n, pMethod = 'simulated';
+  if (!hit) { if (perT.some(h => h === 0)) return { mode: 'repeat', p: 0, trials: n, ok: 0, unusable: errs === n, perTry: per }; p = perT.reduce((a, h) => a * h / n, 1); pMethod = 'product'; }
   const exp = 1 / p; const rows = Object.keys(per).map(k => ({ k, avg: per[k] * exp, unit: root.Prices.price(game, k), est: root.Prices.isEst(game, k) }));
   rows.forEach(r => r.sub = r.avg * r.unit); rows.sort((a, b) => b.sub - a.sub);
   const att = q => Math.max(1, Math.ceil(Math.log(1 - q) / Math.log(1 - p)));
-  return { mode: 'repeat', p, trials: N, ok: 1, rows, costPer, perTry: per, total: costPer * exp, median: att(0.5) * costPer, p90: att(0.9) * costPer, attempts: exp };
+  return { mode: 'repeat', p, pMethod, hits: hit, trials: n, ok: 1, rows, costPer, perTry: per, total: costPer * exp, median: att(0.5) * costPer, p90: att(0.9) * costPer, attempts: exp };
 }
 function summarize(game, out, mode, extra) {
   const ok = out.filter(o => o.ok); const okRate = ok.length / out.length;
@@ -138,14 +145,16 @@ function summarize(game, out, mode, extra) {
 // Chance that one attempt meets every target. When no simulated try hits (very rare targets), estimate it as the product
 // of the per-target chances (assumes targets roll independently; good enough to rank methods and size the expected cost).
 function estimateP(item, targets, attempt, opts = {}) {
-  const tmax = opts.tmax || 99, N = opts.trials || 20000; let hit = 0; const per = targets.map(() => 0); const cons = {};
+  const tmax = opts.tmax || 99, N0 = opts.trials || 20000, NMAX = opts.maxTrials || N0, MINH = opts.minHits || 0; let hit = 0; const per = targets.map(() => 0); const cons = {};
+  let N = N0;
   for (let i = 0; i < N; i++) {
+    if (i === N - 1 && hit < MINH && N < NMAX) N = Math.min(NMAX, N * 2);
     const w = C.clone(item); w.base = item.base; let c;
     try { c = attempt(w); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; c = e.consume || []; }
     if (i === 0) for (const [k, q] of c || []) cons[k] = (cons[k] || 0) + q;
     const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) per[k]++; }); if (m.size === targets.length) hit++;
   }
-  if (hit) return { p: hit / N, method: 'simulated', consume: Object.entries(cons) };
+  if (hit) return { p: hit / N, method: 'simulated', hits: hit, trials: N, consume: Object.entries(cons) };
   // a target this method never produced in N tries (e.g. an essence-only or veiled mod) means the method cannot finish the item
   if (per.some(h => h === 0)) return { p: 0, method: 'unreachable', consume: Object.entries(cons), perTarget: per.map(h => h / N) };
   const prod = per.reduce((a, h) => a * h / N, 1);

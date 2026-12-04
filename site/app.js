@@ -32,7 +32,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); con
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.4.0';
+const DATA_VER = '1.4.1';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -506,7 +506,7 @@ function drawCompare(list) {
 // cheapest repeat method: finishes advisor runs that run out of steps and is what look-ahead compares against
 function bestFallback(it, tmax) {
   let best = null;
-  for (const [, label, fn] of attempts()) { let r; try { r = EV.repeat(it, S.targets, fn, { tmax, trials: 2000 }); } catch (e) { continue; } if (r.ok && r.p > 0 && (!best || r.total < best.total)) best = { total: r.total, p: r.p, consume: Object.entries(r.perTry || {}), label }; }
+  for (const [, label, fn] of attempts()) { let r; try { r = EV.repeat(it, S.targets, fn, { tmax, trials: 2000, budgetMs: 1000 }); } catch (e) { continue; } if (r.ok && r.p > 0 && (!best || r.total < best.total)) best = { total: r.total, p: r.p, consume: Object.entries(r.perTry || {}), label }; }
   return best;
 }
 $('evGo').onclick = async () => {
@@ -723,7 +723,10 @@ $('routeBtn').onclick = async () => {
   const done = met.size === S.targets.length;
   const metList = S.targets.filter(x => met.has(x.key)).map(x => x.label), needList = S.targets.filter(x => !met.has(x.key)).map(x => x.label);
   const junk = it.mods.filter(m => m.id && !m.frac && !S.targets.some(x => { const mod = d.mods[m.id]; return x.key === mod.type + '|' + mod.gen; }));
-  let h = `<div class="rec"><h4>${esc(t('routeState'))}</h4><div class="note">${esc(t('routeMet', { n: met.size, t: S.targets.length }))}${metList.length ? ': ' + esc(metList.join(' · ')) : ''}</div>${needList.length ? `<div class="note">${esc(t('routeNeed'))}: ${esc(needList.join(' · '))}</div>` : ''}${junk.length ? `<div class="note">${esc(t('routeJunk', { n: junk.length }))}: ${esc(junk.map(m => C.modText(it, m).split('\n')[0]).join(' · '))}</div>` : ''}</div>`;
+  // item level: the lowest tier that still counts needs a minimum item level; below it the target cannot roll on this item at all
+  const tags = C.itemTags(it); const lowIlvl = [];
+  for (const x of S.targets) { if (met.has(x.key)) continue; const [type, gen] = x.key.split('|'); const fam = d.modList.filter(m => m.type === type && m.gen === gen && m.dom === 'i' && C.baseWeight(m, tags) > 0).sort((p, q) => q.req - p.req); const lim = x.tmax != null ? x.tmax : tmax; const need = fam.length ? fam[Math.min(lim, fam.length) - 1].req : 0; if (need > it.ilvl) lowIlvl.push([x.label, need]); }
+  let h = `<div class="rec"><h4>${esc(t('routeState'))}</h4><div class="note">${esc(t('routeMet', { n: met.size, t: S.targets.length }))}${metList.length ? ': ' + esc(metList.join(' · ')) : ''}</div>${needList.length ? `<div class="note">${esc(t('routeNeed'))}: ${esc(needList.join(' · '))}</div>` : ''}${lowIlvl.length ? `<div class="note" style="color:var(--bad)">${esc(t('routeIlvl', { l: it.ilvl, n: Math.max(...lowIlvl.map(x => x[1])), x: lowIlvl.map(x => x[0]).join(' · ') }))}</div>` : ''}${junk.length ? `<div class="note">${esc(t('routeJunk', { n: junk.length }))}: ${esc(junk.map(m => C.modText(it, m).split('\n')[0]).join(' · '))}</div>` : ''}</div>`;
   if (done) { $('routeOut').innerHTML = h + `<p class="note" style="color:var(--good)">${esc(t('allDone'))}</p>`; return; }
   if (!r || !r.ok) { $('routeOut').innerHTML = h + `<p class="note" style="color:var(--bad)">${esc(r && r.err ? r.err : t('routeFail'))}</p>`; return; }
   const runs = r.runsOut || []; const cost = o => EV.costOf(g, o.spent);
