@@ -31,7 +31,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); con
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.2.2';
+const DATA_VER = '1.3.0';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -451,11 +451,17 @@ $('evCmp').onclick = async () => {
   if (!S.targets.length) { $('evOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('needTargets'))}</p>`; return; }
   const g = S.game, it = S.item, tmax = +$('autoTier').value; const runs = Math.max(5, Math.min(200, +$('evRuns').value || 40));
   const bar = $('evProg').firstElementChild; $('evProg').hidden = false; bar.style.width = '0'; $('evCmp').disabled = true; const seed = C.getSeed();
-  const methods = [['policy', t('evPolicy')], ...attempts().map(a => [a[0], a[1], a[2]])]; const res = [];
+  const methods = [...attempts().map(a => [a[0], a[1], a[2]]), ['policy', t('evPolicy')]]; const res = []; // repeat methods first: the cheapest one finishes advisor runs that run out of steps
   try {
     for (let i = 0; i < methods.length; i++) {
       const [id, label, fn] = methods[i]; $('evOut').innerHTML = `<p class="note">${esc(t('cmpBusy', { x: label, i: i + 1, n: methods.length }))}</p>`;
-      let r; try { r = id === 'policy' ? await EV.policy(it, S.targets, { tmax, runs, onProgress: p => bar.style.width = ((i + p) / methods.length * 100).toFixed(0) + '%' }) : EV.repeat(it, S.targets, fn, { tmax, trials: 3000 }); } catch (e) { r = { ok: 0 }; }
+      let r; try {
+        if (id === 'policy') {
+          const best = res.filter(x => x.r.ok && x.r.p > 0).sort((a, b) => a.r.total - b.r.total)[0];
+          const fallback = best ? { p: best.r.p, consume: Object.entries(best.r.perTry || {}), label: best.label } : null;
+          r = await EV.policy(it, S.targets, { tmax, runs, priceCap: $('evCap').checked, fallback, onProgress: p => bar.style.width = ((i + p) / methods.length * 100).toFixed(0) + '%' });
+        } else r = EV.repeat(it, S.targets, fn, { tmax, trials: 3000 });
+      } catch (e) { r = { ok: 0 }; }
       res.push({ id, label, r }); bar.style.width = ((i + 1) / methods.length * 100).toFixed(0) + '%'; await new Promise(z => setTimeout(z, 0));
     }
   } finally { $('evProg').hidden = true; $('evCmp').disabled = false; C.setSeed(seed ^ 0x7654321); }
@@ -463,7 +469,7 @@ $('evCmp').onclick = async () => {
   if (!ok.length) { $('evOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('evFail', { n: 60 }))}</p>`; return; }
   const mx = Math.max(...ok.map(x => x.r.p90)) || 1;
   $('evOut').innerHTML = `<p class="note">${esc(t('cmpBest', { x: ok[0].label, v: P.fmt(g, ok[0].r.total) }))}</p>
-    <div class="scroll"><table><tr><th>${esc(t('evMethod'))}</th><th class="n">${esc(t('evTotal'))}</th></tr>${ok.map((x, i) => `<tr><td>${esc(x.label)}${x.id === 'policy' ? ' · ' + esc(t('evSucc', { p: pct(x.r.okRate) })) : ''}
+    <div class="scroll"><table><tr><th>${esc(t('evMethod'))}</th><th class="n">${esc(t('evTotal'))}</th></tr>${ok.map((x, i) => `<tr><td>${esc(x.label)}${x.id === 'policy' ? ' · ' + esc(t('evSucc', { p: pct(x.r.okRate) })) + (x.r.viaLoop ? ' · ' + esc(t('evLoop', { n: x.r.viaLoop })) : '') : ''}
       <div style="position:relative;height:14px;margin-top:4px;background:#1c160f;border-radius:3px"><i style="position:absolute;left:${(x.r.median / mx * 100).toFixed(1)}%;width:${(Math.max(0.5, (x.r.p90 - x.r.median) / mx * 100)).toFixed(1)}%;top:5px;height:4px;background:#5a4830"></i><i style="position:absolute;left:0;width:${(x.r.total / mx * 100).toFixed(1)}%;top:0;height:14px;background:${i === 0 ? 'var(--good)' : 'var(--gold)'};opacity:.85;border-radius:3px"></i></div>
       <div class="note" style="margin:2px 0 0">${esc(t('evMed', { a: P.fmt(g, x.r.median), b: P.fmt(g, x.r.p90) }))}</div></td><td class="n">${esc(P.fmt(g, x.r.total))}</td></tr>`).join('')}</table></div>
     ${bad.length ? `<p class="note">${esc(t('cmpNever'))} ${esc(bad.map(x => x.label).join(' · '))}</p>` : ''}${unus.length ? `<p class="note">${esc(t('cmpUnusable'))} ${esc(unus.map(x => x.label).join(' · '))}</p>` : ''}
@@ -491,7 +497,7 @@ $('evGo').onclick = async () => {
   const bar = $('evProg').firstElementChild; $('evProg').hidden = false; bar.style.width = '0'; $('evGo').disabled = true;
   const seed = C.getSeed(); let r;
   try {
-    if (method === 'policy') r = await EV.policy(it, S.targets, { tmax, runs, onProgress: p => { bar.style.width = (p * 100).toFixed(0) + '%'; $('evOut').innerHTML = `<p class="note">${esc(t('evBusy', { p: (p * 100).toFixed(0) }))}</p>`; } });
+    if (method === 'policy') r = await EV.policy(it, S.targets, { tmax, runs, priceCap: $('evCap').checked, onProgress: p => { bar.style.width = (p * 100).toFixed(0) + '%'; $('evOut').innerHTML = `<p class="note">${esc(t('evBusy', { p: (p * 100).toFixed(0) }))}</p>`; } });
     else { const a = attempts().find(x => x[0] === method); await new Promise(res => setTimeout(res, 20)); r = EV.repeat(it, S.targets, a[2], { tmax, trials: Math.max(1000, runs * 50) }); }
   } catch (e) { r = { ok: 0, err: e.message }; }
   finally { $('evProg').hidden = true; $('evGo').disabled = false; C.setSeed(seed ^ 0x1234567); }

@@ -86,7 +86,7 @@ const UI = {
   // expected value
   evH: ['Expected cost: A → B', '기댓값: A → B'],
   evIntro: ['A = the current item, B = the targets above (with the tier rule). Simulates the whole craft many times and averages the currency spent.', 'A = 현재 아이템, B = 위의 목표(티어 기준 포함). 제작 전체를 여러 번 시뮬레이션해 소모 화폐를 평균냅니다.'],
-  evMethod: ['Method', '방식'], evPolicy: ['Recommended route (advisor picks each step)', '추천 경로 (매 단계 도우미가 선택)'], evRuns: ['Simulated crafts', '시뮬레이션 횟수'],
+  evMethod: ['Method', '방식'], evPolicy: ['Recommended route (advisor picks each step)', '추천 경로 (매 단계 도우미가 선택)'], evRuns: ['Simulated crafts', '시뮬레이션 횟수'], evCap: ['Price cap: skip currencies costing over 20x the cheapest option (min 0.5 div)', '가격 상한: 가장 싼 선택지의 20배(최소 0.5 디바인)를 넘는 화폐는 빼기'], evLoop: ['{n} of the runs ran out of steps and finished with the cheapest repeat method', '{n}번은 단계가 모자라 가장 싼 반복 방식으로 마무리'],
   evGo: ['Calculate', '계산'], evBusy: ['Simulating… {p}%', '시뮬레이션 중… {p}%'],
   evTotal: ['Expected total', '기댓값 합계'], evSucc: ['Reached B in {p} of runs', '{p}의 시뮬레이션에서 B 도달'], evMed: ['Median {a} · 90% of runs ≤ {b}', '중앙값 {a} · 90%는 {b} 이하'],
   evCol: ['Currency', '화폐'], evAvg: ['Avg used', '평균 사용'], evUnit: ['Unit price', '개당'], evSub: ['Expected cost', '기댓값'],

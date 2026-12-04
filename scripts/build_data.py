@@ -45,11 +45,11 @@ def poe1():
     IC = json.load(open(f'{D}/repoe/data/item_classes.json'))
     classes = ['Amulet','Ring','Belt','Body Armour','Boots','Gloves','Helmet','Shield','Quiver','Bow','Claw','Dagger','Rune Dagger',
                'One Hand Axe','One Hand Mace','One Hand Sword','Thrusting One Hand Sword','Sceptre','Staff','Warstaff',
-               'Two Hand Axe','Two Hand Mace','Two Hand Sword','Wand','Jewel','AbyssJewel']
+               'Two Hand Axe','Two Hand Mace','Two Hand Sword','Wand','Jewel','AbyssJewel','FishingRod','Trinket']
     bases = []
     seen = set()
     for k, v in B.items():
-        if v['release_state'] != 'released' or v['item_class'] not in classes or v['domain'] not in ('item', 'abyss_jewel', 'misc', 'jewel'):
+        if v['release_state'] != 'released' or v['item_class'] not in classes or v['domain'] not in ('item', 'abyss_jewel', 'misc', 'jewel', 'heist_trinket'):
             continue
         if v['name'] in seen: continue
         seen.add(v['name'])
@@ -66,6 +66,8 @@ def poe1():
             add(k, 'J')
         elif d == 'unveiled' and g in ('prefix', 'suffix'):
             add(k, 'u')
+        elif d == 'heist_trinket' and g in ('prefix', 'suffix'):
+            add(k, 'T')
         elif d == 'item' and g == 'searing_exarch_implicit':
             add(k, 'X')
         elif d == 'item' and g == 'eater_of_worlds_implicit':

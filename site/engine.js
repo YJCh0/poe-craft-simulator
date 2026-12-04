@@ -71,10 +71,54 @@ function p2w(m, base) {
 }
 function baseWeight(mod, tags) { for (const [t, w] of mod.sw) if (tags.has(t)) return w; return 0; }
 function isJewel(it) { return /Jewel/.test(it.base.cls); }
+
+// ---- base implicit effects and modifier magnitudes ----
+// Some bases change the rules: "+1 Prefix Modifier allowed", "100% increased Explicit Modifier magnitudes" (PoE1 Focused/Simplex Amulet),
+// "+20% to Maximum Quality" (PoE2 Breach Ring). Mods such as "15% increased Explicit Physical Modifier magnitudes" scale other mods.
+const baseFxCache = {};
+function baseFx(it) {
+  const key = it.game + '|' + it.base.name; if (baseFxCache[key]) return baseFxCache[key];
+  const fx = { p: 0, s: 0, magAll: 0, magP: 0, magS: 0, qMax: 0 };
+  for (const id of (it.base.imps || [])) {
+    const m = DB[it.game].mods[id]; if (!m) continue;
+    for (const line of m.text.split('\n')) {
+      let x;
+      if ((x = line.match(/^([+-]\d+) Prefix Modifiers? allowed/))) fx.p += +x[1];
+      else if ((x = line.match(/^([+-]\d+) Suffix Modifiers? allowed/))) fx.s += +x[1];
+      else if ((x = line.match(/^(\d+)% increased Explicit Modifier magnitudes/))) fx.magAll += +x[1];
+      else if ((x = line.match(/^(\d+)% increased Prefix Modifier magnitudes/))) fx.magP += +x[1];
+      else if ((x = line.match(/^(\d+)% increased Suffix Modifier magnitudes/))) fx.magS += +x[1];
+      else if ((x = line.match(/^\+(\d+)% to Maximum Quality/))) fx.qMax += +x[1];
+    }
+  }
+  return (baseFxCache[key] = fx);
+}
+// catalyst quality: a tag ('life'), several tags ('life|mana'), or a side ('prefix' / 'suffix', PoE1 3.27 catalysts)
+function qualityApplies(it, mod) {
+  const q = it.quality; if (!q || !q.tag || !mod) return false;
+  return q.tag.split('|').some(t => t === 'prefix' ? mod.gen === 'p' : t === 'suffix' ? mod.gen === 's' : (mod.itags || []).includes(t));
+}
+function qualityCap(it) { return 20 + baseFx(it).qMax; }
+// multiplier on a mod's values from the base and from "increased Explicit <X> Modifier magnitudes" mods on the item
+function magnitudeMul(it, m, mod) {
+  if (!mod || mod.dom === 'm' || mod.dom === 'z') return 1;
+  const fx = baseFx(it); let pct = fx.magAll + (mod.gen === 'p' ? fx.magP : mod.gen === 's' ? fx.magS : 0);
+  for (const o of it.mods || []) {
+    if (!o.id || o === m) continue; const om = DB[it.game].mods[o.id]; if (!om || !/Modifier magnitudes/.test(om.text)) continue;
+    const R = om.ranges[0] || [0, 0]; const v = R[0] + (R[1] - R[0]) * (o.r && o.r[0] != null ? o.r[0] : 0.5);
+    for (const line of om.text.split('\n')) {
+      const x = line.match(/increased Explicit (\w+(?: \w+)?) Modifier magnitudes/); if (!x) continue;
+      const tag = x[1].toLowerCase(); const tags = mod.itags || [];
+      if (tags.includes(tag) || tags.some(t => t.startsWith(tag)) || (tag === 'elemental' && tags.some(t => /fire|cold|lightning|elemental/.test(t)))) pct += v;
+    }
+  }
+  return 1 + pct / 100;
+}
 function maxAff(it, side) {
   let n = it.rarity === 'magic' ? 1 : it.rarity === 'rare' ? (isJewel(it) ? 2 : 3) : 0;
   // Serle's Triumph: +1 Suffix Modifier allowed (local max mods +1) on the socketed equipment
   if (n && side === 's' && (it.runes || []).includes('serle')) n += 1;
+  if (n && it.rarity === 'rare') { const fx = baseFx(it); n = Math.max(0, n + (side === 'p' ? fx.p : fx.s)); }
   return n;
 }
 function maxTotal(it) { return maxAff(it, 'p') + maxAff(it, 's'); }
@@ -117,7 +161,7 @@ function tierOf(it, mod) {
 function pool(it, opts = {}) {
   const d = DB[it.game]; const tags = itemTags(it);
   // PoE1 jewels and abyss jewels draw from their own mod domain
-  const doms = (opts.doms || ['i']).map(x => (x === 'i' && it.game === 'poe1' && isJewel(it)) ? 'J' : x);
+  const doms = (opts.doms || ['i']).map(x => (x === 'i' && it.game === 'poe1' && isJewel(it)) ? 'J' : (x === 'i' && it.base.cls === 'Trinket') ? 'T' : x);
   const ilvl = opts.maxLvl != null ? Math.min(opts.maxLvl, it.ilvl) : it.ilvl;
   const minL = opts.minLvl || 0;
   const capIt = opts.asRarity ? { rarity: opts.asRarity, base: it.base, runes: it.runes } : it;
@@ -565,8 +609,8 @@ const TIERS2 = [['', '', 0], ['g', '상급 ', 1], ['p', '완벽한 ', 2]];
 const FLOOR = { trans: [0, 44, 70], aug: [0, 44, 70], regal: [0, 35, 50], chaos: [0, 35, 50], exalt: [0, 35, 50] };
 function omen(ctx, name) { if (ctx.omens && ctx.omens.has(name)) { ctx.used = ctx.used || []; ctx.used.push(name); return true; } return false; }
 function catalystMul(it) {
-  if (!it.quality || !it.quality.tag) return null; const mul = 1 + it.quality.val / 5; const tag = it.quality.tag;
-  return m => m.itags.includes(tag) ? mul : 1;
+  if (!it.quality || !it.quality.tag) return null; const mul = 1 + it.quality.val / 5;
+  return m => qualityApplies(it, m) ? mul : 1;
 }
 function crafted2(it) { return it.mods.filter(m => m.crafted).length; }
 function desec2(it) { return it.mods.filter(m => m.desec || m.hiddenD).length; }
@@ -829,7 +873,7 @@ const CATA = [['Flesh', '살점', 'life'], ['Neural', '신경', 'mana'], ['Carap
 for (const [n, ko, tag] of CATA) def('p2_cata_' + tag, 'poe2', '촉매', `${ko} 촉매`, `${n} Catalyst`, (it) => {
   notCorrupt(it); need(['Ring', 'Amulet'].includes(it.base.cls), '반지/목걸이에만 사용');
   if (!it.quality || it.quality.tag !== tag) it.quality = { tag, val: 0 };
-  need(it.quality.val < 20, '품질 최대(20%)'); it.quality.val = Math.min(20, it.quality.val + 1);
+  const qc = qualityCap(it); need(it.quality.val < qc, `품질 최대(${qc}%)`); it.quality.val = Math.min(qc, it.quality.val + 1);
 });
 const OMENS2 = [
   ['sin_exalt', '좌측의 승격', 'Sinistral Exaltation', '엑잘티드: 접두사만'], ['dex_exalt', '우측의 승격', 'Dextral Exaltation', '엑잘티드: 접미사만'],
@@ -866,14 +910,15 @@ function fmtVal(a, b, dec, f, mult) {
 function modText(it, m) {
   if (!m.id) return null; if (m.aspect) return m.aspect;
   const mod = DB[it.game].mods[m.id]; let i = 0;
-  let mult = m.mult || 1;
-  if (it.quality && it.quality.tag && mod.itags.includes(it.quality.tag)) mult *= 1 + it.quality.val / 100;
+  let mult = (m.mult || 1) * magnitudeMul(it, m, mod);
+  if (qualityApplies(it, mod)) mult *= 1 + it.quality.val / 100;
   return mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; return fmtVal(R[0], R[1], R[2], f, mult); });
 }
 
 function modTextAdv(it, m) {
   if (!m.id) return null; if (m.aspect) return m.aspect;
-  const mod = DB[it.game].mods[m.id]; let i = 0; const mult = m.mult || 1;
+  const mod = DB[it.game].mods[m.id]; let i = 0; let mult = (m.mult || 1) * magnitudeMul(it, m, mod);
+  if (qualityApplies(it, mod)) mult *= 1 + it.quality.val / 100;
   return mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; const v = fmtVal(R[0], R[1], R[2], f, mult); return R[0] === R[1] ? String(v) : `${v}(${a}-${b})`; });
 }
 // item properties as the game shows them: base defences / weapon stats with local mods applied, requirements
@@ -923,6 +968,6 @@ function poolTable(it, opts) {
   return { tot, fam: Object.values(fam).sort((a, b) => b.w - a.w) };
 }
 
-root.Craft = { prep, DB, A, newItem, pool, poolTable, modText, modTextAdv, itemProps, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
+root.Craft = { baseFx, qualityCap, qualityApplies, magnitudeMul, prep, DB, A, newItem, pool, poolTable, modText, modTextAdv, itemProps, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
   revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
 })(typeof window !== 'undefined' ? window : globalThis);
