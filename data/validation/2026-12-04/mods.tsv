@@ -523,3 +523,506 @@
 118	POE2	Cavalry Bow	5% increased Attack Speed	일반 모드	S5	5	=IF(OR(G523="",F523=""),"",IF(VALUE(MID(F523,2,3))=G523,"같음","다름"))	일치
 118	POE2	Cavalry Bow	Gain 49 Life per enemy killed	일반 모드	S3	3	=IF(OR(G524="",F524=""),"",IF(VALUE(MID(F524,2,3))=G524,"같음","다름"))	일치
 118	POE2	Cavalry Bow	10% increased Light Radius	일반 모드	S2	2	=IF(OR(G525="",F525=""),"",IF(VALUE(MID(F525,2,3))=G525,"같음","다름"))	일치
+300	POE1	Fugitive Boots	'+48% to Lightning Resistance	일반 모드	S1	1	=IF(OR(G526="",F526=""),"",IF(VALUE(MID(F526,2,3))=G526,"같음","다름"))	일치
+300	POE1	Fugitive Boots	35% increased Movement Speed	일반 모드	P1	1	=IF(OR(G527="",F527=""),"",IF(VALUE(MID(F527,2,3))=G527,"같음","다름"))	일치
+300	POE1	Fugitive Boots	8% chance to gain Onslaught for 4 seconds on Kill	고양된 영향력	S0	'	'	못 찾음
+300	POE1	Fugitive Boots	11% chance to gain Elusive on Critical Strike	고양된 영향력	P0	'	'	못 찾음
+300	POE1	Fugitive Boots	6% increased Attack, Cast and Movement Speed while you have Onslaught	고양된 영향력	S0	'	'	못 찾음
+300	POE1	Fugitive Boots	10% increased Elusive Effect	고양된 영향력	P0	'	'	못 찾음
+300	POE1	Fugitive Boots	24% increased Effect of Tailwind on you	고양된 영향력	S0	'	'	못 찾음
+300	POE1	Fugitive Boots	You have Tailwind if you have dealt a Critical Strike Recently	고양된 영향력	S0	'	'	못 찾음
+300	POE1	Fugitive Boots	'+70 to maximum Life	제작대	R4	'	'	제작대 모드 (굴리지 않음)
+301	POE1	Lich's Circlet	'+60 to Intelligence	일반 모드	S1	1	=IF(OR(G535="",F535=""),"",IF(VALUE(MID(F535,2,3))=G535,"같음","다름"))	일치
+301	POE1	Lich's Circlet	12% increased Intelligence	고양된 영향력	S0	'	'	못 찾음
+301	POE1	Lich's Circlet	'+59 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G537="",F537=""),"",IF(VALUE(MID(F537,2,3))=G537,"같음","다름"))	일치
+301	POE1	Lich's Circlet	42% increased Energy Shield	일반 모드	P1	1	=IF(OR(G538="",F538=""),"",IF(VALUE(MID(F538,2,3))=G538,"같음","다름"))	일치
+301	POE1	Lich's Circlet	'+3% to maximum Lightning Resistance	고양된 영향력	S0	'	'	못 찾음
+301	POE1	Lich's Circlet	16% increased Stun and Block Recovery	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+301	POE1	Lich's Circlet	74% increased Energy Shield	제작대	R3	'	'	제작대 모드 (굴리지 않음)
+302	POE1	Moonlit Circlet	'+2 to Level of Socketed Aura Gems	탐광(화석) 전용	S0	'	'	못 찾음
+302	POE1	Moonlit Circlet	136% increased Energy Shield	일반 모드	P1	'	'	못 찾음
+302	POE1	Moonlit Circlet	'+46% to Fire Resistance	일반 모드	S1	1	=IF(OR(G544="",F544=""),"",IF(VALUE(MID(F544,2,3))=G544,"같음","다름"))	일치
+302	POE1	Moonlit Circlet	16% increased Stun and Block Recovery	일반 모드	P1	5	=IF(OR(G545="",F545=""),"",IF(VALUE(MID(F545,2,3))=G545,"같음","다름"))	일치
+302	POE1	Moonlit Circlet	9% increased Mana Reservation Efficiency of Skills	정수 전용	S0	'	'	못 찾음
+302	POE1	Moonlit Circlet	'+1 to Level of Socketed AoE Gems	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+302	POE1	Moonlit Circlet	9% increased Area of Effect	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+303	POE1	Subsuming Spirit Shield	75% increased Chance to Block	일반 모드	P2	2	=IF(OR(G549="",F549=""),"",IF(VALUE(MID(F549,2,3))=G549,"같음","다름"))	일치
+303	POE1	Subsuming Spirit Shield	'+50 to maximum Energy Shield	일반 모드	P3	3	=IF(OR(G550="",F550=""),"",IF(VALUE(MID(F550,2,3))=G550,"같음","다름"))	일치
+303	POE1	Subsuming Spirit Shield	'+69 to maximum Mana	일반 모드	P1	1	=IF(OR(G551="",F551=""),"",IF(VALUE(MID(F551,2,3))=G551,"같음","다름"))	일치
+303	POE1	Subsuming Spirit Shield	Recover 5% of Life when you Block	영향력	S1	'	'	못 찾음
+303	POE1	Subsuming Spirit Shield	10% increased effect of Non-Curse Auras from your Skills	영향력	S1	'	'	못 찾음
+303	POE1	Subsuming Spirit Shield	'+25 to Dexterity and Intelligence	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+304	POE1	Warlock Gloves	'+128 to maximum Life	일반 모드	P1	1	=IF(OR(G555="",F555=""),"",IF(VALUE(MID(F555,2,3))=G555,"같음","다름"))	일치
+304	POE1	Warlock Gloves	'+56 to Dexterity	일반 모드	S1	1	=IF(OR(G556="",F556=""),"",IF(VALUE(MID(F556,2,3))=G556,"같음","다름"))	일치
+304	POE1	Warlock Gloves	'+49 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G557="",F557=""),"",IF(VALUE(MID(F557,2,3))=G557,"같음","다름"))	일치
+304	POE1	Warlock Gloves	100% increased Energy Shield	일반 모드	P1	1	=IF(OR(G558="",F558=""),"",IF(VALUE(MID(F558,2,3))=G558,"같음","다름"))	일치
+304	POE1	Warlock Gloves	'+42% to Fire Resistance	일반 모드	S2	2	=IF(OR(G559="",F559=""),"",IF(VALUE(MID(F559,2,3))=G559,"같음","다름"))	일치
+304	POE1	Warlock Gloves	'+46% to Cold Resistance	일반 모드	S1	1	=IF(OR(G560="",F560=""),"",IF(VALUE(MID(F560,2,3))=G560,"같음","다름"))	일치
+305	POE1	Gutting Knife	Adds 81 to 154 Chaos Damage	일반 모드	P1	1	=IF(OR(G561="",F561=""),"",IF(VALUE(MID(F561,2,3))=G561,"같음","다름"))	일치
+305	POE1	Gutting Knife	29% increased Attack Speed	정수 전용	S0	'	'	못 찾음
+305	POE1	Gutting Knife	35% increased Critical Strike Chance	일반 모드	S1	1	=IF(OR(G563="",F563=""),"",IF(VALUE(MID(F563,2,3))=G563,"같음","다름"))	일치
+305	POE1	Gutting Knife	'+33% to Global Critical Strike Multiplier	일반 모드	S2	2	=IF(OR(G564="",F564=""),"",IF(VALUE(MID(F564,2,3))=G564,"같음","다름"))	일치
+305	POE1	Gutting Knife	Attacks with this Weapon Penetrate 14% Chaos Resistance	베일	P1	'	'	못 찾음
+305	POE1	Gutting Knife	Hits can't be Evaded	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+306	POE1	Imperial Staff	182% increased Spell Damage	일반 모드	P1	1	=IF(OR(G567="",F567=""),"",IF(VALUE(MID(F567,2,3))=G567,"같음","다름"))	일치
+306	POE1	Imperial Staff	20% increased Cast Speed	일반 모드	S5	5	=IF(OR(G568="",F568=""),"",IF(VALUE(MID(F568,2,3))=G568,"같음","다름"))	일치
+306	POE1	Imperial Staff	'+2 to Level of all Spell Skill Gems	일반 모드	P1	1	=IF(OR(G569="",F569=""),"",IF(VALUE(MID(F569,2,3))=G569,"같음","다름"))	일치
+306	POE1	Imperial Staff	'+4 to Level of all Cold Spell Skill Gems	일반 모드	P1	1	=IF(OR(G570="",F570=""),"",IF(VALUE(MID(F570,2,3))=G570,"같음","다름"))	일치
+307	POE1	Judgement Staff	67% increased Physical Damage	일반 모드	P2	2	=IF(OR(G571="",F571=""),"",IF(VALUE(MID(F571,2,3))=G571,"같음","다름"))	일치
+307	POE1	Judgement Staff	'+152 to Accuracy Rating	일반 모드	P2	'	'	일치 (두 줄 모드의 둘째 줄)
+307	POE1	Judgement Staff	'+47 to Strength	일반 모드	S2	2	=IF(OR(G573="",F573=""),"",IF(VALUE(MID(F573,2,3))=G573,"같음","다름"))	일치
+307	POE1	Judgement Staff	137% increased Physical Damage	베일	P1	3	=IF(OR(G574="",F574=""),"",IF(VALUE(MID(F574,2,3))=G574,"같음","다름"))	일치
+307	POE1	Judgement Staff	Adds 40 to 73 Physical Damage	정수 전용	P0	2	=IF(OR(G575="",F575=""),"",IF(VALUE(MID(F575,2,3))=G575,"같음","다름"))	일치
+307	POE1	Judgement Staff	23% increased Attack Speed	일반 모드	S2	2	=IF(OR(G576="",F576=""),"",IF(VALUE(MID(F576,2,3))=G576,"같음","다름"))	일치
+307	POE1	Judgement Staff	25% chance to Blind Enemies on Hit	베일	P1	'	'	못 찾음
+307	POE1	Judgement Staff	27% increased Critical Strike Chance	제작대	R3	'	'	제작대 모드 (굴리지 않음)
+308	POE1	Fishing Rod	25% increased Cast Speed	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+308	POE1	Fishing Rod	21% reduced Fishing Pool Consumption	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+308	POE1	Fishing Rod	47% increased Fishing Range	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+308	POE1	Fishing Rod	39% increased Rarity of Fish Caught	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+309	POE1	Spine Bow	Bow Attacks fire 2 additional Arrows	일반 모드	S1	1	=IF(OR(G583="",F583=""),"",IF(VALUE(MID(F583,2,3))=G583,"같음","다름"))	일치
+309	POE1	Spine Bow	Adds 182 to 324 Fire Damage	일반 모드	P2	2	=IF(OR(G584="",F584=""),"",IF(VALUE(MID(F584,2,3))=G584,"같음","다름"))	일치
+309	POE1	Spine Bow	Adds 172 to 307 Cold Damage	정수 전용	P0	1	=IF(OR(G585="",F585=""),"",IF(VALUE(MID(F585,2,3))=G585,"같음","다름"))	일치
+309	POE1	Spine Bow	Adds 36 to 620 Lightning Damage	일반 모드	P1	1	=IF(OR(G586="",F586=""),"",IF(VALUE(MID(F586,2,3))=G586,"같음","다름"))	일치
+309	POE1	Spine Bow	13% increased Attack Speed	일반 모드	S3	3	=IF(OR(G587="",F587=""),"",IF(VALUE(MID(F587,2,3))=G587,"같음","다름"))	일치
+309	POE1	Spine Bow	'+24 to Strength and Intelligence	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+309	POE1	Spine Bow	24% increased Critical Strike Chance	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+310	POE1	Organic Ring	'+8 to all Attributes	일반 모드	S3	3	=IF(OR(G590="",F590=""),"",IF(VALUE(MID(F590,2,3))=G590,"같음","다름"))	일치
+310	POE1	Organic Ring	'+30 to Intelligence	일반 모드	S5	5	=IF(OR(G591="",F591=""),"",IF(VALUE(MID(F591,2,3))=G591,"같음","다름"))	일치
+310	POE1	Organic Ring	'+25 to Evasion Rating	일반 모드	P6	6	=IF(OR(G592="",F592=""),"",IF(VALUE(MID(F592,2,3))=G592,"같음","다름"))	일치
+310	POE1	Organic Ring	'+39 to maximum Mana	일반 모드	P9	9	=IF(OR(G593="",F593=""),"",IF(VALUE(MID(F593,2,3))=G593,"같음","다름"))	일치
+310	POE1	Organic Ring	'+25% to Item Rarity	일반 모드	S1	1	=IF(OR(G594="",F594=""),"",IF(VALUE(MID(F594,2,3))=G594,"같음","다름"))	일치
+311	POE1	Unset Ring	'+3 to Level of Socketed Gems	일반 모드	P1	1	=IF(OR(G595="",F595=""),"",IF(VALUE(MID(F595,2,3))=G595,"같음","다름"))	일치
+311	POE1	Unset Ring	17% increased Global Accuracy Rating	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+311	POE1	Unset Ring	'+25% to Item Rarity	일반 모드	P1	1	=IF(OR(G597="",F597=""),"",IF(VALUE(MID(F597,2,3))=G597,"같음","다름"))	일치
+311	POE1	Unset Ring	'+48% to Cold Resistance	일반 모드	S1	1	=IF(OR(G598="",F598=""),"",IF(VALUE(MID(F598,2,3))=G598,"같음","다름"))	일치
+311	POE1	Unset Ring	26% increased Light Radius	일반 모드	S1	1	=IF(OR(G599="",F599=""),"",IF(VALUE(MID(F599,2,3))=G599,"같음","다름"))	일치
+311	POE1	Unset Ring	12% increased Attack Speed if you've been Hit Recently	영향력	S1	'	'	못 찾음
+311	POE1	Unset Ring	'+36 to maximum Mana	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+311	POE1	Unset Ring	12% increased Mana Cost Efficiency	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+312	POE1	Iolite Ring	'+113 to maximum Life	일반 모드	P1	1	=IF(OR(G603="",F603=""),"",IF(VALUE(MID(F603,2,3))=G603,"같음","다름"))	일치
+312	POE1	Iolite Ring	38% increased Chaos Damage	정수 전용	S0	'	'	못 찾음
+312	POE1	Iolite Ring	'+52% to Item Rarity	일반 모드	S1	'	'	못 찾음
+312	POE1	Iolite Ring	16% increased Global Physical Damage	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+312	POE1	Iolite Ring	19% increased Chaos Damage	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+313	POE1	Focused Amulet	'+118% to Global Critical Strike Multiplier	일반 모드	S1	'	'	못 찾음
+313	POE1	Focused Amulet	'+453 to maximum Life	일반 모드	P1	'	'	못 찾음
+313	POE1	Focused Amulet	'-101 to maximum Mana	제작대	R1	'	'	제작대 모드 (굴리지 않음)
+314	POE1	Focused Amulet	'+111% to Item Rarity	일반 모드	P1	'	'	못 찾음
+314	POE1	Focused Amulet	'+2 to Level of all Physical Skill Gems	일반 모드	P1	'	'	못 찾음
+315	POE1	Crusader Boots	'+20 to Strength	일반 모드	S7	7	=IF(OR(G613="",F613=""),"",IF(VALUE(MID(F613,2,3))=G613,"같음","다름"))	일치
+315	POE1	Crusader Boots	'+67 to maximum Life	일반 모드	P5	5	=IF(OR(G614="",F614=""),"",IF(VALUE(MID(F614,2,3))=G614,"같음","다름"))	일치
+315	POE1	Crusader Boots	'+27 to maximum Mana	일반 모드	P10	10	=IF(OR(G615="",F615=""),"",IF(VALUE(MID(F615,2,3))=G615,"같음","다름"))	일치
+315	POE1	Crusader Boots	'+11% to Item Rarity	일반 모드	S1	1	=IF(OR(G616="",F616=""),"",IF(VALUE(MID(F616,2,3))=G616,"같음","다름"))	일치
+316	POE1	Necrotic Armour	'+19% chance to Suppress Spell Damage	일반 모드	S2	2	=IF(OR(G617="",F617=""),"",IF(VALUE(MID(F617,2,3))=G617,"같음","다름"))	일치
+316	POE1	Necrotic Armour	Regenerate 97.4 Life per second	일반 모드	S3	3	=IF(OR(G618="",F618=""),"",IF(VALUE(MID(F618,2,3))=G618,"같음","다름"))	일치
+316	POE1	Necrotic Armour	'+66 to maximum Mana	일반 모드	P2	2	=IF(OR(G619="",F619=""),"",IF(VALUE(MID(F619,2,3))=G619,"같음","다름"))	일치
+316	POE1	Necrotic Armour	'+42% to Cold Resistance	일반 모드	S2	2	=IF(OR(G620="",F620=""),"",IF(VALUE(MID(F620,2,3))=G620,"같음","다름"))	일치
+317	POE1	Twilight Regalia	'+1 to Level of Socketed Intelligence Gems	고양된 영향력	S0	'	'	못 찾음
+317	POE1	Twilight Regalia	'+55 to Intelligence	일반 모드	S1	1	=IF(OR(G622="",F622=""),"",IF(VALUE(MID(F622,2,3))=G622,"같음","다름"))	일치
+317	POE1	Twilight Regalia	12% increased Intelligence	고양된 영향력	S0	'	'	못 찾음
+317	POE1	Twilight Regalia	'+115 to maximum Energy Shield	일반 모드	P1	'	'	못 찾음
+317	POE1	Twilight Regalia	174% increased Energy Shield	일반 모드	P1	'	'	못 찾음
+317	POE1	Twilight Regalia	18% increased Stun and Block Recovery	일반 모드	P1	4	=IF(OR(G626="",F626=""),"",IF(VALUE(MID(F626,2,3))=G626,"같음","다름"))	일치
+317	POE1	Twilight Regalia	6% increased Attributes	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+318	POE1	Wyvernscale Gauntlets	'+94 to maximum Life	일반 모드	P3	3	=IF(OR(G628="",F628=""),"",IF(VALUE(MID(F628,2,3))=G628,"같음","다름"))	일치
+318	POE1	Wyvernscale Gauntlets	'+16% to Item Rarity	일반 모드	P1	1	=IF(OR(G629="",F629=""),"",IF(VALUE(MID(F629,2,3))=G629,"같음","다름"))	일치
+318	POE1	Wyvernscale Gauntlets	'+46% to Fire Resistance	일반 모드	S1	1	=IF(OR(G630="",F630=""),"",IF(VALUE(MID(F630,2,3))=G630,"같음","다름"))	일치
+318	POE1	Wyvernscale Gauntlets	'+45% to Lightning Resistance	일반 모드	S2	2	=IF(OR(G631="",F631=""),"",IF(VALUE(MID(F631,2,3))=G631,"같음","다름"))	일치
+319	POE1	Paladin Boots	28% increased Armour and Energy Shield	일반 모드	P3	3	=IF(OR(G632="",F632=""),"",IF(VALUE(MID(F632,2,3))=G632,"같음","다름"))	일치
+319	POE1	Paladin Boots	21% increased Life Regeneration rate	일반 모드	S1	1	=IF(OR(G633="",F633=""),"",IF(VALUE(MID(F633,2,3))=G633,"같음","다름"))	일치
+319	POE1	Paladin Boots	'+18% to Item Rarity	일반 모드	P1	1	=IF(OR(G634="",F634=""),"",IF(VALUE(MID(F634,2,3))=G634,"같음","다름"))	일치
+319	POE1	Paladin Boots	'+45% to Cold Resistance	일반 모드	S2	2	=IF(OR(G635="",F635=""),"",IF(VALUE(MID(F635,2,3))=G635,"같음","다름"))	일치
+319	POE1	Paladin Boots	12% increased Stun and Block Recovery	일반 모드	P3	'	'	일치 (두 줄 모드의 둘째 줄)
+320	POE1	Compound Bow	Adds 7 to 14 Physical Damage	일반 모드	P8	8	=IF(OR(G637="",F637=""),"",IF(VALUE(MID(F637,2,3))=G637,"같음","다름"))	일치
+320	POE1	Compound Bow	Adds 17 to 30 Fire Damage	일반 모드	P9	9	=IF(OR(G638="",F638=""),"",IF(VALUE(MID(F638,2,3))=G638,"같음","다름"))	일치
+320	POE1	Compound Bow	Adds 2 to 11 Lightning Damage	일반 모드	P10	10	=IF(OR(G639="",F639=""),"",IF(VALUE(MID(F639,2,3))=G639,"같음","다름"))	일치
+320	POE1	Compound Bow	14% increased Attack Speed	일반 모드	S2	2	=IF(OR(G640="",F640=""),"",IF(VALUE(MID(F640,2,3))=G640,"같음","다름"))	일치
+321	POE1	Headman's Sword	'+2 to Level of Socketed Melee Gems	일반 모드	P1	1	=IF(OR(G641="",F641=""),"",IF(VALUE(MID(F641,2,3))=G641,"같음","다름"))	일치
+321	POE1	Headman's Sword	Adds 33 to 58 Physical Damage	일반 모드	P3	3	=IF(OR(G642="",F642=""),"",IF(VALUE(MID(F642,2,3))=G642,"같음","다름"))	일치
+321	POE1	Headman's Sword	24% increased Attack Speed	일반 모드	S2	2	=IF(OR(G643="",F643=""),"",IF(VALUE(MID(F643,2,3))=G643,"같음","다름"))	일치
+321	POE1	Headman's Sword	'+1 to Maximum Endurance Charges	영향력	S1	'	'	못 찾음
+321	POE1	Headman's Sword	Damage Penetrates 11% Elemental Resistances	영향력	P1	'	'	못 찾음
+321	POE1	Headman's Sword	2% of Physical Attack Damage Leeched as Mana	제작대	R2	'	'	제작대 모드 (굴리지 않음)
+322	POE1	Midnight Blade	7% chance to deal Double Damage	베일	S1	'	'	못 찾음
+322	POE1	Midnight Blade	'+1 to Level of Socketed Melee Gems	일반 모드	P2	2	=IF(OR(G648="",F648=""),"",IF(VALUE(MID(F648,2,3))=G648,"같음","다름"))	일치
+322	POE1	Midnight Blade	Adds 7 to 15 Physical Damage	일반 모드	P7	7	=IF(OR(G649="",F649=""),"",IF(VALUE(MID(F649,2,3))=G649,"같음","다름"))	일치
+322	POE1	Midnight Blade	Adds 1 to 5 Lightning Damage	일반 모드	P10	10	=IF(OR(G650="",F650=""),"",IF(VALUE(MID(F650,2,3))=G650,"같음","다름"))	일치
+322	POE1	Midnight Blade	26% increased Critical Strike Chance	일반 모드	S3	3	=IF(OR(G651="",F651=""),"",IF(VALUE(MID(F651,2,3))=G651,"같음","다름"))	일치
+322	POE1	Midnight Blade	11% reduced Enemy Stun Threshold	일반 모드	S3	3	=IF(OR(G652="",F652=""),"",IF(VALUE(MID(F652,2,3))=G652,"같음","다름"))	일치
+323	POE1	Thicket Bow	15% chance to Trigger Level 1 Blood Rage when you Kill an Enemy	베일	S1	'	'	못 찾음
+323	POE1	Thicket Bow	14% increased Attack Speed	베일	S1	2	=IF(OR(G654="",F654=""),"",IF(VALUE(MID(F654,2,3))=G654,"같음","다름"))	일치
+323	POE1	Thicket Bow	Adds 202 to 316 Fire Damage	정수 전용	P0	'	'	못 찾음
+323	POE1	Thicket Bow	Adds 142 to 254 Cold Damage	일반 모드	P2	2	=IF(OR(G656="",F656=""),"",IF(VALUE(MID(F656,2,3))=G656,"같음","다름"))	일치
+323	POE1	Thicket Bow	'+37% to Global Critical Strike Multiplier	일반 모드	S1	1	=IF(OR(G657="",F657=""),"",IF(VALUE(MID(F657,2,3))=G657,"같음","다름"))	일치
+323	POE1	Thicket Bow	84% increased Elemental Damage with Attack Skills	일반 모드	P2	2	=IF(OR(G658="",F658=""),"",IF(VALUE(MID(F658,2,3))=G658,"같음","다름"))	일치
+323	POE1	Thicket Bow	22% increased Attack Speed while a Rare or Unique Enemy is within 6 metres	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+324	POE1	Bronze Sceptre	15% increased Spell Damage	일반 모드	P8	8	=IF(OR(G660="",F660=""),"",IF(VALUE(MID(F660,2,3))=G660,"같음","다름"))	일치
+324	POE1	Bronze Sceptre	Adds 1 to 3 Cold Damage to Spells	일반 모드	P9	9	=IF(OR(G661="",F661=""),"",IF(VALUE(MID(F661,2,3))=G661,"같음","다름"))	일치
+324	POE1	Bronze Sceptre	'+11% to Global Critical Strike Multiplier	일반 모드	S6	6	=IF(OR(G662="",F662=""),"",IF(VALUE(MID(F662,2,3))=G662,"같음","다름"))	일치
+324	POE1	Bronze Sceptre	'+1 to Level of all Lightning Spell Skill Gems	일반 모드	P1	1	=IF(OR(G663="",F663=""),"",IF(VALUE(MID(F663,2,3))=G663,"같음","다름"))	일치
+324	POE1	Bronze Sceptre	19% chance to Freeze	일반 모드	S3	3	=IF(OR(G664="",F664=""),"",IF(VALUE(MID(F664,2,3))=G664,"같음","다름"))	일치
+325	POE1	Bone Ring	Grants Level 30 Aspect of the Crab	특수 출처	S0	'	'	못 찾음
+325	POE1	Bone Ring	Gain 3 Mana per Enemy Hit with Attacks	영향력	P1	'	'	못 찾음
+325	POE1	Bone Ring	Minions have 28% increased maximum Life	일반 모드	S1	1	=IF(OR(G667="",F667=""),"",IF(VALUE(MID(F667,2,3))=G667,"같음","다름"))	일치
+325	POE1	Bone Ring	Minions deal 49% increased Damage	일반 모드	P1	'	'	못 찾음
+325	POE1	Bone Ring	Minions have 16% increased Attack and Cast Speed	일반 모드	S1	1	=IF(OR(G669="",F669=""),"",IF(VALUE(MID(F669,2,3))=G669,"같음","다름"))	일치
+325	POE1	Bone Ring	Non-Channelling Skills have -8 to Total Mana Cost	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+326	POE1	Simplex Amulet	'-100% to Global Critical Strike Multiplier	정수 전용	S0	'	'	못 찾음
+326	POE1	Simplex Amulet	'-367 to maximum Life	일반 모드	P1	'	'	못 찾음
+326	POE1	Simplex Amulet	Gain 11 Life per Enemy Hit with Attacks	일반 모드	S1	'	'	못 찾음
+327	POE1	Moonstone Ring	'+67 to maximum Mana	일반 모드	P3	3	=IF(OR(G674="",F674=""),"",IF(VALUE(MID(F674,2,3))=G674,"같음","다름"))	일치
+327	POE1	Moonstone Ring	26% increased Mana Regeneration Rate	일반 모드	S5	5	=IF(OR(G675="",F675=""),"",IF(VALUE(MID(F675,2,3))=G675,"같음","다름"))	일치
+327	POE1	Moonstone Ring	'+46% to Cold Resistance	일반 모드	S1	1	=IF(OR(G676="",F676=""),"",IF(VALUE(MID(F676,2,3))=G676,"같음","다름"))	일치
+327	POE1	Moonstone Ring	'+43% to Lightning Resistance	일반 모드	S2	2	=IF(OR(G677="",F677=""),"",IF(VALUE(MID(F677,2,3))=G677,"같음","다름"))	일치
+328	POE1	Shield Crab Talisman	'+92 to Accuracy Rating	일반 모드	S5	5	=IF(OR(G678="",F678=""),"",IF(VALUE(MID(F678,2,3))=G678,"같음","다름"))	일치
+328	POE1	Shield Crab Talisman	'+40 to maximum Energy Shield	일반 모드	P3	3	=IF(OR(G679="",F679=""),"",IF(VALUE(MID(F679,2,3))=G679,"같음","다름"))	일치
+328	POE1	Shield Crab Talisman	'+122 to maximum Life	일반 모드	P1	1	=IF(OR(G680="",F680=""),"",IF(VALUE(MID(F680,2,3))=G680,"같음","다름"))	일치
+328	POE1	Shield Crab Talisman	'+22% to Cold Resistance	일반 모드	S6	6	=IF(OR(G681="",F681=""),"",IF(VALUE(MID(F681,2,3))=G681,"같음","다름"))	일치
+329	POE1	Iron Ring	7% increased Attack Speed	일반 모드	S1	1	=IF(OR(G682="",F682=""),"",IF(VALUE(MID(F682,2,3))=G682,"같음","다름"))	일치
+329	POE1	Iron Ring	'+100 to maximum Life	일반 모드	P1	1	=IF(OR(G683="",F683=""),"",IF(VALUE(MID(F683,2,3))=G683,"같음","다름"))	일치
+329	POE1	Iron Ring	Regenerate 33.3 Life per second	베일	P1	2	=IF(OR(G684="",F684=""),"",IF(VALUE(MID(F684,2,3))=G684,"같음","다름"))	일치
+329	POE1	Iron Ring	'+55 to maximum Mana	베일	P1	5	=IF(OR(G685="",F685=""),"",IF(VALUE(MID(F685,2,3))=G685,"같음","다름"))	일치
+329	POE1	Iron Ring	'+39% to Cold Resistance	일반 모드	S3	3	=IF(OR(G686="",F686=""),"",IF(VALUE(MID(F686,2,3))=G686,"같음","다름"))	일치
+329	POE1	Iron Ring	Adds 3 to 41 Lightning Damage to Attacks	제작대	R2	'	'	제작대 모드 (굴리지 않음)
+330	POE1	Warlock Boots	'+15 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G688="",F688=""),"",IF(VALUE(MID(F688,2,3))=G688,"같음","다름"))	일치
+330	POE1	Warlock Boots	79% increased Energy Shield	일반 모드	P3	3	=IF(OR(G689="",F689=""),"",IF(VALUE(MID(F689,2,3))=G689,"같음","다름"))	일치
+330	POE1	Warlock Boots	'+19 to maximum Mana	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+330	POE1	Warlock Boots	'+41% to Lightning Resistance	일반 모드	S3	3	=IF(OR(G691="",F691=""),"",IF(VALUE(MID(F691,2,3))=G691,"같음","다름"))	일치
+330	POE1	Warlock Boots	28% increased Stun and Block Recovery	일반 모드	S1	1	=IF(OR(G692="",F692=""),"",IF(VALUE(MID(F692,2,3))=G692,"같음","다름"))	일치
+331	POE1	Goliath Greaves	'+14% to Item Rarity	일반 모드	P1	1	=IF(OR(G693="",F693=""),"",IF(VALUE(MID(F693,2,3))=G693,"같음","다름"))	일치
+331	POE1	Goliath Greaves	'+6% to Fire Resistance	일반 모드	S8	8	=IF(OR(G694="",F694=""),"",IF(VALUE(MID(F694,2,3))=G694,"같음","다름"))	일치
+331	POE1	Goliath Greaves	'+36% to Lightning Resistance	일반 모드	S3	3	=IF(OR(G695="",F695=""),"",IF(VALUE(MID(F695,2,3))=G695,"같음","다름"))	일치
+331	POE1	Goliath Greaves	25% increased Movement Speed	일반 모드	P3	3	=IF(OR(G696="",F696=""),"",IF(VALUE(MID(F696,2,3))=G696,"같음","다름"))	일치
+332	POE1	Hydrascale Boots	'+30 to Armour	일반 모드	P2	2	=IF(OR(G697="",F697=""),"",IF(VALUE(MID(F697,2,3))=G697,"같음","다름"))	일치
+332	POE1	Hydrascale Boots	'+42 to Evasion Rating	일반 모드	P2	'	'	일치 (두 줄 모드의 둘째 줄)
+332	POE1	Hydrascale Boots	40% increased Armour and Evasion	일반 모드	P1	1	=IF(OR(G699="",F699=""),"",IF(VALUE(MID(F699,2,3))=G699,"같음","다름"))	일치
+332	POE1	Hydrascale Boots	'+74 to maximum Life	일반 모드	P4	4	=IF(OR(G700="",F700=""),"",IF(VALUE(MID(F700,2,3))=G700,"같음","다름"))	일치
+332	POE1	Hydrascale Boots	'+38% to Lightning Resistance	일반 모드	S3	3	=IF(OR(G701="",F701=""),"",IF(VALUE(MID(F701,2,3))=G701,"같음","다름"))	일치
+332	POE1	Hydrascale Boots	16% increased Stun and Block Recovery	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+333	POE1	Majestic Pelt	'+136 to Evasion Rating	일반 모드	P2	2	=IF(OR(G703="",F703=""),"",IF(VALUE(MID(F703,2,3))=G703,"같음","다름"))	일치
+333	POE1	Majestic Pelt	96% increased Evasion Rating	일반 모드	P1	1	=IF(OR(G704="",F704=""),"",IF(VALUE(MID(F704,2,3))=G704,"같음","다름"))	일치
+333	POE1	Majestic Pelt	'+21% to Lightning Resistance	일반 모드	S6	6	=IF(OR(G705="",F705=""),"",IF(VALUE(MID(F705,2,3))=G705,"같음","다름"))	일치
+333	POE1	Majestic Pelt	'+35% to Chaos Resistance	일반 모드	S1	1	=IF(OR(G706="",F706=""),"",IF(VALUE(MID(F706,2,3))=G706,"같음","다름"))	일치
+333	POE1	Majestic Pelt	10% increased Mana Reservation Efficiency of Skills	정수 전용	S0	'	'	못 찾음
+333	POE1	Majestic Pelt	'+1 to Level of Socketed AoE Gems	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+333	POE1	Majestic Pelt	9% increased Area of Effect	제작대	P0	'	'	제작대 모드 (굴리지 않음)
+334	POE1	Twilight Regalia	'+38 to Intelligence	일반 모드	S3	3	=IF(OR(G710="",F710=""),"",IF(VALUE(MID(F710,2,3))=G710,"같음","다름"))	일치
+334	POE1	Twilight Regalia	'+99 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G711="",F711=""),"",IF(VALUE(MID(F711,2,3))=G711,"같음","다름"))	일치
+334	POE1	Twilight Regalia	143% increased Energy Shield	일반 모드	P1	'	'	못 찾음
+334	POE1	Twilight Regalia	'+48% to Cold Resistance	일반 모드	S1	1	=IF(OR(G713="",F713=""),"",IF(VALUE(MID(F713,2,3))=G713,"같음","다름"))	일치
+334	POE1	Twilight Regalia	16% increased Stun and Block Recovery	일반 모드	P1	5	=IF(OR(G714="",F714=""),"",IF(VALUE(MID(F714,2,3))=G714,"같음","다름"))	일치
+334	POE1	Twilight Regalia	6% increased Attributes	제작대	S0	'	'	제작대 모드 (굴리지 않음)
+335	POE1	Highborn Staff	'+52 to Intelligence	일반 모드	S1	1	=IF(OR(G716="",F716=""),"",IF(VALUE(MID(F716,2,3))=G716,"같음","다름"))	일치
+335	POE1	Highborn Staff	Adds 87 to 179 Physical Damage to Spells	영향력	P2	'	'	못 찾음
+335	POE1	Highborn Staff	154% increased Spell Critical Strike Chance	일반 모드	S1	1	=IF(OR(G718="",F718=""),"",IF(VALUE(MID(F718,2,3))=G718,"같음","다름"))	일치
+335	POE1	Highborn Staff	78% increased Mana Regeneration Rate	일반 모드	S2	2	=IF(OR(G719="",F719=""),"",IF(VALUE(MID(F719,2,3))=G719,"같음","다름"))	일치
+336	POE1	Fishing Rod	28% increased Cast Speed	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+336	POE1	Fishing Rod	25% reduced Fishing Pool Consumption	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+336	POE1	Fishing Rod	Totemic Wood Lure	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+336	POE1	Fishing Rod	Eternal Iron Hook	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+336	POE1	Fishing Rod	26% increased Rarity of Fish Caught	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+337	POE1	Fishing Rod	27% increased Cast Speed	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+337	POE1	Fishing Rod	29% increased Fishing Line Strength	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+337	POE1	Fishing Rod	18% increased Quantity of Fish Caught	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+337	POE1	Fishing Rod	37% increased Rarity of Fish Caught	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+338	POE1	Auric Mace	Adds 13 to 27 Physical Damage	일반 모드	P4	4	=IF(OR(G729="",F729=""),"",IF(VALUE(MID(F729,2,3))=G729,"같음","다름"))	일치
+338	POE1	Auric Mace	Adds 9 to 162 Lightning Damage	일반 모드	P4	4	=IF(OR(G730="",F730=""),"",IF(VALUE(MID(F730,2,3))=G730,"같음","다름"))	일치
+338	POE1	Auric Mace	38% increased Critical Strike Chance	일반 모드	S1	1	=IF(OR(G731="",F731=""),"",IF(VALUE(MID(F731,2,3))=G731,"같음","다름"))	일치
+338	POE1	Auric Mace	Grants 25 Life per Enemy Hit	일반 모드	S2	2	=IF(OR(G732="",F732=""),"",IF(VALUE(MID(F732,2,3))=G732,"같음","다름"))	일치
+338	POE1	Auric Mace	34% increased Stun Duration on Enemies	일반 모드	S1	1	=IF(OR(G733="",F733=""),"",IF(VALUE(MID(F733,2,3))=G733,"같음","다름"))	일치
+339	POE1	Tomahawk	59% increased Physical Damage	일반 모드	P7	7	=IF(OR(G734="",F734=""),"",IF(VALUE(MID(F734,2,3))=G734,"같음","다름"))	일치
+339	POE1	Tomahawk	Adds 19 to 35 Fire Damage	일반 모드	P7	7	=IF(OR(G735="",F735=""),"",IF(VALUE(MID(F735,2,3))=G735,"같음","다름"))	일치
+339	POE1	Tomahawk	Adds 46 to 94 Cold Damage	일반 모드	P4	4	=IF(OR(G736="",F736=""),"",IF(VALUE(MID(F736,2,3))=G736,"같음","다름"))	일치
+339	POE1	Tomahawk	Gain 23 Mana per Enemy Killed	일반 모드	S3	3	=IF(OR(G737="",F737=""),"",IF(VALUE(MID(F737,2,3))=G737,"같음","다름"))	일치
+339	POE1	Tomahawk	10% increased Attack Speed	제작대	R1	'	'	제작대 모드 (굴리지 않음)
+340	POE1	Ruby Ring	'+25 to Intelligence	일반 모드	S6	6	=IF(OR(G739="",F739=""),"",IF(VALUE(MID(F739,2,3))=G739,"같음","다름"))	일치
+340	POE1	Ruby Ring	'+83 to Evasion Rating	일반 모드	P3	3	=IF(OR(G740="",F740=""),"",IF(VALUE(MID(F740,2,3))=G740,"같음","다름"))	일치
+340	POE1	Ruby Ring	'+3 to maximum Energy Shield	일반 모드	P11	11	=IF(OR(G741="",F741=""),"",IF(VALUE(MID(F741,2,3))=G741,"같음","다름"))	일치
+340	POE1	Ruby Ring	'+72 to maximum Mana	일반 모드	P2	2	=IF(OR(G742="",F742=""),"",IF(VALUE(MID(F742,2,3))=G742,"같음","다름"))	일치
+340	POE1	Ruby Ring	'+25% to Item Rarity	일반 모드	S1	1	=IF(OR(G743="",F743=""),"",IF(VALUE(MID(F743,2,3))=G743,"같음","다름"))	일치
+340	POE1	Ruby Ring	'+14% to all Elemental Resistances	일반 모드	S2	2	=IF(OR(G744="",F744=""),"",IF(VALUE(MID(F744,2,3))=G744,"같음","다름"))	일치
+341	POE1	Topaz Ring	'+34 to Dexterity	일반 모드	S4	4	=IF(OR(G745="",F745=""),"",IF(VALUE(MID(F745,2,3))=G745,"같음","다름"))	일치
+341	POE1	Topaz Ring	Adds 4 to 7 Cold Damage to Attacks	일반 모드	P8	8	=IF(OR(G746="",F746=""),"",IF(VALUE(MID(F746,2,3))=G746,"같음","다름"))	일치
+341	POE1	Topaz Ring	'+59 to maximum Life	일반 모드	P4	4	=IF(OR(G747="",F747=""),"",IF(VALUE(MID(F747,2,3))=G747,"같음","다름"))	일치
+341	POE1	Topaz Ring	'+26% to Item Rarity	일반 모드	P1	1	=IF(OR(G748="",F748=""),"",IF(VALUE(MID(F748,2,3))=G748,"같음","다름"))	일치
+341	POE1	Topaz Ring	'+30% to Lightning Resistance	일반 모드	S4	4	=IF(OR(G749="",F749=""),"",IF(VALUE(MID(F749,2,3))=G749,"같음","다름"))	일치
+341	POE1	Topaz Ring	Gain 27 Life per Enemy Killed	일반 모드	S4	4	=IF(OR(G750="",F750=""),"",IF(VALUE(MID(F750,2,3))=G750,"같음","다름"))	일치
+342	POE1	Citrine Amulet	Adds 20 to 36 Cold Damage to Attacks	일반 모드	P1	1	=IF(OR(G751="",F751=""),"",IF(VALUE(MID(F751,2,3))=G751,"같음","다름"))	일치
+342	POE1	Citrine Amulet	'+351 to Accuracy Rating	일반 모드	S1	1	=IF(OR(G752="",F752=""),"",IF(VALUE(MID(F752,2,3))=G752,"같음","다름"))	일치
+342	POE1	Citrine Amulet	20% increased Cast Speed	일반 모드	S1	1	=IF(OR(G753="",F753=""),"",IF(VALUE(MID(F753,2,3))=G753,"같음","다름"))	일치
+342	POE1	Citrine Amulet	36% increased Evasion Rating	일반 모드	P1	1	=IF(OR(G754="",F754=""),"",IF(VALUE(MID(F754,2,3))=G754,"같음","다름"))	일치
+342	POE1	Citrine Amulet	21% increased maximum Energy Shield	일반 모드	P1	1	=IF(OR(G755="",F755=""),"",IF(VALUE(MID(F755,2,3))=G755,"같음","다름"))	일치
+342	POE1	Citrine Amulet	Gain 4 Life per Enemy Hit with Attacks	일반 모드	S1	1	=IF(OR(G756="",F756=""),"",IF(VALUE(MID(F756,2,3))=G756,"같음","다름"))	일치
+343	POE1	Thief's Trinket	9% chance to receive additional Armour items when opening a Reward Chest in a Heist	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+343	POE1	Thief's Trinket	4% chance to receive additional Gold when opening a Reward Chest in a Heist	일반 모드	S1	'	'	일치 (두 줄 모드의 둘째 줄)
+343	POE1	Thief's Trinket	Smuggler's Caches have 5% chance to Duplicate contained Rogue's Markers	일반 모드	P3	'	'	일치 (두 줄 모드의 둘째 줄)
+344	POE1	Focused Amulet	'+164% to Item Rarity	일반 모드	P1	'	'	못 찾음
+344	POE1	Focused Amulet	'+2 to Level of all Skill Gems	일반 모드	P1	'	'	못 찾음
+345	POE2	Sekhema Sandals	'+33 to Intelligence	일반 모드	S1	1	=IF(OR(G762="",F762=""),"",IF(VALUE(MID(F762,2,3))=G762,"같음","다름"))	일치
+345	POE2	Sekhema Sandals	'+58 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G763="",F763=""),"",IF(VALUE(MID(F763,2,3))=G763,"같음","다름"))	일치
+345	POE2	Sekhema Sandals	142% increased Energy Shield	일반 모드	P1	'	'	못 찾음
+345	POE2	Sekhema Sandals	'+45% to Cold Resistance	일반 모드	S1	1	=IF(OR(G765="",F765=""),"",IF(VALUE(MID(F765,2,3))=G765,"같음","다름"))	일치
+345	POE2	Sekhema Sandals	'+135 to Stun Threshold	일반 모드	P1	5	=IF(OR(G766="",F766=""),"",IF(VALUE(MID(F766,2,3))=G766,"같음","다름"))	일치
+345	POE2	Sekhema Sandals	'+16% to Fire and Chaos Resistances	훼손(심연)	S1	'	'	못 찾음
+346	POE2	Sirenscale Gloves	'+59 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G768="",F768=""),"",IF(VALUE(MID(F768,2,3))=G768,"같음","다름"))	일치
+346	POE2	Sirenscale Gloves	40% increased Energy Shield	일반 모드	P1	1	=IF(OR(G769="",F769=""),"",IF(VALUE(MID(F769,2,3))=G769,"같음","다름"))	일치
+346	POE2	Sirenscale Gloves	'+49 to maximum Life	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+346	POE2	Sirenscale Gloves	15% increased Rarity of Items found	일반 모드	S1	1	=IF(OR(G771="",F771=""),"",IF(VALUE(MID(F771,2,3))=G771,"같음","다름"))	일치
+346	POE2	Sirenscale Gloves	'+35% to Fire Resistance	일반 모드	S3	3	=IF(OR(G772="",F772=""),"",IF(VALUE(MID(F772,2,3))=G772,"같음","다름"))	일치
+346	POE2	Sirenscale Gloves	'+44% to Cold Resistance	일반 모드	S1	1	=IF(OR(G773="",F773=""),"",IF(VALUE(MID(F773,2,3))=G773,"같음","다름"))	일치
+346	POE2	Sirenscale Gloves	99% increased Energy Shield	일반 모드	P1	1	=IF(OR(G774="",F774=""),"",IF(VALUE(MID(F774,2,3))=G774,"같음","다름"))	일치
+347	POE2	Runeforged Polished Bracers	33% increased Critical Hit Chance	영향력	S1	'	'	못 찾음
+347	POE2	Runeforged Polished Bracers	Adds 14 to 30 Physical Damage to Attacks	일반 모드	P1	1	=IF(OR(G776="",F776=""),"",IF(VALUE(MID(F776,2,3))=G776,"같음","다름"))	일치
+347	POE2	Runeforged Polished Bracers	Adds 14 to 23 Fire damage to Attacks	일반 모드	P4	4	=IF(OR(G777="",F777=""),"",IF(VALUE(MID(F777,2,3))=G777,"같음","다름"))	일치
+347	POE2	Runeforged Polished Bracers	'+2 to Level of all Projectile Skills	영향력	S1	'	'	못 찾음
+347	POE2	Runeforged Polished Bracers	Gain Deflection Rating equal to 21% of Evasion Rating	일반 모드	S1	1	=IF(OR(G779="",F779=""),"",IF(VALUE(MID(F779,2,3))=G779,"같음","다름"))	일치
+347	POE2	Runeforged Polished Bracers	39% increased Projectile Speed	일반 모드	P1	'	'	못 찾음
+348	POE2	Sirenscale Gloves	Adds 24 to 37 Cold damage to Attacks	일반 모드	P1	1	=IF(OR(G781="",F781=""),"",IF(VALUE(MID(F781,2,3))=G781,"같음","다름"))	일치
+348	POE2	Sirenscale Gloves	Adds 15 to 25 Physical Damage to Attacks	일반 모드	P2	2	=IF(OR(G782="",F782=""),"",IF(VALUE(MID(F782,2,3))=G782,"같음","다름"))	일치
+348	POE2	Sirenscale Gloves	'+43% to Fire Resistance	일반 모드	S1	1	=IF(OR(G783="",F783=""),"",IF(VALUE(MID(F783,2,3))=G783,"같음","다름"))	일치
+348	POE2	Sirenscale Gloves	'+45% to Cold Resistance	일반 모드	S1	1	=IF(OR(G784="",F784=""),"",IF(VALUE(MID(F784,2,3))=G784,"같음","다름"))	일치
+348	POE2	Sirenscale Gloves	60% increased effect of Socketed Augment Items	정수 전용	S0	'	'	못 찾음
+348	POE2	Sirenscale Gloves	Adds 27 to 44 Fire damage to Attacks	일반 모드	P1	1	=IF(OR(G786="",F786=""),"",IF(VALUE(MID(F786,2,3))=G786,"같음","다름"))	일치
+349	POE2	Baroque Gloves	18% increased Rarity of Items found	일반 모드	S1	1	=IF(OR(G787="",F787=""),"",IF(VALUE(MID(F787,2,3))=G787,"같음","다름"))	일치
+349	POE2	Baroque Gloves	131% increased Energy Shield	일반 모드	P1	'	'	못 찾음
+349	POE2	Baroque Gloves	'+49 to maximum Life	일반 모드	P1	6	=IF(OR(G789="",F789=""),"",IF(VALUE(MID(F789,2,3))=G789,"같음","다름"))	일치
+349	POE2	Baroque Gloves	'+60 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G790="",F790=""),"",IF(VALUE(MID(F790,2,3))=G790,"같음","다름"))	일치
+349	POE2	Baroque Gloves	60% increased effect of Socketed Augment Items	정수 전용	S0	'	'	못 찾음
+349	POE2	Baroque Gloves	15% increased Quantity of Gold Dropped by Slain Enemies	정수 전용	S0	'	'	못 찾음
+350	POE2	Shrine Sceptre	59% increased Spirit	일반 모드	P2	2	=IF(OR(G793="",F793=""),"",IF(VALUE(MID(F793,2,3))=G793,"같음","다름"))	일치
+350	POE2	Shrine Sceptre	'+142 to maximum Mana	일반 모드	P2	2	=IF(OR(G794="",F794=""),"",IF(VALUE(MID(F794,2,3))=G794,"같음","다름"))	일치
+350	POE2	Shrine Sceptre	Allies in your Presence deal 110% increased Damage	일반 모드	P1	1	=IF(OR(G795="",F795=""),"",IF(VALUE(MID(F795,2,3))=G795,"같음","다름"))	일치
+350	POE2	Shrine Sceptre	30% increased effect of Socketed Augment Items	특수 출처	S0	'	'	못 찾음
+350	POE2	Shrine Sceptre	Aura Skills have 20% increased Magnitudes	정수 전용	S0	'	'	못 찾음
+350	POE2	Shrine Sceptre	Allies in your Presence have 32% increased Critical Damage Bonus	일반 모드	S2	2	=IF(OR(G798="",F798=""),"",IF(VALUE(MID(F798,2,3))=G798,"같음","다름"))	일치
+351	POE2	Gemini Bow	'+4 to Level of all Projectile Skills	일반 모드	S1	1	=IF(OR(G799="",F799=""),"",IF(VALUE(MID(F799,2,3))=G799,"같음","다름"))	일치
+351	POE2	Gemini Bow	Adds 23 to 38 Physical Damage	일반 모드	P3	3	=IF(OR(G800="",F800=""),"",IF(VALUE(MID(F800,2,3))=G800,"같음","다름"))	일치
+351	POE2	Gemini Bow	Adds 6 to 223 Lightning Damage	일반 모드	P1	1	=IF(OR(G801="",F801=""),"",IF(VALUE(MID(F801,2,3))=G801,"같음","다름"))	일치
+351	POE2	Gemini Bow	'+129% Surpassing chance to fire an additional Arrow	일반 모드	S2	2	=IF(OR(G802="",F802=""),"",IF(VALUE(MID(F802,2,3))=G802,"같음","다름"))	일치
+351	POE2	Gemini Bow	23% chance to gain Onslaught on Killing Hits with this Weapon	정수 전용	S0	'	'	못 찾음
+351	POE2	Gemini Bow	70% increased Elemental Damage with Attacks	일반 모드	P3	3	=IF(OR(G804="",F804=""),"",IF(VALUE(MID(F804,2,3))=G804,"같음","다름"))	일치
+352	POE2	Obliterator Bow	Adds 36 to 64 Physical Damage	일반 모드	P1	1	=IF(OR(G805="",F805=""),"",IF(VALUE(MID(F805,2,3))=G805,"같음","다름"))	일치
+352	POE2	Obliterator Bow	Adds 4 to 101 Lightning Damage	일반 모드	P4	4	=IF(OR(G806="",F806=""),"",IF(VALUE(MID(F806,2,3))=G806,"같음","다름"))	일치
+352	POE2	Obliterator Bow	'+4.07% to Critical Hit Chance	일반 모드	S2	2	=IF(OR(G807="",F807=""),"",IF(VALUE(MID(F807,2,3))=G807,"같음","다름"))	일치
+352	POE2	Obliterator Bow	18% increased Attack Speed	일반 모드	S1	1	=IF(OR(G808="",F808=""),"",IF(VALUE(MID(F808,2,3))=G808,"같음","다름"))	일치
+352	POE2	Obliterator Bow	'+2 to Level of all Projectile Skills	일반 모드	S3	3	=IF(OR(G809="",F809=""),"",IF(VALUE(MID(F809,2,3))=G809,"같음","다름"))	일치
+352	POE2	Obliterator Bow	151% increased Physical Damage	일반 모드	P3	3	=IF(OR(G810="",F810=""),"",IF(VALUE(MID(F810,2,3))=G810,"같음","다름"))	일치
+353	POE2	Sanctified Staff	Gain 56% of Damage as Extra Cold Damage	일반 모드	P1	1	=IF(OR(G811="",F811=""),"",IF(VALUE(MID(F811,2,3))=G811,"같음","다름"))	일치
+353	POE2	Sanctified Staff	'+260 to maximum Mana	일반 모드	P2	2	=IF(OR(G812="",F812=""),"",IF(VALUE(MID(F812,2,3))=G812,"같음","다름"))	일치
+353	POE2	Sanctified Staff	'+7 to Level of all Fire Spell Skills	일반 모드	S1	1	=IF(OR(G813="",F813=""),"",IF(VALUE(MID(F813,2,3))=G813,"같음","다름"))	일치
+353	POE2	Sanctified Staff	'+28 to Intelligence	일반 모드	S2	2	=IF(OR(G814="",F814=""),"",IF(VALUE(MID(F814,2,3))=G814,"같음","다름"))	일치
+353	POE2	Sanctified Staff	Gain 53% of Damage as Extra Fire Damage	일반 모드	P2	2	=IF(OR(G815="",F815=""),"",IF(VALUE(MID(F815,2,3))=G815,"같음","다름"))	일치
+353	POE2	Sanctified Staff	46% increased Cast Speed	특수 출처	S0	2	=IF(OR(G816="",F816=""),"",IF(VALUE(MID(F816,2,3))=G816,"같음","다름"))	일치
+353	POE2	Sanctified Staff	Gain 13% of Elemental Damage as Extra Cold Damage	특수 출처	S0	'	'	못 찾음
+354	POE2	Gelid Staff	Gain 27% of Damage as Extra Lightning Damage	일반 모드	P6	6	=IF(OR(G818="",F818=""),"",IF(VALUE(MID(F818,2,3))=G818,"같음","다름"))	일치
+354	POE2	Gelid Staff	116% increased Spell Damage	일반 모드	P7	'	'	못 찾음
+354	POE2	Gelid Staff	'+34 to maximum Mana	일반 모드	P7	10	=IF(OR(G820="",F820=""),"",IF(VALUE(MID(F820,2,3))=G820,"같음","다름"))	일치
+354	POE2	Gelid Staff	'+2 to Level of all Spell Skills	일반 모드	S4	4	=IF(OR(G821="",F821=""),"",IF(VALUE(MID(F821,2,3))=G821,"같음","다름"))	일치
+354	POE2	Gelid Staff	19% increased Cast Speed	일반 모드	S7	7	=IF(OR(G822="",F822=""),"",IF(VALUE(MID(F822,2,3))=G822,"같음","다름"))	일치
+354	POE2	Gelid Staff	'+5 to Intelligence	일반 모드	S8	8	=IF(OR(G823="",F823=""),"",IF(VALUE(MID(F823,2,3))=G823,"같음","다름"))	일치
+355	POE2	Breach Ring	62% increased Spell Damage	특수 출처	P0	'	'	못 찾음
+355	POE2	Breach Ring	'+155 to maximum Mana	일반 모드	P2	2	=IF(OR(G825="",F825=""),"",IF(VALUE(MID(F825,2,3))=G825,"같음","다름"))	일치
+355	POE2	Breach Ring	18% increased Rarity of Items found	일반 모드	S1	1	=IF(OR(G826="",F826=""),"",IF(VALUE(MID(F826,2,3))=G826,"같음","다름"))	일치
+355	POE2	Breach Ring	33% increased Cast Speed	일반 모드	S2	'	'	못 찾음
+355	POE2	Breach Ring	'+40% to Cold Resistance	일반 모드	S2	2	=IF(OR(G828="",F828=""),"",IF(VALUE(MID(F828,2,3))=G828,"같음","다름"))	일치
+355	POE2	Breach Ring	16% increased Rarity of Items found	일반 모드	P1	'	'	못 찾음
+356	POE2	Mnemonic Ring	32% increased Mana Cost Efficiency of Spells	특수 출처	P0	'	'	못 찾음
+356	POE2	Mnemonic Ring	'+294 to maximum Mana	일반 모드	P1	'	'	못 찾음
+356	POE2	Mnemonic Ring	25% increased Cast Speed	일반 모드	S1	'	'	못 찾음
+356	POE2	Mnemonic Ring	'+19% to all Elemental Resistances	일반 모드	S1	'	'	못 찾음
+356	POE2	Mnemonic Ring	10% increased maximum Mana	정수 전용	P0	'	'	못 찾음
+356	POE2	Mnemonic Ring	119% increased Mana Regeneration Rate	일반 모드	S1	'	'	못 찾음
+357	POE2	Breach Ring	Adds 39 to 61 Cold damage to Attacks	일반 모드	P1	'	'	못 찾음
+357	POE2	Breach Ring	Adds 4 to 117 Lightning damage to Attacks	일반 모드	P1	'	'	못 찾음
+357	POE2	Breach Ring	'+43% to Fire Resistance	일반 모드	S1	1	=IF(OR(G838="",F838=""),"",IF(VALUE(MID(F838,2,3))=G838,"같음","다름"))	일치
+357	POE2	Breach Ring	'+42% to Lightning Resistance	일반 모드	S1	1	=IF(OR(G839="",F839=""),"",IF(VALUE(MID(F839,2,3))=G839,"같음","다름"))	일치
+357	POE2	Breach Ring	Leech 10.79% of Physical Attack Damage as Mana	일반 모드	S1	'	'	못 찾음
+357	POE2	Breach Ring	Adds 26 to 52 Physical Damage to Attacks	일반 모드	P1	'	'	못 찾음
+358	POE2	Gold Ring	13% increased Rarity of Items found	일반 모드	S2	2	=IF(OR(G842="",F842=""),"",IF(VALUE(MID(F842,2,3))=G842,"같음","다름"))	일치
+358	POE2	Gold Ring	Adds 25 to 42 Cold damage to Attacks	일반 모드	P2	'	'	못 찾음
+358	POE2	Gold Ring	Adds 4 to 75 Lightning damage to Attacks	일반 모드	P2	'	'	못 찾음
+358	POE2	Gold Ring	'+41% to Cold Resistance	일반 모드	S1	1	=IF(OR(G845="",F845=""),"",IF(VALUE(MID(F845,2,3))=G845,"같음","다름"))	일치
+358	POE2	Gold Ring	16% increased Rarity of Items found	일반 모드	P1	1	=IF(OR(G846="",F846=""),"",IF(VALUE(MID(F846,2,3))=G846,"같음","다름"))	일치
+358	POE2	Gold Ring	11% increased Attack Speed	특수 출처	S0	'	'	못 찾음
+359	POE2	Absent Amulet	'+50 to Spirit	일반 모드	P1	1	=IF(OR(G848="",F848=""),"",IF(VALUE(MID(F848,2,3))=G848,"같음","다름"))	일치
+359	POE2	Absent Amulet	'+3 to Level of all Projectile Skills	일반 모드	S1	1	=IF(OR(G849="",F849=""),"",IF(VALUE(MID(F849,2,3))=G849,"같음","다름"))	일치
+359	POE2	Absent Amulet	32% increased Global Armour, Evasion and Energy Shield	정수 전용	P0	'	'	못 찾음
+359	POE2	Absent Amulet	'+6% to Quality of all Skills	훼손(심연)	S1	'	'	못 찾음
+360	POE2	Runeforged Sirenscale Gloves	'+2 to Level of all Projectile Skills	영향력	S1	'	'	못 찾음
+360	POE2	Runeforged Sirenscale Gloves	'+94 to maximum Mana	일반 모드	P2	2	=IF(OR(G853="",F853=""),"",IF(VALUE(MID(F853,2,3))=G853,"같음","다름"))	일치
+360	POE2	Runeforged Sirenscale Gloves	39% increased Projectile Speed	일반 모드	P1	'	'	못 찾음
+360	POE2	Runeforged Sirenscale Gloves	40% increased Projectile Damage	일반 모드	P1	'	'	못 찾음
+360	POE2	Runeforged Sirenscale Gloves	14% chance to Gain Arcane Surge when you deal a Critical Hit	훼손(심연)	S1	'	'	못 찾음
+360	POE2	Runeforged Sirenscale Gloves	27% increased Critical Damage Bonus	일반 모드	S2	2	=IF(OR(G857="",F857=""),"",IF(VALUE(MID(F857,2,3))=G857,"같음","다름"))	일치
+361	POE2	Sirenscale Gloves	29% increased Curse Magnitudes	일반 모드	S1	'	'	못 찾음
+361	POE2	Sirenscale Gloves	'+51 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G859="",F859=""),"",IF(VALUE(MID(F859,2,3))=G859,"같음","다름"))	일치
+361	POE2	Sirenscale Gloves	98% increased Energy Shield	일반 모드	P1	1	=IF(OR(G860="",F860=""),"",IF(VALUE(MID(F860,2,3))=G860,"같음","다름"))	일치
+361	POE2	Sirenscale Gloves	35% increased Withered Magnitude	일반 모드	S1	'	'	못 찾음
+361	POE2	Sirenscale Gloves	29% increased Critical Damage Bonus	일반 모드	S2	2	=IF(OR(G862="",F862=""),"",IF(VALUE(MID(F862,2,3))=G862,"같음","다름"))	일치
+361	POE2	Sirenscale Gloves	40% increased Energy Shield	일반 모드	P1	1	=IF(OR(G863="",F863=""),"",IF(VALUE(MID(F863,2,3))=G863,"같음","다름"))	일치
+361	POE2	Sirenscale Gloves	'+43 to maximum Life	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+362	POE2	Sekhema Sandals	35% increased Movement Speed	일반 모드	P1	1	=IF(OR(G865="",F865=""),"",IF(VALUE(MID(F865,2,3))=G865,"같음","다름"))	일치
+362	POE2	Sekhema Sandals	'+59 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G866="",F866=""),"",IF(VALUE(MID(F866,2,3))=G866,"같음","다름"))	일치
+362	POE2	Sekhema Sandals	'+43% to Fire Resistance	일반 모드	S1	1	=IF(OR(G867="",F867=""),"",IF(VALUE(MID(F867,2,3))=G867,"같음","다름"))	일치
+362	POE2	Sekhema Sandals	'+45% to Cold Resistance	일반 모드	S1	1	=IF(OR(G868="",F868=""),"",IF(VALUE(MID(F868,2,3))=G868,"같음","다름"))	일치
+362	POE2	Sekhema Sandals	'+43% to Lightning Resistance	일반 모드	S1	1	=IF(OR(G869="",F869=""),"",IF(VALUE(MID(F869,2,3))=G869,"같음","다름"))	일치
+362	POE2	Sekhema Sandals	100% increased Energy Shield	일반 모드	P1	1	=IF(OR(G870="",F870=""),"",IF(VALUE(MID(F870,2,3))=G870,"같음","다름"))	일치
+363	POE2	Daggerfoot Shoes	'+45% to Cold Resistance	일반 모드	S1	1	=IF(OR(G871="",F871=""),"",IF(VALUE(MID(F871,2,3))=G871,"같음","다름"))	일치
+363	POE2	Daggerfoot Shoes	35% increased Movement Speed	일반 모드	P1	1	=IF(OR(G872="",F872=""),"",IF(VALUE(MID(F872,2,3))=G872,"같음","다름"))	일치
+363	POE2	Daggerfoot Shoes	'+77 to Evasion Rating	일반 모드	P1	1	=IF(OR(G873="",F873=""),"",IF(VALUE(MID(F873,2,3))=G873,"같음","다름"))	일치
+363	POE2	Daggerfoot Shoes	'+24 to maximum Energy Shield	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+363	POE2	Daggerfoot Shoes	99% increased Evasion and Energy Shield	일반 모드	P1	1	=IF(OR(G875="",F875=""),"",IF(VALUE(MID(F875,2,3))=G875,"같음","다름"))	일치
+363	POE2	Daggerfoot Shoes	'+45% to Fire Resistance	일반 모드	S1	1	=IF(OR(G876="",F876=""),"",IF(VALUE(MID(F876,2,3))=G876,"같음","다름"))	일치
+363	POE2	Daggerfoot Shoes	Gain Deflection Rating equal to 23% of Evasion Rating	일반 모드	S1	1	=IF(OR(G877="",F877=""),"",IF(VALUE(MID(F877,2,3))=G877,"같음","다름"))	일치
+364	POE2	Freebooter Cap	'+207 to Evasion Rating	일반 모드	P1	1	=IF(OR(G878="",F878=""),"",IF(VALUE(MID(F878,2,3))=G878,"같음","다름"))	일치
+364	POE2	Freebooter Cap	Recover 5% of maximum Life when you use a Warcry	일반 모드	S1	'	'	못 찾음
+364	POE2	Freebooter Cap	Gain 6 Rage when Hit by an Enemy	일반 모드	S1	'	'	못 찾음
+364	POE2	Freebooter Cap	74% increased Damage with Warcries	일반 모드	P1	'	'	못 찾음
+364	POE2	Freebooter Cap	Warcry Skills have 37% increased Area of Effect	일반 모드	S1	'	'	못 찾음
+364	POE2	Freebooter Cap	'+12 to Maximum Rage	일반 모드	P1	'	'	못 찾음
+365	POE2	Obliterator Bow	'+5% to Critical Hit Chance	일반 모드	S1	1	=IF(OR(G884="",F884=""),"",IF(VALUE(MID(F884,2,3))=G884,"같음","다름"))	일치
+365	POE2	Obliterator Bow	178% increased Physical Damage	일반 모드	P1	1	=IF(OR(G885="",F885=""),"",IF(VALUE(MID(F885,2,3))=G885,"같음","다름"))	일치
+365	POE2	Obliterator Bow	Adds 26 to 65 Physical Damage	일반 모드	P1	1	=IF(OR(G886="",F886=""),"",IF(VALUE(MID(F886,2,3))=G886,"같음","다름"))	일치
+365	POE2	Obliterator Bow	'+23% to Critical Damage Bonus	일반 모드	S1	1	=IF(OR(G887="",F887=""),"",IF(VALUE(MID(F887,2,3))=G887,"같음","다름"))	일치
+365	POE2	Obliterator Bow	'+4 to Level of all Projectile Skills	일반 모드	S1	1	=IF(OR(G888="",F888=""),"",IF(VALUE(MID(F888,2,3))=G888,"같음","다름"))	일치
+365	POE2	Obliterator Bow	'+200% Surpassing chance to fire an additional Arrow	일반 모드	S1	1	=IF(OR(G889="",F889=""),"",IF(VALUE(MID(F889,2,3))=G889,"같음","다름"))	일치
+365	POE2	Obliterator Bow	79% increased Physical Damage	일반 모드	P1	1	=IF(OR(G890="",F890=""),"",IF(VALUE(MID(F890,2,3))=G890,"같음","다름"))	일치
+365	POE2	Obliterator Bow	'+186 to Accuracy Rating	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+366	POE2	Desolate Crossbow	'+4.99% to Critical Hit Chance	일반 모드	S1	1	=IF(OR(G892="",F892=""),"",IF(VALUE(MID(F892,2,3))=G892,"같음","다름"))	일치
+366	POE2	Desolate Crossbow	178% increased Physical Damage	일반 모드	P1	1	=IF(OR(G893="",F893=""),"",IF(VALUE(MID(F893,2,3))=G893,"같음","다름"))	일치
+366	POE2	Desolate Crossbow	Adds 49 to 93 Physical Damage	일반 모드	P1	1	=IF(OR(G894="",F894=""),"",IF(VALUE(MID(F894,2,3))=G894,"같음","다름"))	일치
+366	POE2	Desolate Crossbow	129% increased Elemental Damage with Attacks	일반 모드	P1	1	=IF(OR(G895="",F895=""),"",IF(VALUE(MID(F895,2,3))=G895,"같음","다름"))	일치
+366	POE2	Desolate Crossbow	'+3 to Level of all Attack Skills	정수 전용	S0	'	'	못 찾음
+366	POE2	Desolate Crossbow	23% chance to gain Onslaught on Killing Hits with this Weapon	정수 전용	S0	'	'	못 찾음
+366	POE2	Desolate Crossbow	Attacks Chain an additional time	훼손(심연)	S1	'	'	못 찾음
+367	POE2	Sinister Quarterstaff	'+4.99% to Critical Hit Chance	일반 모드	S1	1	=IF(OR(G899="",F899=""),"",IF(VALUE(MID(F899,2,3))=G899,"같음","다름"))	일치
+367	POE2	Sinister Quarterstaff	291% increased Physical Damage	일반 모드	P1	'	'	못 찾음
+367	POE2	Sinister Quarterstaff	Adds 48 to 106 Physical Damage	일반 모드	P1	'	'	못 찾음
+367	POE2	Sinister Quarterstaff	'+210 to Accuracy Rating	일반 모드	P1	4	=IF(OR(G902="",F902=""),"",IF(VALUE(MID(F902,2,3))=G902,"같음","다름"))	일치
+367	POE2	Sinister Quarterstaff	'+25% to Critical Damage Bonus	일반 모드	S1	1	=IF(OR(G903="",F903=""),"",IF(VALUE(MID(F903,2,3))=G903,"같음","다름"))	일치
+367	POE2	Sinister Quarterstaff	'+5 to Level of all Melee Skills	일반 모드	S1	1	=IF(OR(G904="",F904=""),"",IF(VALUE(MID(F904,2,3))=G904,"같음","다름"))	일치
+367	POE2	Sinister Quarterstaff	15% increased Explicit Physical Modifier magnitudes	일반 모드	S1	'	'	못 찾음
+368	POE2	Stoic Sceptre	65% increased Spirit	일반 모드	P1	1	=IF(OR(G906="",F906=""),"",IF(VALUE(MID(F906,2,3))=G906,"같음","다름"))	일치
+368	POE2	Stoic Sceptre	'+162 to maximum Mana	일반 모드	P1	1	=IF(OR(G907="",F907=""),"",IF(VALUE(MID(F907,2,3))=G907,"같음","다름"))	일치
+368	POE2	Stoic Sceptre	'+25 to Intelligence	일반 모드	S2	3	=IF(OR(G908="",F908=""),"",IF(VALUE(MID(F908,2,3))=G908,"같음","다름"))	일치
+368	POE2	Stoic Sceptre	97% increased Mana Regeneration Rate	일반 모드	S1	'	'	못 찾음
+368	POE2	Stoic Sceptre	17% increased Light Radius	일반 모드	S1	'	'	못 찾음
+368	POE2	Stoic Sceptre	30% increased Spirit	일반 모드	P1	3	=IF(OR(G911="",F911=""),"",IF(VALUE(MID(F911,2,3))=G911,"같음","다름"))	일치
+368	POE2	Stoic Sceptre	'+36 to maximum Mana	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+369	POE2	Rattling Sceptre	65% increased Spirit	일반 모드	P1	1	=IF(OR(G913="",F913=""),"",IF(VALUE(MID(F913,2,3))=G913,"같음","다름"))	일치
+369	POE2	Rattling Sceptre	37% increased Spirit	일반 모드	P1	1	=IF(OR(G914="",F914=""),"",IF(VALUE(MID(F914,2,3))=G914,"같음","다름"))	일치
+369	POE2	Rattling Sceptre	'+42 to maximum Mana	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+369	POE2	Rattling Sceptre	Allies in your Presence have 38% increased Critical Hit Chance	일반 모드	S1	1	=IF(OR(G916="",F916=""),"",IF(VALUE(MID(F916,2,3))=G916,"같음","다름"))	일치
+369	POE2	Rattling Sceptre	Allies in your Presence have 19% increased Cast Speed	일반 모드	S1	1	=IF(OR(G917="",F917=""),"",IF(VALUE(MID(F917,2,3))=G917,"같음","다름"))	일치
+369	POE2	Rattling Sceptre	'+4 to Level of all Minion Skills	일반 모드	S1	1	=IF(OR(G918="",F918=""),"",IF(VALUE(MID(F918,2,3))=G918,"같음","다름"))	일치
+369	POE2	Rattling Sceptre	Allies in your Presence deal 119% increased Damage	일반 모드	P1	1	=IF(OR(G919="",F919=""),"",IF(VALUE(MID(F919,2,3))=G919,"같음","다름"))	일치
+370	POE2	Breach Ring	Adds 1 to 113 Lightning damage to Attacks	일반 모드	P1	'	'	못 찾음
+370	POE2	Breach Ring	Adds 44 to 70 Fire damage to Attacks	일반 모드	P1	'	'	못 찾음
+370	POE2	Breach Ring	Adds 36 to 59 Cold damage to Attacks	일반 모드	P1	'	'	못 찾음
+370	POE2	Breach Ring	'+16% to all Elemental Resistances	일반 모드	S1	1	=IF(OR(G923="",F923=""),"",IF(VALUE(MID(F923,2,3))=G923,"같음","다름"))	일치
+370	POE2	Breach Ring	14% increased Attack Speed	특수 출처	S0	'	'	못 찾음
+370	POE2	Breach Ring	Leech 9.76% of Physical Attack Damage as Mana	일반 모드	S1	'	'	못 찾음
+371	POE2	Unset Ring	Adds 33 to 53 Cold damage to Attacks	일반 모드	P1	'	'	못 찾음
+371	POE2	Unset Ring	Adds 5 to 102 Lightning damage to Attacks	일반 모드	P1	'	'	못 찾음
+371	POE2	Unset Ring	'+45% to Fire Resistance	일반 모드	S1	1	=IF(OR(G928="",F928=""),"",IF(VALUE(MID(F928,2,3))=G928,"같음","다름"))	일치
+371	POE2	Unset Ring	'+44% to Lightning Resistance	일반 모드	S1	1	=IF(OR(G929="",F929=""),"",IF(VALUE(MID(F929,2,3))=G929,"같음","다름"))	일치
+371	POE2	Unset Ring	Leech 9.03% of Physical Attack Damage as Mana	일반 모드	S1	'	'	못 찾음
+371	POE2	Unset Ring	Adds 40 to 62 Fire damage to Attacks	일반 모드	P1	'	'	못 찾음
+372	POE2	Refined Breach Ring	Adds 40 to 62 Cold damage to Attacks	일반 모드	P1	'	'	못 찾음
+372	POE2	Refined Breach Ring	Adds 6 to 117 Lightning damage to Attacks	일반 모드	P1	'	'	못 찾음
+372	POE2	Refined Breach Ring	'+42% to Fire Resistance	일반 모드	S1	1	=IF(OR(G934="",F934=""),"",IF(VALUE(MID(F934,2,3))=G934,"같음","다름"))	일치
+372	POE2	Refined Breach Ring	'+45% to Cold Resistance	일반 모드	S1	1	=IF(OR(G935="",F935=""),"",IF(VALUE(MID(F935,2,3))=G935,"같음","다름"))	일치
+372	POE2	Refined Breach Ring	15% increased Attack Speed	특수 출처	S0	'	'	못 찾음
+372	POE2	Refined Breach Ring	Adds 47 to 68 Fire damage to Attacks	일반 모드	P1	'	'	못 찾음
+373	POE2	Breach Ring	Adds 39 to 61 Cold damage to Attacks	일반 모드	P1	'	'	못 찾음
+373	POE2	Breach Ring	Adds 4 to 115 Lightning damage to Attacks	일반 모드	P1	'	'	못 찾음
+373	POE2	Breach Ring	18% increased Rarity of Items found	일반 모드	S1	1	=IF(OR(G940="",F940=""),"",IF(VALUE(MID(F940,2,3))=G940,"같음","다름"))	일치
+373	POE2	Breach Ring	'+45% to Fire Resistance	일반 모드	S1	1	=IF(OR(G941="",F941=""),"",IF(VALUE(MID(F941,2,3))=G941,"같음","다름"))	일치
+373	POE2	Breach Ring	'+42% to Cold Resistance	일반 모드	S1	1	=IF(OR(G942="",F942=""),"",IF(VALUE(MID(F942,2,3))=G942,"같음","다름"))	일치
+373	POE2	Breach Ring	Adds 47 to 74 Fire damage to Attacks	일반 모드	P1	'	'	못 찾음
+374	POE2	Mnemonic Ring	Adds 1 to 67 Lightning damage to Attacks	일반 모드	P1	1	=IF(OR(G944="",F944=""),"",IF(VALUE(MID(F944,2,3))=G944,"같음","다름"))	일치
+374	POE2	Mnemonic Ring	17% increased Rarity of Items found	일반 모드	S1	1	=IF(OR(G945="",F945=""),"",IF(VALUE(MID(F945,2,3))=G945,"같음","다름"))	일치
+374	POE2	Mnemonic Ring	24% increased Cast Speed	일반 모드	S1	1	=IF(OR(G946="",F946=""),"",IF(VALUE(MID(F946,2,3))=G946,"같음","다름"))	일치
+374	POE2	Mnemonic Ring	93% increased Mana Regeneration Rate	일반 모드	S1	'	'	못 찾음
+374	POE2	Mnemonic Ring	8% increased maximum Mana	정수 전용	P0	'	'	못 찾음
+374	POE2	Mnemonic Ring	'+249 to maximum Mana	일반 모드	P1	'	'	못 찾음
+375	POE2	Tasalian Focus	'+32% to Lightning Resistance	일반 모드	S3	3	=IF(OR(G950="",F950=""),"",IF(VALUE(MID(F950,2,3))=G950,"같음","다름"))	일치
+375	POE2	Tasalian Focus	'+89 to maximum Energy Shield	일반 모드	P1	1	=IF(OR(G951="",F951=""),"",IF(VALUE(MID(F951,2,3))=G951,"같음","다름"))	일치
+375	POE2	Tasalian Focus	132% increased Energy Shield	일반 모드	P2	'	'	못 찾음
+375	POE2	Tasalian Focus	'+37 to maximum Mana	일반 모드	P1	8	=IF(OR(G953="",F953=""),"",IF(VALUE(MID(F953,2,3))=G953,"같음","다름"))	일치
+375	POE2	Tasalian Focus	'+45% to Fire Resistance	일반 모드	S1	1	=IF(OR(G954="",F954=""),"",IF(VALUE(MID(F954,2,3))=G954,"같음","다름"))	일치
+375	POE2	Tasalian Focus	'+2 to Level of all Minion Skills	훼손(심연)	S1	'	'	못 찾음
+376	POE2	Visceral Quiver	Adds 17 to 26 Physical Damage to Attacks	일반 모드	P1	1	=IF(OR(G956="",F956=""),"",IF(VALUE(MID(F956,2,3))=G956,"같음","다름"))	일치
+376	POE2	Visceral Quiver	Adds 22 to 33 Fire damage to Attacks	일반 모드	P2	2	=IF(OR(G957="",F957=""),"",IF(VALUE(MID(F957,2,3))=G957,"같음","다름"))	일치
+376	POE2	Visceral Quiver	Adds 16 to 29 Cold damage to Attacks	일반 모드	P2	2	=IF(OR(G958="",F958=""),"",IF(VALUE(MID(F958,2,3))=G958,"같음","다름"))	일치
+376	POE2	Visceral Quiver	15% increased Attack Speed	일반 모드	S1	1	=IF(OR(G959="",F959=""),"",IF(VALUE(MID(F959,2,3))=G959,"같음","다름"))	일치
+376	POE2	Visceral Quiver	'+32 to Dexterity	일반 모드	S1	1	=IF(OR(G960="",F960=""),"",IF(VALUE(MID(F960,2,3))=G960,"같음","다름"))	일치
+376	POE2	Visceral Quiver	'+33% Surpassing chance to fire an additional Arrow	일반 모드	S2	2	=IF(OR(G961="",F961=""),"",IF(VALUE(MID(F961,2,3))=G961,"같음","다름"))	일치
+378	POE2	Daggerfoot Shoes	35% increased Movement Speed	일반 모드	P1	1	=IF(OR(G962="",F962=""),"",IF(VALUE(MID(F962,2,3))=G962,"같음","다름"))	일치
+378	POE2	Daggerfoot Shoes	'+77 to Evasion Rating	일반 모드	P1	1	=IF(OR(G963="",F963=""),"",IF(VALUE(MID(F963,2,3))=G963,"같음","다름"))	일치
+378	POE2	Daggerfoot Shoes	'+23 to maximum Energy Shield	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+378	POE2	Daggerfoot Shoes	98% increased Evasion and Energy Shield	일반 모드	P1	1	=IF(OR(G965="",F965=""),"",IF(VALUE(MID(F965,2,3))=G965,"같음","다름"))	일치
+378	POE2	Daggerfoot Shoes	'+27% to Chaos Resistance	일반 모드	S1	1	=IF(OR(G966="",F966=""),"",IF(VALUE(MID(F966,2,3))=G966,"같음","다름"))	일치
+378	POE2	Daggerfoot Shoes	Gain Deflection Rating equal to 22% of Evasion Rating	일반 모드	S1	1	=IF(OR(G967="",F967=""),"",IF(VALUE(MID(F967,2,3))=G967,"같음","다름"))	일치
+378	POE2	Daggerfoot Shoes	Skills have 15% chance to not remove Charges but still count as consuming them	일반 모드	S1	'	'	못 찾음
+379	POE2	Quickslip Shoes	24% increased Movement Speed	일반 모드	P3	'	'	못 찾음
+379	POE2	Quickslip Shoes	'+68 to Evasion Rating	일반 모드	P1	1	=IF(OR(G970="",F970=""),"",IF(VALUE(MID(F970,2,3))=G970,"같음","다름"))	일치
+379	POE2	Quickslip Shoes	'+22 to maximum Energy Shield	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+379	POE2	Quickslip Shoes	92% increased Evasion and Energy Shield	일반 모드	P1	1	=IF(OR(G972="",F972=""),"",IF(VALUE(MID(F972,2,3))=G972,"같음","다름"))	일치
+379	POE2	Quickslip Shoes	'+7 to Intelligence	일반 모드	S8	8	=IF(OR(G973="",F973=""),"",IF(VALUE(MID(F973,2,3))=G973,"같음","다름"))	일치
+379	POE2	Quickslip Shoes	'+42% to Cold Resistance	일반 모드	S1	1	=IF(OR(G974="",F974=""),"",IF(VALUE(MID(F974,2,3))=G974,"같음","다름"))	일치
+379	POE2	Quickslip Shoes	'+40% to Lightning Resistance	일반 모드	S2	2	=IF(OR(G975="",F975=""),"",IF(VALUE(MID(F975,2,3))=G975,"같음","다름"))	일치
+379	POE2	Quickslip Shoes	11% reduced Slowing Potency of Debuffs on You	일반 모드	P3	'	'	못 찾음
+379	POE2	Quickslip Shoes	'+45% to Fire Resistance	일반 모드	S1	1	=IF(OR(G977="",F977=""),"",IF(VALUE(MID(F977,2,3))=G977,"같음","다름"))	일치
+380	POE2	Obliterator Bow	'+5% to Critical Hit Chance	일반 모드	S1	1	=IF(OR(G978="",F978=""),"",IF(VALUE(MID(F978,2,3))=G978,"같음","다름"))	일치
+380	POE2	Obliterator Bow	174% increased Physical Damage	일반 모드	P1	1	=IF(OR(G979="",F979=""),"",IF(VALUE(MID(F979,2,3))=G979,"같음","다름"))	일치
+380	POE2	Obliterator Bow	Adds 33 to 64 Physical Damage	일반 모드	P1	1	=IF(OR(G980="",F980=""),"",IF(VALUE(MID(F980,2,3))=G980,"같음","다름"))	일치
+380	POE2	Obliterator Bow	'+24% to Critical Damage Bonus	일반 모드	S1	1	=IF(OR(G981="",F981=""),"",IF(VALUE(MID(F981,2,3))=G981,"같음","다름"))	일치
+380	POE2	Obliterator Bow	'+4 to Level of all Projectile Skills	일반 모드	S1	1	=IF(OR(G982="",F982=""),"",IF(VALUE(MID(F982,2,3))=G982,"같음","다름"))	일치
+380	POE2	Obliterator Bow	'+189% Surpassing chance to fire an additional Arrow	일반 모드	S1	1	=IF(OR(G983="",F983=""),"",IF(VALUE(MID(F983,2,3))=G983,"같음","다름"))	일치
+380	POE2	Obliterator Bow	78% increased Physical Damage	일반 모드	P1	1	=IF(OR(G984="",F984=""),"",IF(VALUE(MID(F984,2,3))=G984,"같음","다름"))	일치
+380	POE2	Obliterator Bow	'+200 to Accuracy Rating	일반 모드	P1	'	'	일치 (두 줄 모드의 둘째 줄)
+381	POE2	Warmonger Bow	'+5% to Critical Hit Chance	일반 모드	S1	1	=IF(OR(G986="",F986=""),"",IF(VALUE(MID(F986,2,3))=G986,"같음","다름"))	일치
+381	POE2	Warmonger Bow	183% increased Physical Damage	일반 모드	P1	'	'	못 찾음
+381	POE2	Warmonger Bow	Adds 35 to 60 Physical Damage	일반 모드	P1	1	=IF(OR(G988="",F988=""),"",IF(VALUE(MID(F988,2,3))=G988,"같음","다름"))	일치
+381	POE2	Warmonger Bow	'+27% to Critical Damage Bonus	일반 모드	S1	'	'	못 찾음
+381	POE2	Warmonger Bow	'+5 to Level of all Projectile Skills	일반 모드	S1	'	'	못 찾음
+381	POE2	Warmonger Bow	'+180% Surpassing chance to fire an additional Arrow	일반 모드	S1	1	=IF(OR(G991="",F991=""),"",IF(VALUE(MID(F991,2,3))=G991,"같음","다름"))	일치
+381	POE2	Warmonger Bow	86% increased Physical Damage	일반 모드	P1	5	=IF(OR(G992="",F992=""),"",IF(VALUE(MID(F992,2,3))=G992,"같음","다름"))	일치
+381	POE2	Warmonger Bow	'+217 to Accuracy Rating	일반 모드	P1	5	=IF(OR(G993="",F993=""),"",IF(VALUE(MID(F993,2,3))=G993,"같음","다름"))	일치
+382	POE2	Soaring Spear	'+348 to Accuracy Rating	특수 출처	P0	2	=IF(OR(G994="",F994=""),"",IF(VALUE(MID(F994,2,3))=G994,"같음","다름"))	일치
+382	POE2	Soaring Spear	8% increased Attack Speed	특수 출처	P0	'	'	못 찾음
+382	POE2	Soaring Spear	26% increased effect of Socketed Augment Items	일반 모드	'	'	'	못 찾음
+382	POE2	Soaring Spear	Adds 31 to 45 Physical Damage	일반 모드	P2	2	=IF(OR(G997="",F997=""),"",IF(VALUE(MID(F997,2,3))=G997,"같음","다름"))	일치
+382	POE2	Soaring Spear	28% increased Attack Speed	일반 모드	S1	1	=IF(OR(G998="",F998=""),"",IF(VALUE(MID(F998,2,3))=G998,"같음","다름"))	일치
+382	POE2	Soaring Spear	8% increased Spirit Reservation Efficiency of Skills	훼손(심연)	S1	'	'	못 찾음
+383	POE2	Voltaic Staff	Gain 47% of Damage as Extra Fire Damage	일반 모드	P3	3	=IF(OR(G1000="",F1000=""),"",IF(VALUE(MID(F1000,2,3))=G1000,"같음","다름"))	일치
+383	POE2	Voltaic Staff	Gain 37% of Damage as Extra Cold Damage	일반 모드	P4	4	=IF(OR(G1001="",F1001=""),"",IF(VALUE(MID(F1001,2,3))=G1001,"같음","다름"))	일치
+383	POE2	Voltaic Staff	127% increased Spell Damage	일반 모드	P5	5	=IF(OR(G1002="",F1002=""),"",IF(VALUE(MID(F1002,2,3))=G1002,"같음","다름"))	일치
+383	POE2	Voltaic Staff	35% increased Cast Speed	일반 모드	S4	4	=IF(OR(G1003="",F1003=""),"",IF(VALUE(MID(F1003,2,3))=G1003,"같음","다름"))	일치
+383	POE2	Voltaic Staff	'+5 to Level of all Spell Skills	정수 전용	S0	'	'	못 찾음
+383	POE2	Voltaic Staff	35% chance for Spell Skills to fire 2 additional Projectiles	훼손(심연)	S1	'	'	못 찾음
+384	POE2	Molten Hammer	Adds 28 to 49 Fire Damage	일반 모드	P5	5	=IF(OR(G1006="",F1006=""),"",IF(VALUE(MID(F1006,2,3))=G1006,"같음","다름"))	일치
+384	POE2	Molten Hammer	Adds 1 to 58 Lightning Damage	일반 모드	P6	6	=IF(OR(G1007="",F1007=""),"",IF(VALUE(MID(F1007,2,3))=G1007,"같음","다름"))	일치
+384	POE2	Molten Hammer	25% reduced Attribute Requirements	일반 모드	S3	3	=IF(OR(G1008="",F1008=""),"",IF(VALUE(MID(F1008,2,3))=G1008,"같음","다름"))	일치
+384	POE2	Molten Hammer	Grants 5 Life per Enemy Hit	일반 모드	S1	1	=IF(OR(G1009="",F1009=""),"",IF(VALUE(MID(F1009,2,3))=G1009,"같음","다름"))	일치
+384	POE2	Molten Hammer	Gain 15 Mana per enemy killed	일반 모드	S4	4	=IF(OR(G1010="",F1010=""),"",IF(VALUE(MID(F1010,2,3))=G1010,"같음","다름"))	일치
+386	POE2	Sapphire Ring	'+446 to Accuracy Rating	일반 모드	P1	1	=IF(OR(G1011="",F1011=""),"",IF(VALUE(MID(F1011,2,3))=G1011,"같음","다름"))	일치
+386	POE2	Sapphire Ring	'+63 to maximum Life	일반 모드	P4	4	=IF(OR(G1012="",F1012=""),"",IF(VALUE(MID(F1012,2,3))=G1012,"같음","다름"))	일치
+386	POE2	Sapphire Ring	'+123 to maximum Mana	일반 모드	P4	4	=IF(OR(G1013="",F1013=""),"",IF(VALUE(MID(F1013,2,3))=G1013,"같음","다름"))	일치
+386	POE2	Sapphire Ring	'+37% to Fire Resistance	일반 모드	S2	2	=IF(OR(G1014="",F1014=""),"",IF(VALUE(MID(F1014,2,3))=G1014,"같음","다름"))	일치
+386	POE2	Sapphire Ring	'+23% to Cold Resistance	일반 모드	S5	5	=IF(OR(G1015="",F1015=""),"",IF(VALUE(MID(F1015,2,3))=G1015,"같음","다름"))	일치
+386	POE2	Sapphire Ring	Leech 6.23% of Physical Attack Damage as Mana	일반 모드	S1	1	=IF(OR(G1016="",F1016=""),"",IF(VALUE(MID(F1016,2,3))=G1016,"같음","다름"))	일치
+387	POE2	Gold Ring	'+43 to maximum Life	일반 모드	P5	5	=IF(OR(G1017="",F1017=""),"",IF(VALUE(MID(F1017,2,3))=G1017,"같음","다름"))	일치
+387	POE2	Gold Ring	'+24 to Intelligence	일반 모드	S4	4	=IF(OR(G1018="",F1018=""),"",IF(VALUE(MID(F1018,2,3))=G1018,"같음","다름"))	일치
+387	POE2	Gold Ring	'+27% to Lightning Resistance	일반 모드	S4	4	=IF(OR(G1019="",F1019=""),"",IF(VALUE(MID(F1019,2,3))=G1019,"같음","다름"))	일치
+387	POE2	Gold Ring	Leech 6.77% of Physical Attack Damage as Mana	일반 모드	S1	1	=IF(OR(G1020="",F1020=""),"",IF(VALUE(MID(F1020,2,3))=G1020,"같음","다름"))	일치
+388	POE2	Absent Amulet	'+50 to Spirit	일반 모드	P1	1	=IF(OR(G1021="",F1021=""),"",IF(VALUE(MID(F1021,2,3))=G1021,"같음","다름"))	일치
+388	POE2	Absent Amulet	'+155 to maximum Mana	일반 모드	P1	3	=IF(OR(G1022="",F1022=""),"",IF(VALUE(MID(F1022,2,3))=G1022,"같음","다름"))	일치
+388	POE2	Absent Amulet	'+6 to Level of all Spell Skills	일반 모드	S1	'	'	못 찾음
+388	POE2	Absent Amulet	'+6% to Quality of all Skills	훼손(심연)	S1	'	'	못 찾음
+389	POE2	Absent Amulet	'+50 to Spirit	일반 모드	P1	1	=IF(OR(G1025="",F1025=""),"",IF(VALUE(MID(F1025,2,3))=G1025,"같음","다름"))	일치
+389	POE2	Absent Amulet	55% increased maximum Energy Shield	일반 모드	P1	'	'	못 찾음
+389	POE2	Absent Amulet	'+4 to Level of all Spell Skills	일반 모드	S1	'	'	못 찾음
+389	POE2	Absent Amulet	'+5% to Quality of all Skills	훼손(심연)	S1	'	'	못 찾음

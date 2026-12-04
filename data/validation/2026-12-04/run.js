@@ -19,10 +19,12 @@ function reasonsFor(s, a, core, res) { if (!s.fractured) s.fractured = []; if (!
   if (s.corrupted) out.push('Corrupted listing: corruption outcomes (implicit/extra mods) are not part of the from-base craft');
   if (s.fractured.length) out.push(`Fractured mod on the listing (${s.fractured.length}) — needs a Fracturing Orb hit on exactly that mod`);
   if (s.influences.length) out.push('Influenced item (' + s.influences.join('/') + ') — influence mods need an influenced base / Awakener-style crafts');
+  if (s.fracturedItem) out.push('Fractured item: at least one mod is locked by a Fracturing Orb (the trade data does not say which), so the real item was built on top of a fractured base');
+  if (s.mirrored) out.push('Mirrored copy: made with a Mirror of Kalandra, not crafted');
   if (s.synth) out.push('Synthesised base — synthesis implicits are not simulated');
   if (s.desecrated && s.desecrated.length) out.push('Unrevealed or desecrated mods on the listing');
   for (const o of (s.mods || []).map(m => m[4]).filter((v, i, A) => v && A.indexOf(v) === i)) {
-    const why = { 'crafted (bench)': 'has a bench-crafted line — added at the end with the crafting bench, not rolled (cost not counted)', 'essence-only': 'has an essence-only mod — only an Essence can give it', 'delve (fossil-only)': 'has a Delve mod — only fossils can give it', 'veiled (unveiled at Jun)': 'has an unveiled Betrayal mod — needs a Veiled Chaos Orb / Jun unveil', 'influence': 'has an influence mod — needs an influenced base', 'desecrated (abyss)': 'has a desecrated (Abyss) mod — needs a bone + reveal', 'special (S0/P0 source)': 'has a special-source mod (S0/P0 tier)' }[o];
+    const why = { 'crafted (bench)': 'has a bench-crafted line — added at the end with the crafting bench, not rolled (cost not counted)', 'essence-only': 'has an essence-only mod — only an Essence can give it', 'delve (fossil-only)': 'has a Delve mod — only fossils can give it', 'veiled (unveiled at Jun)': 'has an unveiled Betrayal mod — needs a Veiled Chaos Orb / Jun unveil', 'influence': 'has an influence mod — needs an influenced base', 'desecrated (abyss)': 'has a desecrated (Abyss) mod — needs a bone + reveal', 'special (S0/P0 source)': 'has a special-source mod (S0/P0 tier)', 'elevated influence (Maven)': 'has an elevated influence mod — needs an influenced base and Awakener/Maven crafting', 'breach/eldritch special': 'has a special Breach/Eldritch mod' }[o];
     if (why) out.push('Listing ' + why);
   }
   if (a.unmatched.length) out.push('Lines the simulator could not match to a mod: ' + a.unmatched.join(' | '));
