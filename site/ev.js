@@ -94,10 +94,10 @@ async function policy(item, targets, opts = {}) {
       }
       if (c === STOP) { stopped = true; break; }
       if (!applied) break;
-      addTo(spent, c.consume || []); if (trace) trace.push(c.labelEn || c.label);
+      addTo(spent, c.consume || []); if (trace) trace.push(opts.traceLabel ? opts.traceLabel(c) : (c.labelEn || c.label));
       await yieldNow((r + steps / maxSteps) / runs);
     }
-    addTo(spent, [['Base item', 1]]);
+    if (!opts.ownItem) addTo(spent, [['Base item', 1]]); // a start item the player already owns costs nothing
     // rare targets: a run that runs out of steps finishes with the cheapest repeat method (expected cost = cost per try / p)
     let viaLoop = false;
     if (!ok && opts.fallback && opts.fallback.p > 0) { addTo(spent, opts.fallback.consume, 1 / opts.fallback.p); ok = true; viaLoop = true; if (trace) trace.push(`${opts.fallback.label} (expected ${Math.round(1 / opts.fallback.p)} tries)`); }

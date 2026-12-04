@@ -17,6 +17,7 @@ const ic = k => P.icon(k);
 function applyStatic() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('langBtn').textContent = t('langBtn'); $('lockBtn').innerHTML = ic("Hinekora's Lock") + ' ' + esc(t('lock')); $('lockBtn').title = t('lockTip');
+  [...$('editRar').options].forEach(o => o.textContent = t(o.value + 'R'));
   $('aiWish').placeholder = t('wishPh'); $('poolQ').placeholder = t('searchPh'); $('priceQ').placeholder = t('priceSearch');
   const tv = $('autoTier').value || '2';
   $('autoTier').innerHTML = `<option value="99">${esc(t('anyTier'))}</option>` + [1, 2, 3].map(n => `<option value="${n}">${esc(n === 1 ? 'T1' : t('tWithin', { n }))}</option>`).join(''); $('autoTier').value = tv;
@@ -31,7 +32,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); con
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.3.1';
+const DATA_VER = '1.4.0';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -62,7 +63,7 @@ function fillBases() {
   $('base').value = list.length ? list[list.length - 1].name : '';
 }
 function renderInfl() { const cur = S.inflSel || []; $('infl').innerHTML = Object.keys(C.INFL_NAMES).map(k => `<button class="chip ${cur.includes(k) ? 'on' : ''}" data-k="${k}">${C.INFL_NAMES[k]}</button>`).join(''); }
-$('infl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; S.inflSel = S.inflSel || []; if (S.inflSel.includes(k)) S.inflSel = S.inflSel.filter(x => x !== k); else if (S.inflSel.length < 2) S.inflSel.push(k); renderInfl(); };
+$('infl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; S.inflSel = S.inflSel || []; if (S.inflSel.includes(k)) S.inflSel = S.inflSel.filter(x => x !== k); else if (S.inflSel.length < 2) S.inflSel.push(k); renderInfl(); if (S.edit && S.item && S.game === 'poe1') editItem(w => { w.infl = [...S.inflSel]; }, t('editLogInfl')); };
 function newItem() {
   const name = $('base').value; if (!name) return;
   S.item = C.newItem(S.game, name, Math.max(1, Math.min(100, +$('ilvl').value || 1)), S.game === 'poe1' ? [...(S.inflSel || [])] : []);
@@ -71,7 +72,7 @@ function newItem() {
 }
 $('g1').onclick = () => setGame('poe1'); $('g2').onclick = () => setGame('poe2');
 $('cls').onchange = () => { fillBases(); newItem(); renderCats(); };
-$('base').addEventListener('change', () => renderCats()); $('base').onchange = newItem; $('ilvl').onchange = newItem; $('newBtn').onclick = newItem;
+$('base').addEventListener('change', () => renderCats()); $('base').onchange = newItem; $('ilvl').onchange = () => { if (S.edit && S.item) editItem(w => { w.ilvl = Math.max(1, Math.min(100, +$('ilvl').value || 1)); }, t('editLogIlvl')); else newItem(); }; $('newBtn').onclick = newItem;
 
 // ---------- item tooltip ----------
 function tierTag(it, m) { const mod = C.DB[it.game].mods[m.id]; if (!mod) return ''; const tt = C.tierOf(it, mod); return (mod.name ? `<span class="afx">${esc(mod.name)}</span>` : '') + (tt ? `<span class="tierT ${tt.t === 1 ? 't1' : ''}" title="${esc(t('tierOf', { t: tt.t, n: tt.n, l: mod.req }))}">T${tt.t}</span>` : ''); }
@@ -130,11 +131,12 @@ function tipHTML(it, opts = {}) {
   const order = it.mods.map((m, i) => ({ m, i })).sort((a, b) => (a.m.side > b.m.side ? 1 : -1) || ((b.m.frac ? 1 : 0) - (a.m.frac ? 1 : 0)));
   blocks.push(order.length ? order.map(({ m, i }) => {
     const cls = m.frac ? 'frac' : m.crafted ? 'craft' : (m.desec || m.hiddenD) ? 'desec' : (m.veiled || m.unveiled) ? 'veil' : '';
-    if (!m.id) { const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `${adv ? advHead(it, m, i) : ''}<div class="ml ${adv ? '' : 'row'} ${cls}">${adv ? '' : `<span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>`}<button data-rev="${i}">${esc(lbl)}</button></div>`; }
+    if (!m.id) { const edH = opts.edit ? `<span class="edc"><button data-del="${i}">✕</button></span>` : ''; const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `${adv ? advHead(it, m, i) : ''}<div class="ml ${adv ? '' : 'row'} ${cls}">${adv ? '' : `<span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>`}<button data-rev="${i}">${esc(lbl)}</button>${edH}</div>`; }
     const flags = [prot.has(i) ? t('protectedT') : '', m.mult ? '×' + m.mult : ''].filter(Boolean);
     const kind = [m.frac ? t('fractured') : '', m.crafted ? (m.ess ? t('essence') : t('crafted')) : '', m.desec ? t('desec') : '', m.unveiled ? t('veiledT') : ''].filter(Boolean);
-    if (adv) return `${advHead(it, m, i)}<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${txt(m)}${flags.length ? ` <span class="ctag">(${esc(flags.join('·'))})</span>` : ''}</div>`;
-    return `<div class="ml row ${cls} ${m.locked ? 'lock' : ''}"><span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span><span class="mt">${txt(m)}${kind.concat(flags).length ? ` <span class="ctag">(${esc(kind.concat(flags).join('·'))})</span>` : ''}</span><span class="tr">${tierTag(it, m)}</span></div>`;
+    const ed = opts.edit ? `<span class="edc"><button data-roll="${i}" title="${esc(t('editRoll'))}">${Math.round((m.r && m.r.length ? m.r.reduce((x, y) => x + y, 0) / m.r.length : 1) * 100)}%</button><button data-frac="${i}" class="${m.frac ? 'on' : ''}" title="${esc(t('editFrac'))}">F</button><button data-del="${i}" title="${esc(t('editDel'))}">✕</button></span>` : '';
+    if (adv) return `${advHead(it, m, i)}<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${txt(m)}${flags.length ? ` <span class="ctag">(${esc(flags.join('·'))})</span>` : ''}${ed}</div>`;
+    return `<div class="ml row ${cls} ${m.locked ? 'lock' : ''}"><span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span><span class="mt">${txt(m)}${kind.concat(flags).length ? ` <span class="ctag">(${esc(kind.concat(flags).join('·'))})</span>` : ''}</span><span class="tr">${tierTag(it, m)}${ed}</span></div>`;
   }).join('') : `<div class="pl dim">${esc(t('noMods'))}</div>`);
   if (it.corrupted || it.sanctified) blocks.push(`${it.corrupted ? `<div class="corr">${esc(t('corrupted'))}</div>` : ''}${it.sanctified ? `<div class="sanct">${esc(t('sanctified'))}</div>` : ''}`);
   if (it.infl && it.infl.length && adv) blocks.push(`<div class="pl dim">${esc(t('inflMeta', { x: it.infl.map(k => C.INFL_NAMES[k]).join(' + ') }))}</div>`);
@@ -142,8 +144,18 @@ function tipHTML(it, opts = {}) {
   const art = it.game === 'poe1' && it.base.props && it.base.props.art;
   return `<div class="tipwrap">${h}${art ? `<img class="itemart" src="https://web.poecdn.com/image/Art/2DItems/${encodeURI(art)}.png?scale=1" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}</div>`;
 }
-function render() { const it = S.item; if (!it) return; $('tip').innerHTML = tipHTML(it); $('lockBtn').classList.toggle('pri', S.lock); renderPool(); renderCnt(); }
-$('tip').onclick = e => { const b = e.target.closest('[data-rev]'); if (b) openReveal(+b.dataset.rev); };
+function render() { const it = S.item; if (!it) return; $('tip').innerHTML = tipHTML(it, { edit: S.edit }); $('editBar').hidden = !S.edit; $('editBtn').classList.toggle('pri', !!S.edit); $('editRar').value = it.rarity; $('lockBtn').classList.toggle('pri', S.lock); renderPool(); renderCnt(); }
+$('tip').onclick = e => {
+  const d = e.target.closest('[data-del],[data-frac],[data-roll]');
+  if (d && S.edit) {
+    const i = +(d.dataset.del ?? d.dataset.frac ?? d.dataset.roll); const m = S.item.mods[i]; if (!m) return;
+    if (d.dataset.del != null) editItem(w => { w.mods.splice(i, 1); }, t('editLogDel'));
+    else if (d.dataset.frac != null) editItem(w => { w.mods[i].frac = !w.mods[i].frac; }, t('editLogFrac'));
+    else { const cur = m.r && m.r.length ? m.r[0] : 1; const nx = cur >= 0.99 ? 0.5 : cur >= 0.49 ? 0 : 1; editItem(w => { w.mods[i].r = (w.mods[i].r || []).map(() => nx); }, t('editLogRoll')); }
+    return;
+  }
+  const b = e.target.closest('[data-rev]'); if (b) openReveal(+b.dataset.rev);
+};
 S.adv = (() => { try { return localStorage.getItem('poecraft.adv') === '1'; } catch (e) { return false; } })();
 function setAdv(v, keep) { S.adv = v; if (keep) try { localStorage.setItem('poecraft.adv', v ? '1' : '0'); } catch (e) {} $('advBtn').classList.toggle('pri', v); render(); }
 $('advBtn').onclick = () => setAdv(!S.adv, true); $('advBtn').classList.toggle('pri', S.adv);
@@ -374,16 +386,16 @@ function renderPool() {
       const src = it.game === 'poe2' ? (C.weightSource(top, it.base) === 'measured' ? t('wMeasured') : t('wEstimate')) : t('wGame');
       html += `<tr class="det"><td></td><td colspan="4"><div class="detmeta">${esc(t('detGroup'))}: <b>${esc(top.groups.join(', ') || '—')}</b> · ${esc(t('detType'))}: ${esc(f.type)}${tags.length ? ' · ' + esc(t('detTags')) + ': ' + tags.map(x => `<span class="mtag">${esc(x)}</span>`).join(' ') : ''} · ${esc(t('detWeight'))}: ${esc(src)}</div>
         <table class="tiers"><tr><th>${esc(t('detTier'))}</th><th>${esc(t('detName'))}</th><th class="n">${esc(t('detLevel'))}</th><th>${esc(t('detValue'))}</th><th class="n">${esc(t('detW'))}</th><th class="n" title="${esc(t('chanceSideTip'))}">${esc(t('chanceSide'))}</th><th class="n">${esc(t('detInFam'))}</th></tr>` +
-        tiers.map((x, i) => `<tr class="${it.ilvl < x.m.req ? 'lock' : ''}"><td><span class="tierT ${i === 0 ? 't1' : ''}">${f.gen === 'p' ? 'P' : 'S'}${i + 1}</span></td><td>${esc(x.m.name || '—')}</td><td class="n">${x.m.req}</td><td>${esc(x.m.text).replace(/\n/g, '<br>')}</td><td class="n">${Math.round(x.w).toLocaleString()}</td><td class="n">${fmtP(sideTot[f.gen] ? x.w / sideTot[f.gen] * 100 : 0)}</td><td class="n">${fmtP(f.w ? x.w / f.w * 100 : 0)}</td></tr>`).join('') + `</table></td></tr>`;
+        tiers.map((x, i) => `<tr class="${it.ilvl < x.m.req ? 'lock' : ''}"><td>${S.edit ? `<button class="chip" data-add="${esc(x.m.id)}" title="${esc(t('editAdd'))}">+</button> ` : ''}<span class="tierT ${i === 0 ? 't1' : ''}">${f.gen === 'p' ? 'P' : 'S'}${i + 1}</span></td><td>${esc(x.m.name || '—')}</td><td class="n">${x.m.req}</td><td>${esc(x.m.text).replace(/\n/g, '<br>')}</td><td class="n">${Math.round(x.w).toLocaleString()}</td><td class="n">${fmtP(sideTot[f.gen] ? x.w / sideTot[f.gen] * 100 : 0)}</td><td class="n">${fmtP(f.w ? x.w / f.w * 100 : 0)}</td></tr>`).join('') + `</table></td></tr>`;
     }
     return html;
   }).join('');
 }
 $('poolSide').onchange = renderPool; $('poolQ').oninput = renderPool;
-$('poolT').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) { const r = e.target.closest('tr.fam'); if (r) { const k = r.dataset.f; if (POOL_OPEN.has(k)) POOL_OPEN.delete(k); else POOL_OPEN.add(k); renderPool(); } return; } const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
-function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; }
+$('poolT').onclick = e => { const ad = e.target.closest('[data-add]'); if (ad) { addModEdit(ad.dataset.add); return; } const b = e.target.closest('[data-t]'); if (!b) { const r = e.target.closest('tr.fam'); if (r) { const k = r.dataset.f; if (POOL_OPEN.has(k)) POOL_OPEN.delete(k); else POOL_OPEN.add(k); renderPool(); } return; } const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
+function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; $('targets3').innerHTML = th; }
 const untarget = e => { const b = e.target.closest('[data-x]'); if (!b) return; S.targets = S.targets.filter(x => x.key !== b.dataset.x); renderTargets(); renderPool(); };
-$('targets').onclick = untarget; $('targets2').onclick = untarget;
+$('targets').onclick = untarget; $('targets2').onclick = untarget; $('targets3').onclick = untarget;
 
 // ---------- repeatable attempts (auto-craft & expected value) ----------
 // each: [id, label, attempt(w) -> consume list]
@@ -422,7 +434,7 @@ const fromStart = id => /^(p2ex|p2exp|p2pess|p2c|p2cg|p2cp)$/.test(id); // these
 function fillAuto() { const cur = $('autoAct').value; $('autoAct').innerHTML = attempts().map(a => `<option value="${a[0]}">${esc(a[1])}</option>`).join(''); if ([...$('autoAct').options].some(o => o.value === cur)) $('autoAct').value = cur; fillEvMethods(); }
 function meets(it, tmax, mode) {
   if (!S.targets.length) return false; const d = C.DB[it.game];
-  const ok = x => it.mods.some(m => { if (!m.id) return false; const mod = d.mods[m.id]; if (mod.type + '|' + mod.gen !== x.key) return false; const tt = C.tierOf(it, mod); return !tt || tt.t <= tmax; });
+  const ok = x => it.mods.some(m => { if (!m.id) return false; const mod = d.mods[m.id]; if (mod.type + '|' + mod.gen !== x.key) return false; const tt = C.tierOf(it, mod) || Advisor.equivTier(it, mod, m); return !tt || tt.t <= (x.tmax != null ? x.tmax : tmax); });
   return mode === 'all' ? S.targets.every(ok) : S.targets.some(ok);
 }
 $('autoRun').onclick = () => {
@@ -643,6 +655,100 @@ function afterUpdate(r) {
 async function autoUpdate(g) { if (!Market.canFetch()) return; const r = await Market.update(g); if (S.game === g) afterUpdate(r); }
 // keep tracking while the app stays open: re-check every hour (fetches only when the UTC day has changed)
 setInterval(() => { if (Market.canFetch()) for (const g of ['poe1', 'poe2']) Market.update(g).then(r => { if (S.game === g && r && !r.cached) afterUpdate(r); }); }, 3600e3);
+
+
+// ---------- start item A (paste / edit) and target B ----------
+function editItem(fn, label) {
+  const before = C.clone(S.item); before.base = S.item.base; const w = C.clone(S.item); w.base = S.item.base;
+  try { fn(w); } catch (e) { if (e instanceof C.CraftErr) { setMsg(tr(e.message), 'err'); return false; } throw e; }
+  S.hist.push(before); if (S.hist.length > 80) S.hist.shift(); S.item = w; setMsg(label, 'ok'); addLog(t('editLog', { x: label })); render(); return true;
+}
+function addModEdit(id) {
+  const d = C.DB[S.game]; const mod = d.mods[id]; if (!mod || !S.item) return;
+  editItem(w => {
+    // a mod of the same group replaces the old one (an item can't hold two of a group)
+    w.mods = w.mods.filter(m => !(m.id && d.mods[m.id].groups.some(g => mod.groups.includes(g))));
+    const n = w.mods.filter(m => m.side === mod.gen).length;
+    if (w.rarity === 'normal') w.rarity = 'magic';
+    if (w.rarity === 'magic' && (n >= 1 || w.mods.length >= 2)) w.rarity = 'rare';
+    if (n >= C.maxAff(w, mod.gen)) throw new C.CraftErr(t('editFull'));
+    const m = { id, side: mod.gen, r: mod.ranges.map(() => 1) }; if (mod.dom === 'c') m.crafted = true; if (mod.dom === 'D') m.desec = true; w.mods.push(m);
+  }, t('editLogAdd', { x: mod.text.split('\n')[0] }));
+}
+$('editBtn').onclick = () => { S.edit = !S.edit; if (S.edit) setMsg(t('editOn'), 'ok'); render(); };
+$('editRar').onchange = () => { const r = $('editRar').value; editItem(w => { w.rarity = r; if (r === 'normal') w.mods = []; if (r === 'magic') { const keep = []; for (const s of ['p', 's']) { const x = w.mods.find(m => m.side === s); if (x) keep.push(x); } w.mods = keep; } }, t('editLogRar', { x: t(r + 'R') })); };
+$('editClr').onclick = () => editItem(w => { w.mods = []; w.rarity = 'normal'; }, t('editLogClr'));
+
+function pasteDlg(title, help, go) {
+  dlg(title, `<p class="note">${esc(help)}</p><textarea id="pasteTxt" style="min-height:220px;font-family:monospace;font-size:12px" placeholder="Item Class: ...&#10;Rarity: Rare&#10;..."></textarea>
+    ${go.extra || ''}<div class="toolbar"><button class="btn pri" id="pasteGo">${esc(t('pasteGo'))}</button></div><div id="pasteMsg" class="note"></div>`);
+  $('pasteGo').onclick = () => { const txt = $('pasteTxt').value; if (!txt.trim()) return; const res = ItemText.build(txt, S.game); if (res.err) { $('pasteMsg').innerHTML = `<span style="color:var(--bad)">${esc(t('pasteNoBase'))}</span>`; return; } go.fn(res); };
+}
+function pasteReport(res) {
+  const w = res.warn.map(x => t('pasteW_' + x));
+  return t('pasteOk', { n: res.rows.length }) + (res.unmatched.length ? ' ' + t('pasteUm', { n: res.unmatched.length, x: res.unmatched.slice(0, 4).join(' · ') }) : '') + (w.length ? ' ' + w.join(' ') : '');
+}
+$('impA').onclick = () => pasteDlg(t('impA'), t('impAHelp'), { fn: res => {
+  if (res.game !== S.game) setGame(res.game);
+  const b = res.item.base; $('cls').value = b.cls; fillBases(); $('base').value = b.name; $('ilvl').value = res.item.ilvl; S.inflSel = [...(res.item.infl || [])]; renderInfl(); renderCats();
+  S.item = res.item; S.hist = []; S.lockPreview = null; $('recOut').innerHTML = ''; $('routeOut').innerHTML = ''; $('evOut').innerHTML = '';
+  const msg = pasteReport(res); setMsg(t('impALog') + ' — ' + msg, res.unmatched.length || res.warn.length ? '' : 'ok'); addLog(t('impALog') + ': ' + b.name + ' — ' + msg); render(); $('dlg').close();
+} });
+$('impB').onclick = () => pasteDlg(t('impB'), t('impBHelp'), { extra: `<label class="chk"><input id="pasteTier" type="checkbox" checked> ${esc(t('pasteTier'))}</label>`, fn: res => {
+  if (res.game !== S.game) { $('pasteMsg').innerHTML = `<span style="color:var(--bad)">${esc(t('pasteOtherGame'))}</span>`; return; }
+  const keepTier = $('pasteTier').checked; const tg = ItemText.targetsFrom(res).map(x => keepTier ? x : Object.assign({}, x, { tmax: null, label: x.label.replace(/ \(T\d+\+\)$/, '') }));
+  if (!tg.length) { $('pasteMsg').textContent = t('pasteNoTargets'); return; }
+  S.targets = tg; renderTargets(); renderPool();
+  const benchN = res.rows.filter(r => r.bench).length; const other = S.item && res.item.base.name !== S.item.base.name;
+  const msg = t('impBLog', { n: tg.length }) + (benchN ? ' ' + t('impBBench', { n: benchN }) : '') + (other ? ' ' + t('impBOther', { a: S.item.base.name, b: res.item.base.name }) : '') + (res.unmatched.length ? ' ' + t('pasteUm', { n: res.unmatched.length, x: res.unmatched.slice(0, 4).join(' · ') }) : '');
+  setMsg(msg, 'ok'); addLog(msg); $('routeOut').innerHTML = `<p class="note">${esc(msg)}</p>`; $('dlg').close();
+} });
+
+// ---------- route from A to B ----------
+const squash = tr => { const out = []; for (const x of tr) { const l = out[out.length - 1]; if (l && l[0] === x) l[1]++; else out.push([x, 1]); } return out; };
+$('routeBtn').onclick = async () => {
+  if (!S.targets.length) { $('routeOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('needTargets'))}</p>`; return; }
+  const it = S.item, g = S.game, tmax = +$('autoTier').value; const d = C.DB[g];
+  if (it.corrupted) { $('routeOut').innerHTML = `<p class="note" style="color:var(--bad)">${esc(t('routeCorrupt'))}</p>`; return; }
+  const met = Advisor.metSet(it, S.targets, tmax);
+  const bar = $('routeProg').firstElementChild; $('routeProg').hidden = false; bar.style.width = '0'; $('routeBtn').disabled = true; const seed = C.getSeed();
+  $('routeOut').innerHTML = `<p class="note">${esc(t('routeBusy'))}</p>`;
+  let r, fb;
+  try {
+    await new Promise(z => setTimeout(z, 20));
+    fb = bestFallback(it, tmax);
+    r = await EV.policy(it, S.targets, { tmax, runs: Math.max(10, Math.min(60, +$('evRuns').value || 30)), maxSteps: 60, lookahead: true, priceCap: false, fallback: fb, ownItem: true, trace: true, keepRuns: true, traceLabel: c => candLabel(c), onProgress: p => bar.style.width = (p * 100).toFixed(0) + '%' });
+  } catch (e) { r = { ok: 0, err: e.message }; }
+  finally { $('routeProg').hidden = true; $('routeBtn').disabled = false; C.setSeed(seed ^ 0x2468ace); }
+  const done = met.size === S.targets.length;
+  const metList = S.targets.filter(x => met.has(x.key)).map(x => x.label), needList = S.targets.filter(x => !met.has(x.key)).map(x => x.label);
+  const junk = it.mods.filter(m => m.id && !m.frac && !S.targets.some(x => { const mod = d.mods[m.id]; return x.key === mod.type + '|' + mod.gen; }));
+  let h = `<div class="rec"><h4>${esc(t('routeState'))}</h4><div class="note">${esc(t('routeMet', { n: met.size, t: S.targets.length }))}${metList.length ? ': ' + esc(metList.join(' · ')) : ''}</div>${needList.length ? `<div class="note">${esc(t('routeNeed'))}: ${esc(needList.join(' · '))}</div>` : ''}${junk.length ? `<div class="note">${esc(t('routeJunk', { n: junk.length }))}: ${esc(junk.map(m => C.modText(it, m).split('\n')[0]).join(' · '))}</div>` : ''}</div>`;
+  if (done) { $('routeOut').innerHTML = h + `<p class="note" style="color:var(--good)">${esc(t('allDone'))}</p>`; return; }
+  if (!r || !r.ok) { $('routeOut').innerHTML = h + `<p class="note" style="color:var(--bad)">${esc(r && r.err ? r.err : t('routeFail'))}</p>`; return; }
+  const runs = r.runsOut || []; const cost = o => EV.costOf(g, o.spent);
+  const direct = runs.filter(o => o.ok && !o.viaLoop).sort((x, y) => cost(x) - cost(y));
+  const stopped0 = runs.filter(o => o.stopped && o.steps === 0).length;
+  // first step the AI takes most often
+  const first = {}; for (const o of runs) { const f = o.steps > 0 && o.trace && o.trace[0]; if (f) first[f] = (first[f] || 0) + 1; }
+  const firstTop = Object.entries(first).sort((x, y) => y[1] - x[1])[0];
+  const repeatNow = fb && (stopped0 > runs.length / 2 || !firstTop);
+  h += `<div class="rec best"><h4>${esc(t('routeFirst'))}</h4><div>${esc(repeatNow ? t('routeRepeatNow', { x: fb.label, n: Math.ceil(1 / fb.p).toLocaleString() }) : t('routeFirstX', { x: firstTop[0], p: pct(firstTop[1] / runs.length) }))}</div>
+    ${!repeatNow && fb && r.viaLoop > runs.length / 2 ? `<div class="note">${esc(t('routeMostlyRepeat', { n: r.viaLoop, t: runs.length, x: fb.label }))}</div>` : ''}
+    <div class="toolbar"><button class="btn sm" id="routeRec">${esc(t('routeRecBtn'))}</button></div></div>`;
+  // the route itself: the median-cost run that finished without the fallback, steps squashed
+  if (direct.length) {
+    const ex = direct[Math.floor(direct.length / 2)];
+    h += `<div class="rec"><h4>${esc(t('routeEx', { n: direct.length, t: runs.length }))}</h4><ol class="route">${squash(ex.trace).map(([x, n]) => `<li>${esc(x)}${n > 1 ? ` <b>×${n}</b>` : ''}</li>`).join('')}</ol><div class="note">${esc(t('routeExCost', { v: P.fmt(g, cost(ex)) }))}</div></div>`;
+  } else if (fb) h += `<div class="rec"><h4>${esc(t('routeEx', { n: 0, t: runs.length }))}</h4><div class="note">${esc(t('routeOnlyRepeat', { x: fb.label }))}</div></div>`;
+  // what it costs
+  const rows = (r.rows || []).slice(0, 8);
+  h += `<div class="evtot"><span class="note">${esc(t('routeTotal'))}</span><b>${esc(P.fmt(g, r.total))}</b></div><p class="note">${esc(t('evMed', { a: P.fmt(g, r.median), b: P.fmt(g, r.p90) }))}${fb ? ' · ' + esc(t('routeVsRepeat', { x: fb.label, v: P.fmt(g, fb.total) })) : ''}${r.viaLoop ? ' · ' + esc(t('evLoop', { n: r.viaLoop })) : ''}</p>
+    <div class="scroll"><table><tr><th>${esc(t('evCol'))}</th><th class="n">${esc(t('evAvg'))}</th><th class="n">${esc(t('evSub'))}</th></tr>${rows.map(x => `<tr><td>${ic(x.k)}${esc(x.k)}</td><td class="n">${x.avg < 10 ? x.avg.toFixed(2) : Math.round(x.avg).toLocaleString()}</td><td class="n">${esc(P.fmt(g, x.sub))}</td></tr>`).join('')}</table></div>
+    <p class="note">${esc(t('routeNote'))}</p>`;
+  $('routeOut').innerHTML = h;
+  $('routeRec').onclick = () => { $('recBtn').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('recBtn').click(); };
+};
 
 // ---------- AI advisor ----------
 let SAMPLE = null;
