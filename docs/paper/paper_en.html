@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Validating a PoE crafting simulator</title>
+<style>
+body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.5}
+h1{font-size:20pt;text-align:center;margin-bottom:4pt}
+h2{font-size:14pt;margin-top:18pt}
+h3{font-size:12pt;margin-top:12pt}
+p.meta{text-align:center;color:#555555;font-size:10pt}
+p.abs{margin:0 24pt}
+table{border-collapse:collapse;margin:6pt 0}
+td,th{border:1px solid #999999;padding:3pt 6pt;font-size:9.5pt;vertical-align:top}
+th{background:#eeeeee}
+p.cap{font-size:9.5pt;color:#444444;margin-top:2pt}
+p.fig{text-align:center;margin-bottom:0}
+</style></head><body>
+<h1>Validating a Path of Exile Crafting Simulator</h1>
+<p class="meta"><b>Mod reproduction, expected crafting cost and the limits of an AI advisor, tested on 450 trade listings</b></p>
+<p class="meta">Youngjun · 4 December 2026 · simulator 1.2.4–1.4.2 · figures: validation sheet · data and code: github.com/YJCh0/poe-craft-simulator (data/validation/2026-12-04, docs/paper)</p>
+
+<h2>Abstract</h2>
+<p class="abs">We tested how accurately an item-crafting simulator for Path of Exile 1 and 2 reproduces real items, and whether its cost estimates are useful. All listings came from the official trade site, in four samples: 120 random listings; 90 raw expensive listings; 180 expensive gear items in price bands (two draws); and 140 new listings that share no item with the earlier samples. For 49 of the new listings we also fetched an item the player might already own. For each listing we matched its mod lines to simulator mods. We then estimated the cost of making its top three mods, at the same tier or better, with repeat methods and with the AI advisor, and compared that cost with the asking price. The simulator matched 93–99% of mod lines on ordinary gear. On the new sample, read through the app's paste feature, it matched 94.6% (PoE1) and 97.5% (PoE2). For most listings, the expected cost of crafting was tens to thousands of times the price; crafting beat buying almost only in the most expensive price band. Validation found nine defects, all fixed. Most notably, the look-ahead advisor (1.3.1) needs no price cap: it brought PoE2 cost down to 0.21× that of 1.3.0 with the cap off. Still, for most random listings the cheapest route was plain repetition. For rare goals, estimates can be off by several times even after 200,000 tries.</p>
+
+<h2>1. Introduction</h2>
+<p>Gear in Path of Exile rolls random modifiers (prefixes and suffixes). Players use currency items to reroll, add or remove mods until they reach the combination they want. Every currency has a random outcome, so the cost of one target item is hard to judge by intuition. The simulator studied here reproduces the process from the game's mod weights. It estimates expected cost and recommends the next currency to use.</p>
+<p>For its advice to be useful, three things must hold. The simulator must recognise the mods on real items. Its cost estimates must be realistic. And its advice must beat simple repetition. We ask four questions:</p>
+<ul>
+<li><b>Q1 (reproduction):</b> what share of a listing's mod lines does the simulator match?</li>
+<li><b>Q2 (price):</b> how does the expected cost of crafting the same top mods compare with the listing price?</li>
+<li><b>Q3 (AI advisor):</b> is the advisor cheaper than simple repetition, and when does it fail?</li>
+<li><b>Q4 (starting point):</b> how does cost change when crafting starts from an item the player owns instead of a blank base?</li>
+</ul>
+<p>We contribute two things. First, results of four validation rounds reported with the same metrics. Second, the defects those rounds exposed, together with their fixes, re-measured on the same samples (Section 5.4).</p>
+
+<h2>2. System</h2>
+<h3>2.1 Mod pool and probabilities</h3>
+<p>To add a mod, the simulator compares the base's tags with each mod's tag weights. It then draws, in proportion to weight, from mods that fit the item level, share no group with an existing mod, and fit a free slot. PoE1 weights come from game data (RePoE). PoE2 weights come from poe2db measurements, with a level-based formula only where no measurement exists. A mod's tier is its rank by mod level among mods of the same kind that can roll on the same base and item level. Mods outside that ladder, such as bench crafts, are ranked by their rolled value against the natural tiers (from 1.2.6). From 1.3.0 the engine also applies base properties (extra or fewer prefixes and suffixes, increased explicit mod effect, higher maximum quality) and quality types.</p>
+<h3>2.2 Expected cost of repeat methods</h3>
+<p>One attempt (for example Scour + Alchemy, a new base + Alchemy, or a Chaos Orb) is simulated many times from the same start to estimate p, the chance that every goal is met. The expected cost is E = cost per attempt ÷ p. From 1.4.1 the number of tries is not fixed. It keeps going until 40 hits, 200,000 tries or the time budget, whichever comes first. With no hit, p is estimated as the product of the per-mod chances. A goal that never appears marks the method as unable to finish.</p>
+<h3>2.3 AI advisor</h3>
+<p>At each step the advisor builds candidate actions:</p>
+<ul>
+<li>basic orbs, plus PoE2 greater and perfect orbs and omens;</li>
+<li>essences that guarantee a needed mod, and fossils that push its tags;</li>
+<li>Harvest crafts, and bench crafts that reach the goal tier;</li>
+<li>in PoE2, a new base + Alchemy.</li>
+</ul>
+<p>It rolls each candidate 40 times ahead and scores goals met, chance of losing a goal, free slots and price.</p>
+<p>From 1.3.1 it adds a look-ahead that compares the top candidates by real cost. After each candidate, it plays out 8 runs of up to 60 steps with a cheap reference policy, using the same random numbers for every candidate. It leaves the reference pick only for a saving of at least 15%. If no candidate beats switching to the repeat method now, it switches at once (the stopping rule). From 1.3.0, a run that is not done after 90 steps is finished with the remaining expected cost of the cheapest repeat method.</p>
+<h3>2.4 Starting from an owned item (1.4)</h3>
+<p>From 1.4 the player can paste an item copied in the game with Ctrl+C as the start item (A). The goal (B) is set by pasting the wanted item or by picking mods from the mod pool. The route view shows the current state, the first currency to use, a typical route and the expected use of each currency. If A's item level is too low for a goal tier to roll, it warns. If a new base at the goal's item level is cheaper, it shows that option as well (1.4.2).</p>
+
+<h2>3. Method</h2>
+<h3>3.1 Samples</h3>
+<p>All samples were fetched from the official Path of Exile trade API on 4 December 2026. The leagues were Covens (PoE1) and Forbidden Rites (PoE2); see Figure 2 and Table 1.</p>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f2_samples_en.png" width="600"></p>
+<p class="cap">All collected from the official trade site on 2026-12-04; the new sample shares no item with the earlier 372</p>
+<table><tr><th>Sample</th><th>Size</th><th>How drawn</th><th>Used for</th></tr>
+<tr><td>Random listings</td><td>120 (60/60)</td><td>Random category and item-level band, random pick among the 100 newest</td><td>Reproduction, cost, version comparison</td></tr>
+<tr><td>Expensive (raw)</td><td>90 (45/45)</td><td>15 per price band (100–1,000 div, 1,000 div–1 mirror, 1 mirror +), any item type</td><td>What expensive listings are</td></tr>
+<tr><td>Expensive gear ×2</td><td>180 (90/90)</td><td>Same bands, rare weapons, armour and jewellery only</td><td>Reproducing expensive items, failure causes</td></tr>
+<tr><td>New sample</td><td>140 (60/80)</td><td>Five price bands, random category and rarity, random position in price-sorted results; no overlap with the earlier 372</td><td>Independent re-test, paste parser</td></tr>
+<tr><td>A→B pairs</td><td>49 (25/24)</td><td>For each new listing, one cheap rare of the same base (not corrupted)</td><td>Starting from an owned item</td></tr></table>
+<p class="cap">Table 1. Samples; brackets give PoE1/PoE2.</p>
+<p>Prices were converted to Divine Orbs with the repository's poe.ninja prices for 3 December 2026. For PoE1, 1 divine = 172 chaos and 1 mirror = 1,215 divines. For PoE2, 1 divine = 416.7 exalted and 1 mirror = 7,312 divines.</p>
+<h3>3.2 Procedure</h3>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f1_pipeline_en.png" width="640"></p>
+<p class="cap">The steps from a listing to a cost-versus-price comparison.</p>
+<ol>
+<li>Each listing was fetched with its mod text, trade-site tiers and price. The new sample was converted to the game's item text (Ctrl+Alt+C format) and read by the app's paste parser.</li>
+<li>A blank item of the listing's base and item level was created. Each line was matched to a simulator mod by text and value range among the mods that base can roll.</li>
+<li>The goal was the three highest-ranked mods, each met at the listing's tier or better. Bench crafts were left out, as they are added last.</li>
+<li>Cost was estimated with two repeat methods and with the AI advisor (20–40 runs per listing, up to 90 steps each).</li>
+<li>The same listings were recomputed with several versions to measure change.</li>
+</ol>
+<h3>3.3 Metrics</h3>
+<p>The advisor's expected cost is all spending across runs divided by the number of finished items. From 1.3.0, unfinished runs are completed at the repeat method's remaining cost, so every run counts as finished. Comparisons between versions or settings use the geometric mean of per-listing ratios. The direct completion rate is the share of runs the advisor finished itself, without handing over to a repeat method. Prices are asking prices, not sale prices.</p>
+
+<h2>4. Results</h2>
+<h3>4.1 Reproducing mods (Q1)</h3>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f3_match_en.png" width="620"></p>
+<p class="cap">Expensive gear: the second sample (461 lines) read with the old matcher and with 1.3.0</p>
+<p>On ordinary listings almost all mod lines were matched. In 1.2.7 the random listings matched 258/278 lines (PoE1) and 221/231 (PoE2). In 1.3.0 the unmatched lines fell from 20 to 4 (PoE1) and from 10 to 5 (PoE2). Of 465 lines compared with the trade site's tiers, 447 agreed. On expensive gear the old matcher reached only 50% (PoE1) and 81% (PoE2). Version 1.3.0, which handles the trade site's [A|B] markup, influence names, essence, veiled, delve and eldritch mods, fractured starts and quality types, reached 86% and 93%. The new sample, read by the app's paste parser, reached 94.6% (244/258) and 97.5% (383/393). The rest are mods missing from the data: PoE1 "Socketed Gems are Supported by" mods, PoE2 jewel mods, some defence-scaling mods and rune-inscribed named mods.</p>
+
+<h3>4.2 Expected cost versus price (Q2)</h3>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f4_scatter_en.png" width="520"></p>
+<p class="cap">133 listings from the new sample. Below the dashed line, crafting is cheaper than buying.</p>
+<p>For most listings the expected cost of crafting was far above the price. On the new sample the median expected cost was 72.7 divines (PoE1) and 154.5 divines (PoE2). Median prices were 0.29 and 0.24 divines, so the median cost-to-price ratio was 107× and 1,964×. Crafting was cheaper than the price for 12 of 57 PoE1 and 5 of 76 PoE2 listings. The random sample (1.3.1) showed the same pattern: a PoE1 median of 37.2 divines, with only 6 of 58 below the price, and a PoE2 median of 106.8 divines, with 1 of 52.</p>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f5_bands_en.png" width="640"></p>
+<p class="cap">One dot per listing; black bar = median. Below the dashed line (1), crafting is cheaper</p>
+<p>The price bands tell the story (Figure 5). Listings in the cheapest band are mostly drops from mapping, and crafting the same mods from a blank base costs thousands to tens of thousands of times their price. The ratio falls as the band rises. Only in the top band does the median approach 1 (1.4× in PoE1, 3.2× in PoE2), and nearly all listings where crafting wins are there. Prices of random listings are set by supply and demand, not by crafting cost, and crafting is a real alternative only for expensive items.</p>
+
+<h3>4.3 Expensive listings</h3>
+<p>Of the 90 listings drawn by price alone, rare gear made up 27 (PoE1) and 40 (PoE2). The rest were mercenary contracts, invitations, gems and currency. Some prices meant nothing at all, such as a single Orb of Alchemy listed at 747 mirrors. The crafting tests therefore used a separate draw of rare gear only.</p>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f9_tiers_en.png" width="640"></p>
+<p class="cap">Second expensive-gear sample (90 items), medians per band</p>
+<p>The expected cost of the top three mods was far below the price of expensive items. In the 1 mirror + band it was 29 against 3,773 divines in PoE1, and 159 against 313,131 divines in PoE2. The price of an expensive item comes from all six mods being high-tier at once. It also comes from things the simulator cannot craft: fractured mods, special-source mods, corruption and mirrored copies. When the ten craftable items were recomputed with every mod as a goal, expected cost rose up to about 50× (Necrotic Armour: 12 → about 590 divines), yet stayed below the price.</p>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f10_reasons_en.png" width="560"></p>
+<p class="cap">Second expensive-gear sample (90 items), version 1.3.0; one listing can have several causes.</p>
+
+<h3>4.4 Change across versions and accounting</h3>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f6_versions_en.png" width="600"></p>
+<p class="cap">From 1.3.0 on, runs the AI does not finish are charged their remaining cost, so PoE1 rises</p>
+<p>The same 120 random listings were recomputed with five versions (Figure 6). In 1.2.4 the PoE2 median was 2,104 divines. When stuck, the advisor kept using omens worth 20–32 divines each, and omens took 88% of spending (Figure 8). Fixes in 1.2.5–1.2.7 brought it down to 44 divines: a price cap, the PoE2 new-base option and tier checks for bench crafts. PoE1 rose from 6.1 (1.2.7) to 39.6 divines (1.3.0) because the accounting changed, not because crafting got dearer. Before, runs the advisor could not finish were left out, so only lucky cheap runs remained. On matched listings the difference is 2.6×.</p>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f8_mix_en.png" width="640"></p>
+<p class="cap">Spending per finished item by currency group. From 1.3.0, the cost of finishing runs with a repeat method is included.</p>
+
+<h3>4.5 Price cap and look-ahead (Q3)</h3>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f7_ratios_en.png" width="640"></p>
+<p class="cap">Black bar and label = geometric mean; above 1 the first setting costs more</p>
+<p>The price cap limits candidates to 20× the cheapest one, with a minimum of 0.5 divine. Turning it off left PoE1 almost unchanged (1.08×). PoE2 got dearer on 50 of 52 listings, a geometric mean of 5.17×, with 32% of spending going to omens. A one-step score cannot tell whether an expensive omen that nudges the odds is worth its price.</p>
+<p>The 1.3.1 look-ahead fixed this without a cap. PoE2 cost fell to 0.21× that of 1.3.0 with the cap off, cheaper on 50 of 52 listings. That is close to 1.3.0 with the cap on (1.07×), and omen spending dropped to 0%. On expensive gear the ratios were 0.17× (PoE2) and 0.89× (PoE1).</p>
+<p>The share of runs the advisor finished itself fell, from 25% to 13% (PoE1) and from 24% to 11% (PoE2). The stopping rule hands hopeless attempts to the repeat method early. On the new sample the advisor never finished a run itself for 36 of 57 PoE1 and 69 of 76 PoE2 listings. For the top three mods of a random listing, the cheapest route was usually plain repetition: Scour + Alchemy or Chaos in PoE1, a new base + Alchemy in PoE2. The advisor is worth more for avoiding costly mistakes and knowing when to switch to repetition than for beating repetition.</p>
+
+<h3>4.6 Starting from an owned item (Q4)</h3>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f11_ab_en.png" width="560"></p>
+<p class="cap">28 pairs from the new sample where both routes had an estimate</p>
+<p>Over the 28 pairs where both routes had an estimate, starting from A cost 0.64× a blank base in PoE1 and 1.28× in PoE2 (geometric means). Item level explained the difference best. In PoE2, when A's item level was at or above the goal's, starting from A was cheaper (0.74×); when it was lower, it was dearer (1.84×). At lower item levels the high tiers are rare or cannot roll at all. Version 1.4.2 therefore warns when A's item level cannot roll a goal tier. It also shows a new base at the goal's item level when repeating there is at least 10% cheaper. Only six pairs started with a goal mod already on A, too few to judge that effect.</p>
+
+<h3>4.7 Uncertainty of the estimates</h3>
+<p class="fig"><img src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/0e2e8cd04f0c695866c8061436c918705c4d5458/docs/paper/fig/f12_noise_en.png" width="640"></p>
+<p class="cap">Right: Poisson approximation, 1/√hits</p>
+<p>For rare goals the estimate itself is unstable. With h hits, its relative error is roughly 1/√h: ±58% at 3 hits, ±32% at 10 and ±16% at 40. Up to 1.4.0 the app tried repeat methods only 2,000–3,000 times, and the same item's estimate moved between 61 and 185 divines. From 1.4.1 it keeps trying until 40 hits. Even so, on the new sample 25 PoE1 and 33 PoE2 listings had fewer than 10 hits after up to 200,000 tries, including listings with no hit that fell back to the product estimate. Their costs should be read to within a factor of several.</p>
+
+<h2>5. Discussion</h2>
+<h3>5.1 Why plain repetition usually wins</h3>
+<p>The top three mods of a random listing sit in different groups. Currency that fixes or pushes one mod, such as essences, fossils and omens, barely changes the odds of the other two and costs more. Rerolling everything with cheap orbs like Alchemy and Chaos gives the best odds per unit of cost. In 1.2.7 the advisor beat repetition on 31 of 38 PoE1 listings, but that count left out unfinished runs. Under honest accounting (1.3.0 on) it is about even with repetition, or slightly cheaper.</p>
+<h3>5.2 Why expensive listings cost what they cost</h3>
+<p>The top three mods do not explain the price of an expensive item. The whole six-mod combination sets it, along with things crafting cannot produce:</p>
+<ul>
+<li>special-source mods: fractured, influence, elevated influence and desecrated;</li>
+<li>states crafting cannot reach: corruption and mirrored copies;</li>
+<li>values beyond the normal range, from catalyst quality or bases with increased explicit mod effect.</li>
+</ul>
+<p>The 1 mirror + band also contains listings priced at hundreds of thousands of divines, so asking prices there are not market prices.</p>
+<h3>5.3 Threats to validity</h3>
+<ul>
+<li>Prices are asking prices, not sale prices, and most random listings sit near the market floor.</li>
+<li>The goal was simplified to three mods; with every mod as a goal, cost can rise tens of times.</li>
+<li>The advisor ran only 20–40 times per listing, and repeat estimates are unstable when hits are rare (Section 4.7).</li>
+<li>The new sample took two listings per search, so it contains similar pairs.</li>
+<li>Prices are from a single day (3 December 2026), and some PoE2 weights come from a formula.</li>
+<li>There are only 28 A→B pairs.</li>
+</ul>
+<h3>5.4 What validation fixed</h3>
+<table><tr><th>Version</th><th>Defect</th><th>Fix</th><th>Effect</th></tr>
+<tr><td>1.2.5</td><td>Omens worth tens of divines spammed when stuck</td><td>Price cap</td><td>PoE2 median 2,104 → 44 divines (1.2.7)</td></tr>
+<tr><td>1.2.5</td><td>No way to start over in PoE2</td><td>New base + Alchemy candidate</td><td>Cheaper handling of unwanted mods</td></tr>
+<tr><td>1.2.6</td><td>Bench crafts counted as meeting any tier</td><td>Tier from the rolled value</td><td>Realistic PoE1 completion</td></tr>
+<tr><td>1.2.7</td><td>Bench craft added and removed in a loop</td><td>Drop bench crafts below the goal tier</td><td>Loop removed</td></tr>
+<tr><td>1.3.0</td><td>Unfinished runs left out (optimistic cost)</td><td>Finish with the repeat method's remaining cost</td><td>Finished: PoE1 45→58/60, PoE2 30→52/52</td></tr>
+<tr><td>1.3.0</td><td>Base properties, quality types and special mods ignored</td><td>Engine and matcher extended</td><td>Unmatched lines 159 → 49 (expensive gear)</td></tr>
+<tr><td>1.3.1</td><td>Without the cap, expensive omens were overused</td><td>Look-ahead, common random numbers, stopping rule</td><td>PoE2 0.21×, omen spending 32% → 0%</td></tr>
+<tr><td>1.4.1</td><td>Repeat estimates unstable with few tries</td><td>Adaptive tries up to 40 hits</td><td>Smaller error in the app</td></tr>
+<tr><td>1.4.2</td><td>No warning when starting at a low item level</td><td>Item-level warning, new-base comparison</td><td>Route points to the cheaper start</td></tr></table>
+<p class="cap">Table 2. Defects found by validation and their fixes. A bug in the validation script itself (Scour cost left out in the first run of round 3) was also found, fixed and rerun.</p>
+
+<h2>6. Conclusion</h2>
+<p>The simulator reproduces 93–99% of the mods on ordinary gear and reads 95–97% from text copied in the game. Crafting a random listing from a blank base costs tens to thousands of times its price, so crafting is an alternative to buying only for expensive items. Expensive listings are priced by their full mod combination and by features crafting cannot produce, which the cost of three top mods cannot explain. Validation taught the advisor to avoid costly mistakes and to know when to switch to plain repetition. But on random goals it rarely finds a route much cheaper than repetition. Open work remains:</p>
+<ul>
+<li>adding the missing mods;</li>
+<li>estimating cost with every mod as a goal;</li>
+<li>computing the odds of rare goals instead of simulating them;</li>
+<li>measuring start-item effects on more A→B pairs.</li>
+</ul>
+
+<h2>Appendix A. Test crafts (1.2.7)</h2>
+<ul>
+<li><b>PoE1 success, Gemini Claw (7 divines):</b> three goals, finished in 7 of 20 runs, expected cost 6.08 divines (0.9× the price). The advisor mixed essences with Annulment and Exalted Orbs. The repeat methods cost 29.1–104.6 divines.</li>
+<li><b>PoE1 failure, Dragonbone Rapier (1 divine):</b> one Alchemy meets all goals with chance about 2.6×10⁻⁵; no run finished within 90 steps.</li>
+<li><b>PoE2 success, Double Belt (10 divines):</b> finished in 2 of 20 runs, expected cost 64.1 divines, mostly new base + Alchemy.</li>
+<li><b>Expensive, Goliath Greaves (PoE1, 3,773 divines):</b> the top three mods cost 2.68 divines (0.07% of the price); the price comes from the other mods and special features.</li>
+</ul>
+<h2>Appendix B. Data and code</h2>
+<ul>
+<li>Validation sheet: raw data and results per tab (random, expensive, 1.3.0, 1.3.1, round 3, A→B).</li>
+<li>Repository data/validation/2026-12-04: listings, result JSON, run scripts (run.js, run2.js, run3.js, match2.js).</li>
+<li>Repository docs/paper: figures and the scripts that draw them (data.py, plot.py), with figdata.json.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li>Path of Exile official trade API: pathofexile.com/trade, pathofexile.com/trade2 (accessed 4 December 2026)</li>
+<li>Prices: poe.ninja, repository data/market.json (3 December 2026)</li>
+<li>PoE1 game data: RePoE</li>
+<li>PoE2 weights: poe2db.tw (compiled by Krakenbul, CC BY-NC-SA 3.0)</li>
+<li>Simulator and validation data: github.com/YJCh0/poe-craft-simulator</li>
+</ul>
+</body></html>
