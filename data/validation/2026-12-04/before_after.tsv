@@ -1,64 +1,64 @@
 번호	게임	베이스	성공률 (수정 전)	성공률 (수정 후)	기댓값 수정 전 (디바인)	기댓값 수정 후 (디바인)	수정 후 ÷ 수정 전	계산 시간 전 (초)	계산 시간 후 (초)
-0	POE1	Vaal Axe	0.35	0	8.57	'	=IF(OR(F2="",G2=""),"",G2/F2)	25.3	19.4
-1	POE1	Vaal Axe	1	0.8	0.161	3.174	=IF(OR(F3="",G3=""),"",G3/F3)	4.7	8.0
-2	POE1	Sundering Axe	1	1	0.05	0.05	=IF(OR(F4="",G4=""),"",G4/F4)	2.5	1.7
-3	POE1	Carnal Sceptre	1	0.45	0.299	7.503	=IF(OR(F5="",G5=""),"",G5/F5)	6.7	18.8
-4	POE1	Reaver Axe	0.4	0	5.285	'	=IF(OR(F6="",G6=""),"",G6/F6)	26.1	19.2
-5	POE1	Jasper Axe	0.65	0.1	2.467	19.595	=IF(OR(F7="",G7=""),"",G7/F7)	22.8	18.2
-6	POE1	Siege Axe	0.5	0.3	12.912	6.708	=IF(OR(F8="",G8=""),"",G8/F8)	22.2	14.9
-7	POE1	Gemini Claw	0.6	0.2	4.651	6.434	=IF(OR(F9="",G9=""),"",G9/F9)	24.5	17.2
-8	POE1	Corsair Sword	0.8	0.4	2.504	3.235	=IF(OR(F10="",G10=""),"",G10/F10)	17.4	13.4
-9	POE1	Vaal Rapier	0.05	0	82.299	'	=IF(OR(F11="",G11=""),"",G11/F11)	25.8	14.3
-10	POE1	Vaal Blade	0.8	0.6	1.453	3.217	=IF(OR(F12="",G12=""),"",G12/F12)	21.6	15.4
-11	POE1	Vaal Blade	1	1	0.05	0.05	=IF(OR(F13="",G13=""),"",G13/F13)	2.1	1.0
-12	POE1	Serrated Foil	0.2	0.05	9.141	38.104	=IF(OR(F14="",G14=""),"",G14/F14)	29.5	19.0
-13	POE1	Dragonbone Rapier	0.4	0	4.013	'	=IF(OR(F15="",G15=""),"",G15/F15)	30.4	15.7
-14	POE1	Karui Maul	0	0	'	'	=IF(OR(F16="",G16=""),"",G16/F16)	27.4	11.8
-15	POE1	Coronal Maul	0.85	0.45	5.296	3.996	=IF(OR(F17="",G17=""),"",G17/F17)	18.0	12.6
-16	POE1	Karui Maul	0.9	0.85	0.849	0.774	=IF(OR(F18="",G18=""),"",G18/F18)	14.8	7.4
-17	POE1	Ezomyte Staff	0.2	0	10.276	'	=IF(OR(F19="",G19=""),"",G19/F19)	38.2	23.6
-18	POE1	Maelström Staff	0.25	0.2	10.322	7.933	=IF(OR(F20="",G20=""),"",G20/F20)	35.0	20.5
-19	POE1	Demon Dagger	0.1	0.15	18.931	12.081	=IF(OR(F21="",G21=""),"",G21/F21)	56.5	34.8
-20	POE1	Fiend Dagger	0.15	0	14.464	'	=IF(OR(F22="",G22=""),"",G22/F22)	37.7	19.3
-21	POE1	Sai	0.15	0.25	40.344	8.755	=IF(OR(F23="",G23=""),"",G23/F23)	32.5	16.9
-22	POE1	Platinum Kris	0.65	0.05	4.635	43.865	=IF(OR(F24="",G24=""),"",G24/F24)	28.8	18.2
-23	POE1	Demon Dagger	0.05	0	42.174	'	=IF(OR(F25="",G25=""),"",G25/F25)	37.5	20.4
-24	POE1	Sapphire Ring	0.7	0.65	2.645	2.798	=IF(OR(F26="",G26=""),"",G26/F26)	21.5	12.2
-25	POE1	Bone Ring	0.55	0	2.758	'	=IF(OR(F27="",G27=""),"",G27/F27)	27.6	28.3
-26	POE1	Sapphire Ring	0.2	0	9.361	'	=IF(OR(F28="",G28=""),"",G28/F28)	26.3	22.1
-27	POE1	Two-Stone Ring	0.3	0	4.087	'	=IF(OR(F29="",G29=""),"",G29/F29)	31.0	30.6
-28	POE1	Two-Stone Ring	0.85	0.7	2.166	2.295	=IF(OR(F30="",G30=""),"",G30/F30)	19.5	11.0
-29	POE1	Two-Stone Ring	1	0.45	0.461	3.285	=IF(OR(F31="",G31=""),"",G31/F31)	14.6	14.9
-30	POE1	Demon Dagger	0.05	0.1	45.849	13.298	=IF(OR(F32="",G32=""),"",G32/F32)	56.6	22.3
-31	POE1	Slaughter Knife	0.5	0.1	2.672	18.894	=IF(OR(F33="",G33=""),"",G33/F33)	39.9	31.2
-32	POE1	Assassin Bow	0.65	0.2	3.374	11.58	=IF(OR(F34="",G34=""),"",G34/F34)	22.2	14.3
-33	POE1	Thicket Bow	0.95	0.6	0.948	2.509	=IF(OR(F35="",G35=""),"",G35/F35)	17.2	13.9
-34	POE1	Assassin Bow	0.5	0	11.379	'	=IF(OR(F36="",G36=""),"",G36/F36)	22.7	20.1
-35	POE1	Ranger Bow	0.65	0.05	3.751	38.238	=IF(OR(F37="",G37=""),"",G37/F37)	19.1	16.3
-36	POE1	Lathi	0.25	0	8.747	'	=IF(OR(F38="",G38=""),"",G38/F38)	32.6	24.9
-37	POE1	Lathi	0	0	'	'	=IF(OR(F39="",G39=""),"",G39/F39)	90.3	40.6
-38	POE1	Ezomyte Staff	0.1	0	17.972	'	=IF(OR(F40="",G40=""),"",G40/F40)	40.4	28.6
-39	POE1	Onyx Amulet	0.8	0.15	1.124	13.878	=IF(OR(F41="",G41=""),"",G41/F41)	39.6	40.4
-40	POE1	Turquoise Amulet	0.05	0.05	63.769	27.123	=IF(OR(F42="",G42=""),"",G42/F42)	45.9	37.2
-41	POE1	Onyx Amulet	0.55	0.3	2.297	5.253	=IF(OR(F43="",G43=""),"",G43/F43)	23.8	30.2
-42	POE1	Crusader Plate	0.55	0.2	2.503	11.292	=IF(OR(F44="",G44=""),"",G44/F44)	28.8	27.1
-43	POE1	Dragonscale Doublet	0.45	0.1	3.221	22.041	=IF(OR(F45="",G45=""),"",G45/F45)	31.1	22.3
-44	POE1	Harmonic Spirit Shield	0.8	0.75	1.729	1.205	=IF(OR(F46="",G46=""),"",G46/F46)	14.5	13.6
-45	POE1	Fossilised Spirit Shield	0.1	0.15	121.156	13.134	=IF(OR(F47="",G47=""),"",G47/F47)	17.3	18.8
-46	POE1	Vaal Buckler	0.55	0.65	2.55	2.086	=IF(OR(F48="",G48=""),"",G48/F48)	14.9	12.0
-47	POE1	Mirrored Spiked Shield	0.05	0.1	34.802	13.217	=IF(OR(F49="",G49=""),"",G49/F49)	15.6	12.7
-48	POE1	Broadhead Arrow Quiver	0.8	0.5	1.198	4.424	=IF(OR(F50="",G50=""),"",G50/F50)	9.4	14.5
-49	POE1	Artillery Quiver	0.15	0.05	24.291	40.302	=IF(OR(F51="",G51=""),"",G51/F51)	14.1	14.8
-50	POE1	Silken Hood	0.15	0	14.895	'	=IF(OR(F52="",G52=""),"",G52/F52)	24.6	28.0
-51	POE1	Blizzard Crown	0.3	0.05	13.383	49.028	=IF(OR(F53="",G53=""),"",G53/F53)	23.9	35.7
-52	POE1	Conquest Helmet	0.8	0.1	11.465	18.794	=IF(OR(F54="",G54=""),"",G54/F54)	7.2	30.5
-53	POE1	Runic Crown	1	1	0.357	0.26	=IF(OR(F55="",G55=""),"",G55/F55)	9.7	10.1
-54	POE1	Opal Sceptre	0.1	0	25.952	'	=IF(OR(F56="",G56=""),"",G56/F56)	23.1	25.2
-55	POE1	Vaal Sceptre	0.2	0	8.214	'	=IF(OR(F57="",G57=""),"",G57/F57)	25.4	23.7
-56	POE1	Abyssal Sceptre	0.25	0.1	7.977	32.32	=IF(OR(F58="",G58=""),"",G58/F58)	22.2	24.6
-57	POE1	Cloth Belt	0.55	0	3.195	'	=IF(OR(F59="",G59=""),"",G59/F59)	13.1	17.4
-58	POE1	Serpentscale Boots	0.9	0.9	1.079	1.239	=IF(OR(F60="",G60=""),"",G60/F60)	18.1	20.5
-59	POE1	Conjurer Boots	0.75	0.4	2.423	3.311	=IF(OR(F61="",G61=""),"",G61/F61)	22.6	25.5
+0	POE1	Vaal Axe	0.35	0.05	8.57	57.603	=IF(OR(F2="",G2=""),"",G2/F2)	25.3	20.9
+1	POE1	Vaal Axe	1	0.75	0.161	3.243	=IF(OR(F3="",G3=""),"",G3/F3)	4.7	7.6
+2	POE1	Sundering Axe	1	1	0.05	0.05	=IF(OR(F4="",G4=""),"",G4/F4)	2.5	1.6
+3	POE1	Carnal Sceptre	1	0.45	0.299	5.362	=IF(OR(F5="",G5=""),"",G5/F5)	6.7	16.9
+4	POE1	Reaver Axe	0.4	0	5.285	'	=IF(OR(F6="",G6=""),"",G6/F6)	26.1	25.4
+5	POE1	Jasper Axe	0.65	0	2.467	'	=IF(OR(F7="",G7=""),"",G7/F7)	22.8	19.1
+6	POE1	Siege Axe	0.5	0.7	12.912	2.6	=IF(OR(F8="",G8=""),"",G8/F8)	22.2	11.8
+7	POE1	Gemini Claw	0.6	0.35	4.651	6.076	=IF(OR(F9="",G9=""),"",G9/F9)	24.5	16.6
+8	POE1	Corsair Sword	0.8	0.65	2.504	1.428	=IF(OR(F10="",G10=""),"",G10/F10)	17.4	13.3
+9	POE1	Vaal Rapier	0.05	0	82.299	'	=IF(OR(F11="",G11=""),"",G11/F11)	25.8	16.4
+10	POE1	Vaal Blade	0.8	0.75	1.453	1.836	=IF(OR(F12="",G12=""),"",G12/F12)	21.6	11.6
+11	POE1	Vaal Blade	1	1	0.05	0.05	=IF(OR(F13="",G13=""),"",G13/F13)	2.1	1.5
+12	POE1	Serrated Foil	0.2	0.05	9.141	51.098	=IF(OR(F14="",G14=""),"",G14/F14)	29.5	13.7
+13	POE1	Dragonbone Rapier	0.4	0	4.013	'	=IF(OR(F15="",G15=""),"",G15/F15)	30.4	13.7
+14	POE1	Karui Maul	0	0	'	'	=IF(OR(F16="",G16=""),"",G16/F16)	27.4	9.7
+15	POE1	Coronal Maul	0.85	0.45	5.296	4.251	=IF(OR(F17="",G17=""),"",G17/F17)	18.0	12.3
+16	POE1	Karui Maul	0.9	0.9	0.849	0.692	=IF(OR(F18="",G18=""),"",G18/F18)	14.8	6.5
+17	POE1	Ezomyte Staff	0.2	0	10.276	'	=IF(OR(F19="",G19=""),"",G19/F19)	38.2	20.5
+18	POE1	Maelström Staff	0.25	0.45	10.322	3.7	=IF(OR(F20="",G20=""),"",G20/F20)	35.0	15.3
+19	POE1	Demon Dagger	0.1	0.1	18.931	17.692	=IF(OR(F21="",G21=""),"",G21/F21)	56.5	27.1
+20	POE1	Fiend Dagger	0.15	0.15	14.464	15.133	=IF(OR(F22="",G22=""),"",G22/F22)	37.7	16.4
+21	POE1	Sai	0.15	0	40.344	'	=IF(OR(F23="",G23=""),"",G23/F23)	32.5	19.4
+22	POE1	Platinum Kris	0.65	0.05	4.635	54.22	=IF(OR(F24="",G24=""),"",G24/F24)	28.8	17.0
+23	POE1	Demon Dagger	0.05	0	42.174	'	=IF(OR(F25="",G25=""),"",G25/F25)	37.5	19.5
+24	POE1	Sapphire Ring	0.7	0.65	2.645	2.479	=IF(OR(F26="",G26=""),"",G26/F26)	21.5	11.9
+25	POE1	Bone Ring	0.55	0	2.758	'	=IF(OR(F27="",G27=""),"",G27/F27)	27.6	29.3
+26	POE1	Sapphire Ring	0.2	0.1	9.361	24.629	=IF(OR(F28="",G28=""),"",G28/F28)	26.3	18.5
+27	POE1	Two-Stone Ring	0.3	0.05	4.087	36.807	=IF(OR(F29="",G29=""),"",G29/F29)	31.0	24.9
+28	POE1	Two-Stone Ring	0.85	0.65	2.166	1.732	=IF(OR(F30="",G30=""),"",G30/F30)	19.5	10.9
+29	POE1	Two-Stone Ring	1	0.45	0.461	2.884	=IF(OR(F31="",G31=""),"",G31/F31)	14.6	12.5
+30	POE1	Demon Dagger	0.05	0.1	45.849	18.997	=IF(OR(F32="",G32=""),"",G32/F32)	56.6	26.6
+31	POE1	Slaughter Knife	0.5	0.3	2.672	6.094	=IF(OR(F33="",G33=""),"",G33/F33)	39.9	25.4
+32	POE1	Assassin Bow	0.65	0.05	3.374	44.786	=IF(OR(F34="",G34=""),"",G34/F34)	22.2	14.1
+33	POE1	Thicket Bow	0.95	0.6	0.948	2.746	=IF(OR(F35="",G35=""),"",G35/F35)	17.2	16.5
+34	POE1	Assassin Bow	0.5	0.05	11.379	54.877	=IF(OR(F36="",G36=""),"",G36/F36)	22.7	13.9
+35	POE1	Ranger Bow	0.65	0.05	3.751	43.451	=IF(OR(F37="",G37=""),"",G37/F37)	19.1	17.0
+36	POE1	Lathi	0.25	0	8.747	'	=IF(OR(F38="",G38=""),"",G38/F38)	32.6	24.6
+37	POE1	Lathi	0	0	'	'	=IF(OR(F39="",G39=""),"",G39/F39)	90.3	48.3
+38	POE1	Ezomyte Staff	0.1	0	17.972	'	=IF(OR(F40="",G40=""),"",G40/F40)	40.4	31.6
+39	POE1	Onyx Amulet	0.8	0.25	1.124	6.457	=IF(OR(F41="",G41=""),"",G41/F41)	39.6	36.1
+40	POE1	Turquoise Amulet	0.05	0.05	63.769	44.014	=IF(OR(F42="",G42=""),"",G42/F42)	45.9	41.9
+41	POE1	Onyx Amulet	0.55	0.3	2.297	5.11	=IF(OR(F43="",G43=""),"",G43/F43)	23.8	33.4
+42	POE1	Crusader Plate	0.55	0.05	2.503	53.21	=IF(OR(F44="",G44=""),"",G44/F44)	28.8	24.7
+43	POE1	Dragonscale Doublet	0.45	0.1	3.221	24.529	=IF(OR(F45="",G45=""),"",G45/F45)	31.1	17.6
+44	POE1	Harmonic Spirit Shield	0.8	0.95	1.729	0.748	=IF(OR(F46="",G46=""),"",G46/F46)	14.5	11.5
+45	POE1	Fossilised Spirit Shield	0.1	0.15	121.156	12.707	=IF(OR(F47="",G47=""),"",G47/F47)	17.3	17.3
+46	POE1	Vaal Buckler	0.55	0.6	2.55	3.1	=IF(OR(F48="",G48=""),"",G48/F48)	14.9	11.4
+47	POE1	Mirrored Spiked Shield	0.05	0	34.802	'	=IF(OR(F49="",G49=""),"",G49/F49)	15.6	11.3
+48	POE1	Broadhead Arrow Quiver	0.8	0.55	1.198	4.851	=IF(OR(F50="",G50=""),"",G50/F50)	9.4	9.3
+49	POE1	Artillery Quiver	0.15	0.2	24.291	11.749	=IF(OR(F51="",G51=""),"",G51/F51)	14.1	11.9
+50	POE1	Silken Hood	0.15	0.2	14.895	9.471	=IF(OR(F52="",G52=""),"",G52/F52)	24.6	23.0
+51	POE1	Blizzard Crown	0.3	0	13.383	'	=IF(OR(F53="",G53=""),"",G53/F53)	23.9	27.1
+52	POE1	Conquest Helmet	0.8	0.2	11.465	13.875	=IF(OR(F54="",G54=""),"",G54/F54)	7.2	21.8
+53	POE1	Runic Crown	1	1	0.357	0.384	=IF(OR(F55="",G55=""),"",G55/F55)	9.7	9.7
+54	POE1	Opal Sceptre	0.1	0.1	25.952	18.195	=IF(OR(F56="",G56=""),"",G56/F56)	23.1	19.6
+55	POE1	Vaal Sceptre	0.2	0	8.214	'	=IF(OR(F57="",G57=""),"",G57/F57)	25.4	30.0
+56	POE1	Abyssal Sceptre	0.25	0.05	7.977	51.918	=IF(OR(F58="",G58=""),"",G58/F58)	22.2	24.5
+57	POE1	Cloth Belt	0.55	0.05	3.195	52.009	=IF(OR(F59="",G59=""),"",G59/F59)	13.1	10.6
+58	POE1	Serpentscale Boots	0.9	1	1.079	0.715	=IF(OR(F60="",G60=""),"",G60/F60)	18.1	14.6
+59	POE1	Conjurer Boots	0.75	0.3	2.423	4.585	=IF(OR(F61="",G61=""),"",G61/F61)	22.6	19.9
 60	POE2	Maji Talisman	0.15	0.15	2213.007	38.029	=IF(OR(F62="",G62=""),"",G62/F62)	22.6	21.8
 61	POE2	Alpha Talisman	0	0	'	'	=IF(OR(F63="",G63=""),"",G63/F63)	18.9	23.3
 62	POE2	Ashbark Talisman	0	0	'	'	=IF(OR(F64="",G64=""),"",G64/F64)	19.8	19.6

@@ -1,0 +1,258 @@
+{
+ "poe1": {
+  "after": {
+   "n": 60,
+   "sim": 60,
+   "ok": 45,
+   "rate": 0.2833333333333333,
+   "ev": 6.093639244186046,
+   "price": 0.14534883720930233,
+   "rat": 69.87373,
+   "cheaper": 8,
+   "nrat": 45,
+   "test": 8.375972,
+   "vs_base_geo": 0.3663901042345139,
+   "vs_base_win": 31,
+   "vs_base_n": 38,
+   "spend": [
+    [
+     "Orb of Annulment",
+     0.3600727469387472
+    ],
+    [
+     "Foulborn Exalted Orb",
+     0.14342405453099408
+    ],
+    [
+     "Exalted Orb",
+     0.08284351064592374
+    ],
+    [
+     "Deafening Essence of Wrath",
+     0.04348939529264829
+    ]
+   ]
+  },
+  "before": {
+   "n": 60,
+   "sim": 60,
+   "ok": 58,
+   "rate": 0.48583333333333334,
+   "ev": 4.360821973762672,
+   "price": 0.14534883720930233,
+   "rat": 23.798306902748415,
+   "cheaper": 9,
+   "nrat": 58,
+   "test": 3.1511509999999996,
+   "vs_base_geo": 0.20202334771611594,
+   "vs_base_win": 43,
+   "vs_base_n": 48,
+   "spend": [
+    [
+     "Orb of Annulment",
+     0.28421115551181436
+    ],
+    [
+     "Fracturing Orb",
+     0.16625413800823582
+    ],
+    [
+     "Crystallised Rancour",
+     0.15838820882344395
+    ],
+    [
+     "Foulborn Exalted Orb",
+     0.14859360790087672
+    ]
+   ]
+  },
+  "paired": {
+   "n": 45,
+   "lower": 16,
+   "geo": 1.9716987555891856
+  },
+  "mods": {
+   "lines": 278,
+   "unmatched": 20,
+   "same": 243,
+   "diff": 8
+  }
+ },
+ "poe2": {
+  "after": {
+   "n": 60,
+   "sim": 52,
+   "ok": 30,
+   "rate": 0.18173076923076922,
+   "ev": 44.02760119190465,
+   "price": 0.07542356611471082,
+   "rat": 772.5113904256921,
+   "cheaper": 2,
+   "nrat": 30,
+   "test": 25.350984999999998,
+   "vs_base_geo": 0.8526447088431407,
+   "vs_base_win": 14,
+   "vs_base_n": 27,
+   "spend": [
+    [
+     "Orb of Annulment",
+     0.6775102969697318
+    ],
+    [
+     "Greater Chaos Orb",
+     0.13772938013082764
+    ],
+    [
+     "Chaos Orb",
+     0.09548997112880851
+    ],
+    [
+     "Orb of Alchemy",
+     0.023301155211231685
+    ]
+   ]
+  },
+  "before": {
+   "n": 60,
+   "sim": 52,
+   "ok": 33,
+   "rate": 0.18365384615384614,
+   "ev": 2104.0101086313093,
+   "price": 0.07542356611471082,
+   "rat": 21673.11285213608,
+   "cheaper": 0,
+   "nrat": 33,
+   "test": 555.3516423260895,
+   "vs_base_geo": 44.83137202415227,
+   "vs_base_win": 1,
+   "vs_base_n": 25,
+   "spend": [
+    [
+     "Omen of Whittling",
+     0.3201758955336996
+    ],
+    [
+     "Omen of Dextral Annulment",
+     0.18802199476210055
+    ],
+    [
+     "Omen of Dextral Erasure",
+     0.1559461674968386
+    ],
+    [
+     "Omen of Sinistral Annulment",
+     0.11076927060318603
+    ]
+   ]
+  },
+  "paired": {
+   "n": 25,
+   "lower": 24,
+   "geo": 0.020796917699073908
+  },
+  "mods": {
+   "lines": 231,
+   "unmatched": 10,
+   "same": 204,
+   "diff": 10
+  }
+ },
+ "random_fail": {
+  "rare": 31,
+  "stuck": 6,
+  "not_sim_Normal": 7,
+  "not_sim_Magic": 1
+ },
+ "exp": {
+  "poe1|100-1000div": {
+   "n": 15,
+   "sim": 12,
+   "ok": 7,
+   "rate": 0.2916666666666667,
+   "ev": 9.628406395348838,
+   "price": 330,
+   "cheaper": 7,
+   "unmatched": 23,
+   "lines": 73
+  },
+  "poe1|1000div-1mirror": {
+   "n": 15,
+   "sim": 14,
+   "ok": 10,
+   "rate": 0.3107142857142857,
+   "ev": 6.274765963455149,
+   "price": 1150,
+   "cheaper": 10,
+   "unmatched": 15,
+   "lines": 70
+  },
+  "poe1|1mirror+": {
+   "n": 15,
+   "sim": 11,
+   "ok": 8,
+   "rate": 0.2545454545454546,
+   "ev": 5.125673793604651,
+   "price": 8000,
+   "cheaper": 8,
+   "unmatched": 5,
+   "lines": 70
+  },
+  "poe2|100-1000div": {
+   "n": 15,
+   "sim": 14,
+   "ok": 3,
+   "rate": 0.039285714285714285,
+   "ev": 127.80016054715622,
+   "price": 400,
+   "cheaper": 3,
+   "unmatched": 32,
+   "lines": 90
+  },
+  "poe2|1000div-1mirror": {
+   "n": 15,
+   "sim": 15,
+   "ok": 5,
+   "rate": 0.15,
+   "ev": 14.01122004868182,
+   "price": 3369,
+   "cheaper": 5,
+   "unmatched": 38,
+   "lines": 98
+  },
+  "poe2|1mirror+": {
+   "n": 15,
+   "sim": 13,
+   "ok": 4,
+   "rate": 0.1,
+   "ev": 26.05150091659334,
+   "price": 80437.00503959683,
+   "cheaper": 4,
+   "unmatched": 18,
+   "lines": 79
+  }
+ },
+ "exp_fail": {
+  "special": 39,
+  "fractured": 41,
+  "range": 34,
+  "base": 4,
+  "corrupted": 20,
+  "mirrored": 4
+ },
+ "exp_clean": 22,
+ "raw": {
+  "poe1|Rare": 27,
+  "poe1|Gem": 3,
+  "poe1|Normal": 12,
+  "poe1|Currency": 3,
+  "poe2|Rare": 40,
+  "poe2|Normal": 1,
+  "poe2|Currency": 4
+ },
+ "raw_normal": {
+  "Coven Queen's Crown": 1,
+  "Mercenary Warrant": 10,
+  "Incandescent Invitation": 1,
+  "Wrapped Quarterstaff": 1
+ }
+}
