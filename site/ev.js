@@ -57,7 +57,7 @@ async function policy(item, targets, opts = {}) {
     return costOf(w.game, spent) + (fbCost != null ? fbCost : 50 * root.Prices.divine(w.game));
   };
   for (let r = 0; r < runs; r++) {
-    const w = C.clone(item); w.base = item.base; const spent = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null;
+    const w = C.clone(item); w.base = item.base; const spent = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null; const curve = opts.curve ? [0] : null;
     for (; steps < maxSteps; steps++) {
       if (A.metSet(w, targets, tmax).size === targets.length) { ok = true; break; }
       // hidden mods (veiled / desecrated) are revealed by picking the best option for the targets
@@ -94,14 +94,16 @@ async function policy(item, targets, opts = {}) {
       }
       if (c === STOP) { stopped = true; break; }
       if (!applied) break;
-      addTo(spent, c.consume || []); if (trace) trace.push(opts.traceLabel ? opts.traceLabel(c) : (c.labelEn || c.label));
+      addTo(spent, c.consume || []); if (trace) trace.push(opts.traceLabel ? opts.traceLabel(c) : (c.labelEn || c.label)); if (curve) curve.push(costOf(item.game, spent));
       await yieldNow((r + steps / maxSteps) / runs);
     }
     if (!opts.ownItem) addTo(spent, [['Base item', 1]]); // a start item the player already owns costs nothing
     // rare targets: a run that runs out of steps finishes with the cheapest repeat method (expected cost = cost per try / p)
     let viaLoop = false;
     if (!ok && opts.fallback && opts.fallback.p > 0) { addTo(spent, opts.fallback.consume, 1 / opts.fallback.p); ok = true; viaLoop = true; if (trace) trace.push(`${opts.fallback.label} (expected ${Math.round(1 / opts.fallback.p)} tries)`); }
-    out.push({ ok, viaLoop, stopped, spent, steps, trace, final: (opts.debug || opts.keepFinal) ? w : undefined });
+    const rec = { ok, viaLoop, stopped, spent, steps, trace, curve, total: costOf(item.game, spent), final: (opts.debug || opts.keepFinal) ? w : undefined };
+    out.push(rec);
+    if (opts.onRun) { opts.onRun(rec, r, runs); await new Promise(res => setTimeout(res, 0)); lastYield = performance.now(); } // live view of each finished run
   }
   if (opts.debug) opts.debug(out);
   return summarize(item.game, out, 'policy', { maxSteps, runsOut: opts.keepRuns ? out : undefined, viaLoop: out.filter(o => o.viaLoop).length, stopped: out.filter(o => o.stopped).length, laStates });

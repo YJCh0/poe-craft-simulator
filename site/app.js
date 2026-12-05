@@ -15,6 +15,7 @@ const ic = k => P.icon(k);
 
 // ---------- static text ----------
 function applyStatic() {
+  document.documentElement.lang = ko() ? 'ko' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('langBtn').textContent = t('langBtn'); $('lockBtn').innerHTML = ic("Hinekora's Lock") + ' ' + esc(t('lock')); $('lockBtn').title = t('lockTip');
   [...$('editRar').options].forEach(o => o.textContent = t(o.value + 'R'));
@@ -32,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); con
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.4.2';
+const DATA_VER = '1.5.0';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -54,7 +55,8 @@ function setGame(g) {
   $('inflBox').style.display = g === 'poe1' ? '' : 'none'; $('omenCard').style.display = g === 'poe2' ? '' : 'none';
   fillClasses(); const d = C.DB[g]; $('cls').value = d.byCls['Body Armour'] ? 'Body Armour' : Object.keys(d.byCls)[0];
   $('ilvl').value = g === 'poe1' ? 86 : 82;
-  fillBases(); renderInfl(); renderOmens(); newItem(); renderCats(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); $('evOut').innerHTML = '';
+  if (typeof SIM !== 'undefined') { SIM.runs = []; SIM.res = null; ['simK1', 'simK2', 'simK3'].forEach(k => { $(k).textContent = '—'; $(k + 's').textContent = ''; }); $('simNote').textContent = ''; $('simMeta').textContent = ''; }
+  fillBases(); renderInfl(); renderOmens(); newItem(); renderCats(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); $('evOut').innerHTML = ''; if (typeof SIM !== 'undefined') drawSim();
   autoUpdate(g);
 }
 function fillBases() {
@@ -144,7 +146,7 @@ function tipHTML(it, opts = {}) {
   const art = it.game === 'poe1' && it.base.props && it.base.props.art;
   return `<div class="tipwrap">${h}${art ? `<img class="itemart" src="https://web.poecdn.com/image/Art/2DItems/${encodeURI(art)}.png?scale=1" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}</div>`;
 }
-function render() { const it = S.item; if (!it) return; $('tip').innerHTML = tipHTML(it, { edit: S.edit }); $('editBar').hidden = !S.edit; $('editBtn').classList.toggle('pri', !!S.edit); $('editRar').value = it.rarity; $('lockBtn').classList.toggle('pri', S.lock); renderPool(); renderCnt(); }
+function render() { const it = S.item; if (!it) return; $('tip').innerHTML = tipHTML(it, { edit: S.edit }); $('editBar').hidden = !S.edit; $('editBtn').classList.toggle('pri', !!S.edit); $('editRar').value = it.rarity; $('lockBtn').classList.toggle('pri', S.lock); renderPool(); renderCnt(); updateHero(); }
 $('tip').onclick = e => {
   const d = e.target.closest('[data-del],[data-frac],[data-roll]');
   if (d && S.edit) {
@@ -393,7 +395,7 @@ function renderPool() {
 }
 $('poolSide').onchange = renderPool; $('poolQ').oninput = renderPool;
 $('poolT').onclick = e => { const ad = e.target.closest('[data-add]'); if (ad) { addModEdit(ad.dataset.add); return; } const b = e.target.closest('[data-t]'); if (!b) { const r = e.target.closest('tr.fam'); if (r) { const k = r.dataset.f; if (POOL_OPEN.has(k)) POOL_OPEN.delete(k); else POOL_OPEN.add(k); renderPool(); } return; } const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
-function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; $('targets3').innerHTML = th; }
+function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; $('targets3').innerHTML = th; if (typeof updateHero === 'function' && S.item) updateHero(); }
 const untarget = e => { const b = e.target.closest('[data-x]'); if (!b) return; S.targets = S.targets.filter(x => x.key !== b.dataset.x); renderTargets(); renderPool(); };
 $('targets').onclick = untarget; $('targets2').onclick = untarget; $('targets3').onclick = untarget;
 
@@ -755,6 +757,94 @@ $('routeBtn').onclick = async () => {
   $('routeOut').innerHTML = h;
   $('routeRec').onclick = () => { $('recBtn').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('recBtn').click(); };
 };
+
+
+// ---------- hero: AI crafting simulation console ----------
+const SIM = { runs: [], N: 0, busy: false, res: null, fb: null };
+function updateHero() {
+  const it = S.item; if (!it) return;
+  $('stBaseV').textContent = `${it.base.name} (ilvl ${it.ilvl})`; $('stBase').classList.add('done');
+  const n = S.targets.length; $('stGoal').classList.toggle('done', n > 0);
+  $('stGoalV').innerHTML = n ? esc(t('stGoalN', { n })) : `<a href="#poolSec">${esc(t('stGoalPick'))}</a>`;
+  $('stSim').classList.toggle('done', !!SIM.res && !SIM.busy);
+  $('stSimV').textContent = SIM.busy ? t('simBusy', { a: SIM.runs.length, b: SIM.N }) : SIM.res ? P.fmt(S.game, SIM.res.total) : t('stSimIdle');
+}
+function drawSim(anim) {
+  const cv = $('simCanvas'), box = cv.parentElement, dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const runs = SIM.runs; $('simEmpty').hidden = runs.length > 0 || SIM.busy; if (!runs.length) return;
+  const div = P.divine(S.game), N = Math.max(SIM.N, runs.length);
+  const pad = { l: 14, r: 18, t: 14, b: 30 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const tot = runs.map(r => r.sim / div).sort((p, q) => p - q);
+  const xMax = Math.max(0.05, tot[Math.min(tot.length - 1, Math.floor(tot.length * 0.95))] * 1.08, SIM.res ? SIM.res.total / div * 1.1 : 0);
+  const X = v => pad.l + Math.min(1, v / xMax) * pw; const rowH = ph / N, bh = Math.max(3, Math.min(9, rowH * 0.62));
+  // grid
+  x.font = '11px "IBM Plex Sans KR", system-ui'; x.fillStyle = '#6b7285'; x.strokeStyle = 'rgba(142,149,167,.12)'; x.lineWidth = 1; x.textAlign = 'center';
+  const step = niceStep(xMax / 4);
+  for (let v = 0; v <= xMax + 1e-9; v += step) { const px = X(v); x.beginPath(); x.moveTo(px, pad.t); x.lineTo(px, pad.t + ph); x.stroke(); x.textAlign = v === 0 ? 'left' : 'center'; x.fillText(v === 0 ? '0' : fmtDiv(v), px, H - 10); }
+  // one bar per simulated craft: teal = currency the AI used, brass = the repeat method it handed over to
+  const now = performance.now();
+  runs.forEach((r, i) => {
+    const y = pad.t + i * rowH + (rowH - bh) / 2; const k = anim && r.t0 ? Math.min(1, (now - r.t0) / 450) : 1, e = 1 - Math.pow(1 - k, 3);
+    const ai = r.ai / div, all = r.sim / div; const xa = X(ai * e), xb = X(all * e);
+    x.fillStyle = 'rgba(94,224,204,.9)'; if (ai > 0) { x.shadowColor = 'rgba(94,224,204,.55)'; x.shadowBlur = 8; roundBar(x, pad.l, y, Math.max(2, xa - pad.l), bh); x.fill(); x.shadowBlur = 0; }
+    if (all > ai) { x.fillStyle = 'rgba(205,174,106,.72)'; roundBar(x, xa + (ai > 0 ? 2 : 0), y, Math.max(2, xb - xa - (ai > 0 ? 2 : 0)), bh); x.fill(); }
+    if (all > xMax) { x.fillStyle = '#ebe5d7'; x.textAlign = 'right'; x.fillText('›', W - pad.r + 12, y + bh); }
+  });
+  // expected cost marker
+  if (SIM.res && SIM.res.ok) { const px = X(SIM.res.total / div); x.strokeStyle = 'rgba(168,243,232,.9)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(px, pad.t - 4); x.lineTo(px, pad.t + ph); x.stroke(); x.setLineDash([]); }
+  if (anim && runs.some(r => r.t0 && now - r.t0 < 450)) requestAnimationFrame(() => drawSim(true));
+}
+function roundBar(x, px, py, w, h) { const r = Math.min(h / 2, 3, w / 2); x.beginPath(); x.moveTo(px, py); x.lineTo(px + w - r, py); x.quadraticCurveTo(px + w, py, px + w, py + r); x.lineTo(px + w, py + h - r); x.quadraticCurveTo(px + w, py + h, px + w - r, py + h); x.lineTo(px, py + h); x.closePath(); }
+function niceStep(v) { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function fmtDiv(v) { return (v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2)) + ' div'; }
+function heroResult() {
+  const g = S.game, runs = SIM.runs, r = SIM.res; if (!r || !runs.length) return;
+  const direct = runs.filter(o => o.ok && !o.viaLoop).length;
+  const ss = runs.map(o => o.sim).sort((p, q) => p - q), q = f => ss[Math.min(ss.length - 1, Math.floor(ss.length * f))];
+  $('simK1').textContent = P.fmt(g, r.total); $('simK1s').textContent = t('simK1s', { a: P.fmt(g, q(0.5)), b: P.fmt(g, q(0.9)) });
+  $('simK2').textContent = pct(direct / runs.length); $('simK2s').textContent = t('simK2s', { n: r.viaLoop || 0 });
+  const first = {}; for (const o of runs) { const f = o.steps > 0 && o.trace && o.trace[0]; if (f) first[f] = (first[f] || 0) + 1; }
+  const top = Object.entries(first).sort((p, q) => q[1] - p[1])[0];
+  if (top) { $('simK3').textContent = top[0]; $('simK3s').textContent = t('simK3s', { p: pct(top[1] / runs.length) }); }
+  else if (SIM.fb) { $('simK3').textContent = SIM.fb.label; $('simK3s').textContent = t('simK3loop'); }
+  $('simNote').textContent = SIM.fb && r.viaLoop > runs.length / 2 ? t('simNoteLoop', { n: r.viaLoop, t: runs.length, x: SIM.fb.label }) : t('simNoteOk');
+}
+async function runHeroSim() {
+  if (SIM.busy) return;
+  if (!S.targets.length) { $('simNote').textContent = t('simNeedGoal'); $('stGoal').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const it = S.item, g = S.game, tmax = +$('autoTier').value;
+  if (it.corrupted) { $('simNote').textContent = t('routeCorrupt'); return; }
+  SIM.busy = true; SIM.runs = []; SIM.res = null; SIM.N = 24; $('simConsole').classList.add('running'); $('simRun').disabled = true; $('simNote').textContent = '';
+  ['simK1', 'simK2', 'simK3'].forEach(k => { $(k).textContent = '—'; $(k + 's').textContent = ''; }); updateHero(); drawSim();
+  const seed = C.getSeed();
+  try {
+    await new Promise(z => setTimeout(z, 30));
+    SIM.fb = bestFallback(it, tmax);
+    $('simMeta').textContent = t('simMetaRun', { n: SIM.N });
+    SIM.res = await EV.policy(it, S.targets, { tmax, runs: SIM.N, maxSteps: 60, lookahead: $('evLA').checked, priceCap: $('evCap').checked, fallback: SIM.fb, trace: true, keepRuns: true, traceLabel: c => candLabel(c),
+      onRun: (rec, i, n) => {
+        // a run handed to the repeat method: draw the actual number of tries from the success chance, so the bars show real spread
+        const fbExp = SIM.fb ? SIM.fb.total : 0; rec.ai = rec.viaLoop ? Math.max(0, rec.total - fbExp) : rec.total;
+        if (rec.viaLoop && SIM.fb) { const per = SIM.fb.total * SIM.fb.p, tries = Math.max(1, Math.ceil(Math.log(1 - Math.random()) / Math.log(1 - Math.min(0.999999, SIM.fb.p)))); rec.sim = rec.ai + tries * per; } else rec.sim = rec.total;
+        rec.t0 = performance.now(); SIM.runs.push(rec); drawSim(true); updateHero(); $('simMeta').textContent = t('simMetaProg', { a: SIM.runs.length, b: n }); } });
+    $('simMeta').textContent = t('simMetaDone', { n: SIM.runs.length, b: it.base.name });
+  } catch (e) { $('simNote').textContent = e.message; }
+  finally { SIM.busy = false; $('simConsole').classList.remove('running'); $('simRun').disabled = false; C.setSeed(seed ^ 0x51ed); }
+  if (SIM.res && SIM.res.ok) heroResult(); else if (SIM.res) $('simNote').textContent = t('routeFail');
+  drawSim(); updateHero();
+}
+// example goal: the most common prefix and suffix on this base, tier 3 or better
+function demoTargets() {
+  const it = S.item, d = C.DB[S.game]; const fam = {};
+  for (const e of C.pool(it, { ignoreCap: true })) { const k = e.m.type + '|' + e.m.gen; (fam[k] = fam[k] || { k, gen: e.m.gen, w: 0, top: e.m, groups: e.m.groups }).w += e.w; if (e.m.req > fam[k].top.req) fam[k].top = e.m; }
+  const pick = (gen, n) => Object.values(fam).filter(f => f.gen === gen && !/Socketed|Minion|Totem/.test(f.top.text)).sort((p, q) => q.w - p.w).slice(0, n);
+  const ch = [...pick('p', 1), ...pick('s', 1)];
+  S.targets = ch.map(f => ({ key: f.k, tmax: 3, label: f.top.text.split('\n')[0] + ' (T3+)' })); renderTargets(); renderPool();
+}
+$('simRun').onclick = runHeroSim;
+$('simDemo').onclick = () => { demoTargets(); runHeroSim(); };
+window.addEventListener('resize', () => { clearTimeout(SIM.rt); SIM.rt = setTimeout(drawSim, 120); });
 
 // ---------- AI advisor ----------
 let SAMPLE = null;
