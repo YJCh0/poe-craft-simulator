@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.5.2';
+const DATA_VER = '1.5.3';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -96,7 +96,7 @@ function rareName(it) {
 }
 function magicName(it) {
   const d = C.DB[it.game]; const p = it.mods.find(m => m.side === 'p' && m.id && d.mods[m.id].name), s = it.mods.find(m => m.side === 's' && m.id && d.mods[m.id].name);
-  return [p ? d.mods[p.id].name : '', it.base.name, s ? d.mods[s.id].name : ''].filter(Boolean).join(' ');
+  return [p ? d.mods[p.id].name : '', it.base.real || it.base.name, s ? d.mods[s.id].name : ''].filter(Boolean).join(' ');
 }
 const PROP_KO = { 'Armour': '방어도', 'Evasion Rating': '회피', 'Energy Shield': '에너지 보호막', 'Ward': '수호', 'Chance to Block': '막기 확률', 'Physical Damage': '물리 피해', 'Elemental Damage': '원소 피해', 'Chaos Damage': '카오스 피해', 'Critical Strike Chance': '치명타 확률', 'Critical Hit Chance': '치명타 확률', 'Attacks per Second': '초당 공격 횟수', 'Reload Time': '재장전 시간', 'Spirit': '정신력', 'Movement Speed': '이동 속도' };
 const TAG_HIDE = new Set(['default', 'has_attack_mod', 'has_caster_mod']);
@@ -114,7 +114,7 @@ function advHead(it, m, i) {
 function tipHTML(it, opts = {}) {
   const adv = opts.adv != null ? opts.adv : S.adv; const rar = it.rarity; const prot = C.protectedSet(it); const ko = I18N.lang === 'ko';
   if (rar !== 'rare') it.rname = null;
-  const name = rar === 'rare' ? `<div class="nm">${esc(rareName(it))}</div><div class="nm">${esc(it.base.name)}</div>` : rar === 'magic' ? `<div class="nm">${esc(magicName(it))}</div>` : `<div class="nm">${esc(it.base.name)}</div>`;
+  const name = rar === 'rare' ? `<div class="nm">${esc(rareName(it))}</div><div class="nm">${esc(it.base.real || it.base.name)}</div>` : rar === 'magic' ? `<div class="nm">${esc(magicName(it))}</div>` : `<div class="nm">${esc(it.base.real || it.base.name)}</div>`;
   const inflBadges = (it.infl || []).map(k => `<span class="infl" title="${esc(C.INFL_NAMES[k])}">${esc(C.INFL_NAMES[k].slice(0, 1))}</span>`).join('');
   let h = `<div class="tip g-${it.game} ${rar} ${adv ? 'is-adv' : ''}"><div class="hd">${inflBadges ? `<span class="inf l">${inflBadges}</span><span class="inf r">${inflBadges}</span>` : ''}${name}</div><div class="bd">`;
   const sep = '<div class="sep"></div>'; const blocks = [];
@@ -217,7 +217,7 @@ $('undo').onclick = () => { if (!S.hist.length) return; S.item = S.hist.pop(); s
 function itemText(it) {
   const pr = C.itemProps(it); const L = [];
   L.push(`Item Class: ${it.base.cls}${/s$/.test(it.base.cls) ? '' : 's'}`, `Rarity: ${it.rarity[0].toUpperCase() + it.rarity.slice(1)}`);
-  if (it.rarity === 'rare') L.push(rareName(it), it.base.name); else if (it.rarity === 'magic') L.push(magicName(it)); else L.push(it.base.name);
+  if (it.rarity === 'rare') L.push(rareName(it), it.base.real || it.base.name); else if (it.rarity === 'magic') L.push(magicName(it)); else L.push(it.base.real || it.base.name);
   L.push('--------'); if (it.quality && it.quality.tag) L.push(`Quality: +${it.quality.val}% (augmented)`);
   for (const x of pr.lines) L.push(`${x.label}: ${x.v}${x.aug ? ' (augmented)' : ''}`);
   if (pr.req) { L.push('--------', 'Requirements:', `Level: ${pr.req.lvl}`); for (const [k, n] of [['str', 'Str'], ['dex', 'Dex'], ['int', 'Int']]) if (pr.req[k]) L.push(`${n}: ${pr.req[k]}`); }

@@ -73,10 +73,13 @@ function parse(text) {
 function findBase(game, f) {
   const d = C.DB[game]; if (!d) return null;
   const names = f.names.map(n => n.replace(/^(Superior|Synthesised|Exceptional)\s+/i, ''));
-  for (const n of names.slice().reverse()) { const b = d.bases.find(x => x.name === n); if (b) return b; }
+  // one in-game name, several variants (Two-Stone Ring: fire/cold, fire/lightning, cold/lightning): pick by the implicit line
+  const imp = f.skipped.filter(l => /\(implicit\)/i.test(l)).map(l => l.replace(/\s*\(implicit\)/i, '').replace(/[\d.+\-%()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase());
+  const pickVar = list => { if (list.length < 2) return list[0]; for (const b of list) { const txt = b.imps.map(id => (d.mods[id] ? d.mods[id].text : '').replace(/[\d.+\-%()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase()); if (txt.some(x => x && imp.includes(x))) return b; } return list[0]; };
+  for (const n of names.slice().reverse()) { const list = d.bases.filter(x => x.name === n || x.real === n); if (list.length) return pickVar(list); }
   // magic items: "Hale Glorious Plate of the Whale" -> longest base name inside the line
-  let best = null; for (const n of names) for (const b of d.bases) if (n.includes(b.name) && (!best || b.name.length > best.name.length)) best = b;
-  return best;
+  let best = null; for (const n of names) for (const b of d.bases) if (n.includes(b.real) && (!best || b.real.length > best.real.length)) best = b;
+  return best ? pickVar(d.bases.filter(x => x.real === best.real)) : null;
 }
 
 // ---------- fields -> item ----------

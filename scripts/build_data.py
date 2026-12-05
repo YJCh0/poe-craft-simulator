@@ -35,6 +35,23 @@ def props(v):
     if vi.startswith('Art/2DItems/') and vi.endswith('.dds'): o['art'] = vi[12:-4]
     return o
 
+# bases sold in several variants under one name (Two-Stone Ring: fire/cold, fire/lightning, cold/lightning). Keep each,
+# named "Name (Fire/Cold)" so it can be picked; props.real keeps the in-game name for pasting and display.
+VARIANTS = {'poe1': {'Two-Stone Ring', 'Two-Toned Boots', 'Shadowed Ring'},
+            'poe2': {'Two-Stone Ring', 'Tournament Mail', 'Shrouded Mail', 'Runeforged Tournament Mail', 'Runeforged Shrouded Mail'}}
+def variant_label(implicits):
+    s = ''.join(implicits); els = [e for e in ('Fire', 'Cold', 'Lightning') if e in s]
+    return '/'.join(els)
+def add_base(bases, seen, v, game):
+    if v['name'] in VARIANTS[game]:
+        nm = f"{v['name']} ({variant_label(v['implicits'])})"
+        if nm in seen: return
+        seen.add(nm); p = props(v); p['real'] = v['name']
+        bases.append([nm, v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits'], p]); return
+    if v['name'] in seen: return
+    seen.add(v['name'])
+    bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits'], props(v)])
+
 # ---------------- PoE1 ----------------
 def poe1():
     M = json.load(open(f'{D}/repoe/data/mods.json'))
@@ -51,9 +68,7 @@ def poe1():
     for k, v in B.items():
         if v['release_state'] != 'released' or v['item_class'] not in classes or v['domain'] not in ('item', 'abyss_jewel', 'misc', 'jewel', 'heist_trinket'):
             continue
-        if v['name'] in seen: continue
-        seen.add(v['name'])
-        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits'], props(v)])
+        add_base(bases, seen, v, 'poe1')
     mods = {}
     def add(k, dom):
         v = M[k]
@@ -121,9 +136,7 @@ def poe2():
     bases = []; seen = set()
     for k, v in B.items():
         if v['release_state'] != 'released' or v['item_class'] not in classes: continue
-        if v['name'] in seen: continue
-        seen.add(v['name'])
-        bases.append([v['name'], v['item_class'], ','.join(v['tags']), v['drop_level'], v['implicits'], props(v)])
+        add_base(bases, seen, v, 'poe2')
     mods = {}
     def add(k, dom):
         mods[k] = modrow(k, M[k], dom)

@@ -21,7 +21,7 @@ function prep(game, G) {
     const sw = w ? w.split(',').map(s => { const i = s.lastIndexOf(':'); return [s.slice(0, i), +s.slice(i + 1)]; }) : [];
     mods[id] = { id, gen, groups: groups ? groups.split('|') : [], req, text, sw, itags: itags ? itags.split(',') : [], dom, type, name: name || '', ranges: parseRanges(text) };
   }
-  const bases = G.bases.map(b => ({ name: b[0], cls: b[1], tags: b[2].split(','), lvl: b[3], imps: b[4], props: b[5] || {} }));
+  const bases = G.bases.map(b => ({ name: b[0], real: (b[5] && b[5].real) || b[0], cls: b[1], tags: b[2].split(','), lvl: b[3], imps: b[4], props: b[5] || {} }));
   const byCls = {};
   for (const b of bases) (byCls[b.cls] = byCls[b.cls] || []).push(b);
   for (const c in byCls) byCls[c].sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name));
