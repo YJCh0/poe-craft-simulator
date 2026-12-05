@@ -47,6 +47,7 @@ Commit trailers used so far: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 ## Game rules worth remembering
 
 - PoE1 3.30 bench lock text is "Prefix/Suffix Modifiers cannot be changed" (also "1/2 Prefix Modifier(s)…", which lock random mods). Locks are respected by Chaos, Alteration, Veiled Chaos, Scouring, Annulment, Harvest reforges; the lock craft sits on the other side and is removed with it. Essences and fossils can't be used while a lock is on.
+- Beastcraft imprint (AI move `imp:regal`): imprint a magic item whose mods are all targets, Regal, restore until the Regal adds a target. Modelled as one move: outcome = Regal conditioned on a hit, cost = (beast + Regal) × 1/p with p computed exactly from the pool. At the poe.ninja Craicic Croaker price (~430c) it rarely pays; at ~10c it wins (`tools/checks/imprint.js`).
 - Reflecting Mist (`mist`): rare ring/amulet → two mirrored copies, one roll ×1.5–2.1 (pre-3.29 range; 3.29 lowered it, new range unknown), each mod + on one copy and − on the other; twin goes to Stash B. Not used by the AI.
 - Mirrored items can't be modified. Negative values display with flipped wording (`flipSign`).
 - PoE2 desecration: a bone adds a hidden mod; reveal offers 3 options from that side's pool (regular + Abyss lord mods); one desecrated mod per item until an Omen of Light annul removes it.
@@ -54,7 +55,7 @@ Commit trailers used so far: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 
 ## Open work
 
-- AI still can't use: Recombinator and Awakener's Orb (need a second item), Beastcraft imprint, Harvest keep-prefix/suffix and "more likely" reforges (unclear whether they exist in 3.30), Essence of the Breach to raise catalyst quality cap.
+- AI still can't use: Recombinator and Awakener's Orb (need a second item), Harvest keep-prefix/suffix and "more likely" reforges (unclear whether they exist in 3.30), Essence of the Breach to raise catalyst quality cap.
 - Estimated prices (marked *): Eldritch orbs, Veiled Exalted, conqueror/Shaper/Elder Exalts, beasts, PoE2 bones other than ribs. Ribs, catalysts and the Catalysing omen were set from poe2db on 2026-12-05.
 - Beasts have no item art (drawn icons). Greater/Perfect/Lesser PoE2 orbs share one picture; a G/P/L badge marks them.
 - Validation (`data/validation/`, `docs/paper/`): three rounds against trade listings; numbers in the paper are from simulator 1.4.x and predate 1.5–1.6 AI changes.

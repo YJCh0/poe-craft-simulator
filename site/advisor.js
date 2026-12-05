@@ -78,6 +78,24 @@ function candidates(it, targets, S) {
     // Harvest beasts: add a suffix and remove a random prefix (or the reverse)
     for (const id of ['beast_lynx', 'beast_wolf']) { const a = C.A[id]; if (!a) continue; const beasts = a.beasts || [];
       out.push(mk(id, a.en, 4, w => a.run(w, {}), { kind: 'beast', actId: id, consume: beasts.map(b => [b, 1]), labelEn: `${a.en} (${beasts.join(', ')})`, labelKo: `야수: ${a.ko}` })); }
+    // Beastcraft imprint: on a magic item whose mods are all targets, imprint, Regal, and restore the imprint until the
+    // Regal adds a target. One beast + one Regal per try (restoring uses the imprint up), 1/p tries on average, where p is
+    // the exact chance that a Regal adds a needed family at the wanted tier. The outcome is the Regal conditioned on a hit.
+    if (it.rarity === 'magic' && need.length && it.mods.length && !it.mods.some(m => m.frac) && C.A.imprint && !junk(it, targets).length) {
+      const a = C.A.imprint, beasts = a.beasts || [];
+      const r = C.clone(it); r.base = it.base; r.rarity = 'rare'; const P = C.pool(r);
+      const hits = P.filter(e => { const tg = need.find(t => t.key === famKey(e.m)); if (!tg) return false; const tr = C.tierOf(r, e.m); return !tr || tr.t <= (tg.tmax != null ? tg.tmax : S.tmax); });
+      const tot = P.reduce((s, e) => s + e.w, 0), hw = hits.reduce((s, e) => s + e.w, 0), p = tot ? hw / tot : 0;
+      if (p >= 0.005) {
+        const n = 1 / p, tries = n < 10 ? n.toFixed(1) : Math.round(n);
+        out.push(mk('imp:regal', 'Imprint + Regal Orb until a target', 5, w => {
+          a.run(w, {}); w.rarity = 'rare';
+          let x = C.rnd() * hw, e = hits[hits.length - 1]; for (const h of hits) { x -= h.w; if (x < 0) { e = h; break; } }
+          w.mods.push({ id: e.m.id, side: e.m.gen, r: e.m.ranges.map(() => C.rnd()) });
+        }, { kind: 'beast', actId: 'imprint', pTry: p, consume: [...beasts.map(b => [b, n]), ['Regal Orb', n]],
+          labelEn: `Imprint (${beasts.join(', ')}) + Regal Orb, restore until the Regal adds a target (~${tries} tries)`, labelKo: `야수: 각인 (${beasts.join(', ')}) + 제왕의 오브, 목표가 붙을 때까지 복원 반복 (약 ${tries}회)` }));
+      }
+    }
     // essences whose guaranteed mod is one of the needed families (best tier per family)
     const cls = it.base.cls; const best = {};
     for (const e of d.ess) { const mid = e[3][cls]; const mod = mid && d.mods[mid]; if (!mod) continue; const k = famKey(mod); if (!need.some(t => t.key === k)) continue; if (!best[k] || e[1] > best[k][1]) best[k] = e; }
