@@ -3,7 +3,7 @@
 'use strict';
 // [price, estimated?]  PoE1 unit = Chaos Orb, PoE2 unit = Exalted Orb
 const P1 = { // poe.ninja Covens of Umbra (3.30), 15 Nov 2026 — others marked as estimates
-  'Chaos Orb': [1], 'Divine Orb': [116.7], 'Orb of Annulment': [5.62], 'Orb of Scouring': [0.79], 'Exalted Orb': [0.52], 'Vaal Orb': [0.51], 'Orb of Chance': [0.45],
+  'Chaos Orb': [1], 'Divine Orb': [116.7], 'Orb of Annulment': [5.62], 'Orb of Scouring': [0.79], 'Exalted Orb': [0.52], 'Vaal Orb': [0.51], 'Reflecting Mist': [98.7], 'Orb of Chance': [0.45],
   'Regal Orb': [0.30], 'Orb of Fusing': [0.23], 'Orb of Alteration': [0.08], 'Sacred Orb': [10.87], 'Chromatic Orb': [0.63], 'Mirror of Kalandra': [19142],
   'Orb of Transmutation': [0.03, 1], 'Orb of Augmentation': [0.05, 1], 'Orb of Alchemy': [0.3, 1], 'Blessed Orb': [0.6, 1], 'Fracturing Orb': [60, 1],
   'Veiled Chaos Orb': [3, 1], 'Veiled Exalted Orb': [20, 1], 'Foulborn Orb of Augmentation': [1, 1], 'Foulborn Regal Orb': [2, 1], 'Foulborn Exalted Orb': [5, 1],

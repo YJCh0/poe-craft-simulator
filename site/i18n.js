@@ -109,6 +109,7 @@ const UI = {
   notesH: ['Algorithm notes · what is modelled', '알고리즘 노트 · 재현 범위'], close: ['Close', '닫기'],
   rare: ['Rare item', '희귀 아이템'], magic: ['Magic item', '마법 아이템'], normalR: ['Normal', '일반'], rareR: ['Rare', '희귀'], magicR: ['Magic', '마법'],
   ilvlMeta: ['Item level {n}', '아이템 레벨 {n}'], inflMeta: ['{x} influence', '{x} 영향력'], quality: ['Quality +{v}% ({t})', '품질 +{v}% ({t})'], sockets: ['Sockets {n}', '소켓 {n}'], affixCap: ['Max {p} prefixes / {s} suffixes', '최대 접두 {p} / 접미 {s}'],
+  mirroredT: ['Mirrored', '미러'],
   noMods: ['No modifiers', '모드 없음'], corrupted: ['Corrupted', '타락'], sanctified: ['Sanctified', '신성화됨'],
   impl: ['Implicit', '고유'], exarch: ['Exarch', '엑자크'], eater: ['Eater', '포식자'], corrImp: ['Corrupted', '타락'],
   fractured: ['fractured', '분열'], crafted: ['crafted', '제작'], essence: ['essence', '정수'], desec: ['desecrated', '신성모독'], veiledT: ['veiled', '베일'], protectedT: ['protected', '보호'],
@@ -220,7 +221,7 @@ const UI = {
 // engine messages (Korean source → English)
 const MSG = {
   '무기·갑옷에만 소켓을 낼 수 있음': 'Only martial weapons and armour can have sockets', '장비(무기·갑옷)에만 사용': 'Equipment (weapons/armour) only', '장갑에만 사용': 'Gloves only', '아이템당 1개로 제한': 'Limited to 1 per item', '빈 소켓이 필요 (세공사의 오브)': "Needs an empty socket (Artificer's Orb)",
-  '타락한 아이템은 수정할 수 없습니다': 'Corrupted items cannot be modified', '신성화된 아이템은 수정할 수 없습니다': 'Sanctified items cannot be modified',
+  '타락한 아이템은 수정할 수 없습니다': 'Corrupted items cannot be modified', '반사된(미러) 아이템은 수정할 수 없습니다': 'Mirrored items cannot be modified', '반지·목걸이에만 사용': 'Rings and amulets only', '영향력 아이템에는 사용할 수 없습니다': 'Cannot be used on influenced items', '베일 모드가 있으면 사용할 수 없습니다': 'Cannot be used on items with veiled mods', '반사: 두 복사본 생성 (다른 하나는 보관함 B)': 'Reflected into two copies (the other one is in Stash B)', '신성화된 아이템은 수정할 수 없습니다': 'Sanctified items cannot be modified',
   '일반 아이템에만 사용': 'Normal items only', '마법 아이템에만 사용': 'Magic items only', '희귀 아이템에만 사용': 'Rare items only', '빈 자리가 없습니다': 'No free affix slot',
   '추가 가능한 모드 없음': 'No mod can be added', '빈 자리/추가 가능한 모드 없음': 'No free slot / no mod can be added', '모드가 없습니다': 'Item has no modifiers', '제거 가능한 모드 없음': 'No removable modifier',
   '고유 속성 없음': 'No implicit modifiers', '모드 4개 이상 필요': 'Needs at least 4 modifiers', '이미 분열된 모드가 있음': 'Already has a fractured modifier', '변화 없음': 'No change',

@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.5.1';
+const DATA_VER = '1.5.2';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -140,7 +140,7 @@ function tipHTML(it, opts = {}) {
     if (adv) return `${advHead(it, m, i)}<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${txt(m)}${flags.length ? ` <span class="ctag">(${esc(flags.join('·'))})</span>` : ''}${ed}</div>`;
     return `<div class="ml row ${cls} ${m.locked ? 'lock' : ''}"><span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span><span class="mt">${txt(m)}${kind.concat(flags).length ? ` <span class="ctag">(${esc(kind.concat(flags).join('·'))})</span>` : ''}</span><span class="tr">${tierTag(it, m)}${ed}</span></div>`;
   }).join('') : `<div class="pl dim">${esc(t('noMods'))}</div>`);
-  if (it.corrupted || it.sanctified) blocks.push(`${it.corrupted ? `<div class="corr">${esc(t('corrupted'))}</div>` : ''}${it.sanctified ? `<div class="sanct">${esc(t('sanctified'))}</div>` : ''}`);
+  if (it.corrupted || it.sanctified || it.mirrored) blocks.push(`${it.mirrored ? `<div class="sanct" style="color:#8888ff">${esc(t('mirroredT'))}</div>` : ''}${it.corrupted ? `<div class="corr">${esc(t('corrupted'))}</div>` : ''}${it.sanctified ? `<div class="sanct">${esc(t('sanctified'))}</div>` : ''}`);
   if (it.infl && it.infl.length && adv) blocks.push(`<div class="pl dim">${esc(t('inflMeta', { x: it.infl.map(k => C.INFL_NAMES[k]).join(' + ') }))}</div>`);
   h += blocks.join(sep) + `</div></div>`;
   const art = it.game === 'poe1' && it.base.props && it.base.props.art;
@@ -198,7 +198,7 @@ function commit(label, work, ctx, before, consume) {
   S.hist.push(before); if (S.hist.length > 80) S.hist.shift();
   if (ctx.destroy) work = C.newItem(S.game, S.item.base.name, S.item.ilvl, S.item.infl);
   if (ctx.consumeSlot) S.slot = null;
-  S.item = work; if (ctx.setImprint) S.imprint = ctx.setImprint;
+  S.item = work; if (ctx.setImprint) S.imprint = ctx.setImprint; if (ctx.twin) S.slot = ctx.twin;
   const om = (ctx.used || []); om.forEach(o => S.omens.delete(o));
   for (const [k, q] of (consume || [[label, 1]])) S.used[k] = (S.used[k] || 0) + q;
   om.forEach(o => { const k = omenKey(o); S.used[k] = (S.used[k] || 0) + 1; });

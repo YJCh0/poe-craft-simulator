@@ -226,7 +226,7 @@ function rollMagic(it, opts = {}) {
 // ---------- errors ----------
 class CraftErr extends Error {}
 function need(c, msg) { if (!c) throw new CraftErr(msg); }
-function notCorrupt(it) { need(!it.corrupted, '타락한 아이템은 수정할 수 없습니다'); need(!it.sanctified, '신성화된 아이템은 수정할 수 없습니다'); }
+function notCorrupt(it) { need(!it.corrupted, '타락한 아이템은 수정할 수 없습니다'); need(!it.sanctified, '신성화된 아이템은 수정할 수 없습니다'); need(!it.mirrored, '반사된(미러) 아이템은 수정할 수 없습니다'); }
 function removable(it, filterFn) {
   const prot = protectedSet(it);
   return it.mods.map((m, i) => ({ m, i })).filter(({ m, i }) => !m.frac && !prot.has(i) && (!filterFn || filterFn(m)));
@@ -276,6 +276,15 @@ def('vaal', 'poe1', '기본', '바알 오브', 'Vaal Orb', (it, ctx) => {
   else if (r < 0.75) { ctx.note = '홈/연결 재설정 (시뮬레이터에선 생략)'; }
   else { const keep = it.mods.filter(m => m.frac); it.mods = keep; it.rarity = 'rare'; fillRare(it, rareCount(it)); ctx.note = '희귀 재구성(브릭 가능)'; }
 });
+// Reflecting Mist (Lake of Kalandra): a rare ring/amulet becomes two mirrored copies. Every explicit mod's values are
+// multiplied by one roll of 1.5x-2.1x (steps of 0.025); each mod is randomly positive on one copy and negative on the other.
+def('mist', 'poe1', '기본', '반사하는 안개', 'Reflecting Mist', (it, ctx) => {
+  notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용'); need(['Ring', 'Amulet'].includes(it.base.cls), '반지·목걸이에만 사용');
+  need(!(it.infl || []).length, '영향력 아이템에는 사용할 수 없습니다'); need(!it.mods.some(m => m.veiled || !m.id), '베일 모드가 있으면 사용할 수 없습니다');
+  const mul = 1.5 + 0.025 * Math.floor(rnd() * 25); const twin = clone(it); twin.base = it.base;
+  it.mods.forEach((m, i) => { const s = rnd() < 0.5 ? 1 : -1; m.mult = +((m.mult || 1) * mul * s).toFixed(3); twin.mods[i].mult = +((twin.mods[i].mult || 1) * mul * -s).toFixed(3); });
+  it.mirrored = twin.mirrored = true; ctx.twin = twin; ctx.note = '반사: 두 복사본 생성 (다른 하나는 보관함 B)';
+}, { mul: true });
 // Foulborn (3.27+): higher level modifiers more likely (approximation: weight × (1 + 3·(req/85)²))
 const foul = m => 1 + 3 * Math.pow(m.req / 85, 2);
 def('f_aug', 'poe1', '파울본', '파울본 확장의 오브', 'Foulborn Orb of Augmentation', (it) => { notCorrupt(it); need(it.rarity === 'magic' && it.mods.length < 2, '빈 자리가 있는 마법 아이템 필요'); need(addRandom(it, { weightMul: foul }), '추가 불가'); });
@@ -907,19 +916,29 @@ function fmtVal(a, b, dec, f, mult) {
   else v = +v.toFixed(dec);
   return v;
 }
+function flipSign(s) {
+  if (/\+\d/.test(s)) return s.replace(/\+(\d)/g, '-$1');
+  if (/\b(increased|more)\b/.test(s)) return s.replace(/\bincreased\b/g, 'reduced').replace(/\bmore\b/g, 'less');
+  if (/\b(reduced|less)\b/.test(s)) return s.replace(/\breduced\b/g, 'increased').replace(/\bless\b/g, 'more');
+  return s.replace(/(^|[^\d.-])(\d)/, '$1-$2');
+}
 function modText(it, m) {
   if (!m.id) return null; if (m.aspect) return m.aspect;
   const mod = DB[it.game].mods[m.id]; let i = 0;
   let mult = (m.mult || 1) * magnitudeMul(it, m, mod);
   if (qualityApplies(it, mod)) mult *= 1 + it.quality.val / 100;
-  return mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; return fmtVal(R[0], R[1], R[2], f, mult); });
+  const neg = mult < 0; mult = Math.abs(mult);
+  const s = mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; return fmtVal(R[0], R[1], R[2], f, mult); });
+  return neg ? s.split('\n').map(flipSign).join('\n') : s;
 }
 
 function modTextAdv(it, m) {
   if (!m.id) return null; if (m.aspect) return m.aspect;
   const mod = DB[it.game].mods[m.id]; let i = 0; let mult = (m.mult || 1) * magnitudeMul(it, m, mod);
   if (qualityApplies(it, mod)) mult *= 1 + it.quality.val / 100;
-  return mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; const v = fmtVal(R[0], R[1], R[2], f, mult); return R[0] === R[1] ? String(v) : `${v}(${a}-${b})`; });
+  const neg = mult < 0; mult = Math.abs(mult);
+  const s = mod.text.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (s, a, b) => { const R = mod.ranges[i]; const f = m.r[i] != null ? m.r[i] : 0.5; i++; const v = fmtVal(R[0], R[1], R[2], f, mult); return R[0] === R[1] ? String(v) : `${v}(${a}-${b})`; });
+  return neg ? s.split('\n').map(flipSign).join('\n') : s;
 }
 // item properties as the game shows them: base defences / weapon stats with local mods applied, requirements
 function itemProps(it) {
