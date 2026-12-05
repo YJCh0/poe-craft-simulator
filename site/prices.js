@@ -20,6 +20,7 @@ const P1 = { // poe.ninja Covens of Umbra (3.30), 15 Nov 2026 — others marked 
   'Base item': [1, 1], "Gemcutter's Prism": [1.89], 'Orb of Regret': [1.78], 'Ancient Orb': [2.65],
 };
 const P2 = { // timesaver.gg PoE2 price check (Forbidden Rites 0.5.x), 2 Dec 2026 — others marked as estimates
+  "Flesh Catalyst": [4.3], "Neural Catalyst": [4.3], "Carapace Catalyst": [4.3], "Uul-Netol's Catalyst": [4.3], "Xoph's Catalyst": [4.3], "Tul's Catalyst": [4.3], "Esh's Catalyst": [4.3], "Chayula's Catalyst": [4.3], "Reaver Catalyst": [4.3], "Sibilant Catalyst": [4.3], "Skittering Catalyst": [4.3], "Adaptive Catalyst": [4.3], "Necrotic Catalyst": [4.3], // poe2db exchange, 5 Dec 2026 (Esh's 4.33 ex; others assumed similar)
   'Gnawed Rib': [1], 'Preserved Rib': [2.21], 'Ancient Rib': [1339], // poe2db currency exchange, 5 Dec 2026
   'Exalted Orb': [1], 'Divine Orb': [374], 'Chaos Orb': [29.24], 'Greater Chaos Orb': [104], 'Orb of Annulment': [92.33], 'Fracturing Orb': [3298], 'Vaal Orb': [6.32],
   'Orb of Alchemy': [3.94], 'Regal Orb': [2.7], 'Orb of Transmutation': [2.58], 'Orb of Augmentation': [0.78], 'Orb of Chance': [8.08], "Artificer's Orb": [13.25], 'Mirror of Kalandra': [2813938],
@@ -28,7 +29,7 @@ const P2 = { // timesaver.gg PoE2 price check (Forbidden Rites 0.5.x), 2 Dec 202
   "Hinekora's Lock": [3000, 1], "Architect's Orb": [200, 1], 'Base item': [1, 1],
   "Serle's Triumph": [681], "Kolr's Hunt": [374, 1], 'Two-socket base (ilvl 82)': [1122, 1],
   'Omen of Light': [150, 1], 'Omen of Abyssal Echoes': [40, 1], 'Omen of Sinistral Exaltation': [150, 1], 'Omen of Dextral Exaltation': [150, 1], 'Omen of Greater Exaltation': [100, 1],
-  'Omen of Homogenising Exaltation': [50, 1], 'Omen of Catalysing Exaltation': [50, 1], 'Omen of Sinistral Annulment': [100, 1], 'Omen of Dextral Annulment': [100, 1], 'Omen of Greater Annulment': [50, 1],
+  'Omen of Homogenising Exaltation': [50, 1], 'Omen of Catalysing Exaltation': [5.89], 'Omen of Sinistral Annulment': [100, 1], 'Omen of Dextral Annulment': [100, 1], 'Omen of Greater Annulment': [50, 1],
   'Omen of Sinistral Erasure': [80, 1], 'Omen of Dextral Erasure': [80, 1], 'Omen of Whittling': [400, 1], 'Omen of Sinistral Coronation': [20, 1], 'Omen of Dextral Coronation': [20, 1], 'Omen of Homogenising Coronation': [20, 1],
   'Omen of Sinistral Alchemy': [20, 1], 'Omen of Dextral Alchemy': [20, 1], 'Omen of Sinistral Crystallisation': [400, 1], 'Omen of Dextral Crystallisation': [400, 1],
   'Omen of Sinistral Necromancy': [50, 1], 'Omen of Dextral Necromancy': [50, 1], 'Omen of the Sovereign': [30, 1], 'Omen of the Liege': [30, 1], 'Omen of the Blackblooded': [30, 1],

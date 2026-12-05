@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.5.4';
+const DATA_VER = '1.6.0';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -577,6 +577,7 @@ $('evGo').onclick = async () => {
     <p class="note">${esc(t('evMed', { a: P.fmt(g, r.median), b: P.fmt(g, r.p90) }))}${r.mode === 'policy' ? ' · ' + esc(t('evSucc', { p: pct(r.okRate) })) : ''}</p>
     <div class="scroll"><table><tr><th>${esc(t('evCol'))}</th><th class="n">${esc(t('evAvg'))}</th><th class="n">${esc(t('evUnit'))}</th><th class="n">${esc(t('evSub'))}</th></tr>
     ${r.rows.map(x => `<tr><td>${ic(x.k)}${esc(x.k)}${x.est ? ' <span class="est">*</span>' : ''}<div class="bar"><i style="width:${(x.sub / max * 100).toFixed(1)}%"></i></div></td><td class="n">${x.avg < 10 ? x.avg.toFixed(2) : Math.round(x.avg).toLocaleString()}</td><td class="n">${esc(P.fmt(g, x.unit))}</td><td class="n">${esc(P.fmt(g, x.sub))}</td></tr>`).join('')}</table></div>
+    ${(r.methods || []).length ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('evMethods'))}</h3><div class="scroll"><table><tr><th>${esc(t('evMethodCol'))}</th><th class="n">${esc(t('evMethodN'))}</th><th class="n">${esc(t('evSub'))}</th></tr>${r.methods.map(m => `<tr><td>${esc(t('m_' + m.k) || m.k)}</td><td class="n">${m.n < 10 ? m.n.toFixed(1) : Math.round(m.n).toLocaleString()}</td><td class="n">${esc(P.fmt(g, m.cost))}</td></tr>`).join('')}</table></div>` : ''}
     <p class="note">${esc(r.mode === 'policy' ? t('evPolicyNote', { n: r.maxSteps }) : t('evSpamNote', { p: pct(r.p), n: r.trials.toLocaleString() }))}</p>
     <h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartCdf'))}</h3><div class="fig" style="min-height:220px"><svg id="cdfSvg"></svg></div>
     ${r.mode === 'policy' ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartHist'))}</h3><div id="histBox"></div>` : ''}`;

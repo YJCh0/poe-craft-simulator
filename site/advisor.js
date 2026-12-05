@@ -70,6 +70,14 @@ function candidates(it, targets, S) {
   const push = c => c && out.push(c);
   if (g === 'poe1') {
     ['trans', 'alt', 'aug', 'regal', 'alch', 'chaos', 'exalt', 'annul', 'scour', 'f_aug', 'f_regal', 'f_exalt', 'vchaos', 'fracture'].forEach(id => push(actCand(id)));
+    // Veiled Exalted, Eldritch orbs (side chosen by the dominant eldritch implicit), conqueror/Shaper/Elder Exalts for the item's influences
+    ['vexalt', 'eld_chaos', 'eld_exalt', 'eld_annul'].forEach(id => push(actCand(id)));
+    if (!(it.infl || []).length) for (const tag of d.infl[it.base.cls] || []) {
+      const k = tag.split('_').pop(); if (need.some(t => d.modList.some(m => famKey(m) === t.key && m.sw.some(([tg, w]) => tg === tag && w > 0)))) push(actCand('inf_' + k));
+    }
+    // Harvest beasts: add a suffix and remove a random prefix (or the reverse)
+    for (const id of ['beast_lynx', 'beast_wolf']) { const a = C.A[id]; if (!a) continue; const beasts = a.beasts || [];
+      out.push(mk(id, a.en, 4, w => a.run(w, {}), { kind: 'beast', actId: id, consume: beasts.map(b => [b, 1]), labelEn: `${a.en} (${beasts.join(', ')})`, labelKo: `야수: ${a.ko}` })); }
     // essences whose guaranteed mod is one of the needed families (best tier per family)
     const cls = it.base.cls; const best = {};
     for (const e of d.ess) { const mid = e[3][cls]; const mod = mid && d.mods[mid]; if (!mod) continue; const k = famKey(mod); if (!need.some(t => t.key === k)) continue; if (!best[k] || e[1] > best[k][1]) best[k] = e; }
@@ -83,6 +91,29 @@ function candidates(it, targets, S) {
     const seen = new Set();
     for (const o of bo.slice().sort((a, b) => b.mod.req - a.mod.req)) { const k = famKey(o.mod); const tg = need.find(t => t.key === k); if (!tg || seen.has(k)) continue; if (o.mod.req > it.ilvl) continue;
       /* skip if even a perfect bench roll misses the target tier */ { const eq = equivTier(it, o.mod, { r: [1] }); if (eq && eq.t > (tg.tmax != null ? tg.tmax : S.tmax)) continue; } seen.add(k); out.push(mk('bench:' + o.mod.id, `Bench: ${o.mod.text.replace(/\n/g, ' / ')}`, 1, w => C.benchCraft(w, o.mod.id), { kind: 'bench', mid: o.mod.id, note: o.cost, consume: root.Prices ? root.Prices.parseCost(o.cost) : [], labelKo: `벤치 제작: ${o.mod.text.replace(/\n/g, ' / ')}` })); }
+    // metacraft: lock the side whose mods are all finished targets, then reroll the other side
+    // (Chaos, Scouring, or a Horticrafting reforge with a needed tag). The lock is a crafted mod on the other side,
+    // so it needs a free slot there and no other crafted mod; it is rerolled away with that side.
+    if (it.rarity === 'rare' && need.length && !it.mods.some(m => m.crafted)) {
+      const met = metSet(it, targets, S.tmax); const P = root.Prices;
+      for (const side of ['p', 's']) {
+        const other = side === 'p' ? 's' : 'p';
+        const mine = it.mods.filter(m => m.side === side && m.id && !m.frac);
+        if (!mine.length || mine.some(m => !met.has(famKey(d.mods[m.id])))) continue;   // junk on this side: a lock would keep it
+        if (!need.some(t => t.key.endsWith('|' + other))) continue;                     // nothing left to find on the other side
+        if (it.mods.filter(m => m.side === other).length >= C.maxAff(it, other)) continue; // no room for the lock craft
+        const word = side === 'p' ? 'Prefix' : 'Suffix', n = mine.length;
+        const re = n <= 2 ? new RegExp('^' + n + ' ' + word + ' Modifiers? cannot be changed', 'i') : new RegExp('^' + word + ' Modifiers cannot be changed', 'i');
+        const lk = C.benchOptions(it).find(o => re.test(o.mod.text)); if (!lk) continue;
+        const lockCost = P ? P.parseCost(lk.cost) : [];
+        const otherTags = new Set(); for (const t of need) if (t.key.endsWith('|' + other)) { const m = d.modList.find(x => famKey(x) === t.key); if (m) m.itags.forEach(x => otherTags.add(x)); }
+        const sideKo = side === 'p' ? '접두사' : '접미사', sideEn = side === 'p' ? 'prefixes' : 'suffixes';
+        const add = (id, en, ko, run, consume) => out.push(mk('lock' + side + ':' + id, `Lock ${sideEn} + ${en}`, 6, w => { C.benchCraft(w, lk.mod.id); run(w); }, { kind: 'lock', consume: [...lockCost, ...consume], labelEn: `Bench: lock ${sideEn} (${lk.cost}) + ${en}`, labelKo: `제작대: ${sideKo} 고정 (${lk.cost}) + ${ko}` }));
+        add('chaos', 'Chaos Orb', '카오스 오브', w => C.A.chaos.run(w, {}), [['Chaos Orb', 1]]);
+        add('scour', 'Orb of Scouring', '정제의 오브', w => C.A.scour.run(w, {}), [['Orb of Scouring', 1]]);
+        for (const [t, ko] of C.HARVEST_TAGS) if (otherTags.has(t)) add('hv:' + t, `Horticrafting reforge (${t})`, `하베스트 ${ko} 재련`, w => C.harvestReforge(w, t), C.harvestCost('tag', t));
+      }
+    }
     // removing a bench craft only helps when it blocks a slot a target needs
     if (it.mods.some(m => m.crafted && !metSet(it, targets, S.tmax).has(famKey(d.mods[m.id])))) push(actCand('bench_rm'));
   } else {
@@ -102,6 +133,17 @@ function candidates(it, targets, S) {
     push(actCand('p2_annul')); push(actCand('p2_chaos', ['whittling']));
     if (it.mods.some(m => m.desec)) push(actCand('p2_annul', ['light']));
     push(actCand('p2_fracture'));
+    // Breach catalysts on jewellery: build quality of a needed tag, then Exalt with Omen of Catalysing Exaltation
+    if (['Ring', 'Amulet'].includes(it.base.cls) && it.rarity === 'rare' && it.mods.length < C.maxTotal(it)) {
+      const tagsNeeded = new Set(); for (const t of need) { const m = d.modList.find(x => famKey(x) === t.key && (x.dom === 'i' || x.dom === 's')); if (m) m.itags.forEach(x => tagsNeeded.add(x)); }
+      const cap = C.qualityCap(it);
+      for (const [n, ko, tag] of C.CATA) {
+        if (!tagsNeeded.has(tag)) continue;
+        const have = it.quality && it.quality.tag === tag ? it.quality.val : 0; const k = Math.max(0, cap - have);
+        out.push(mk('cata:' + tag, `${n} Catalyst ×${k} + Catalysing Exaltation`, 5, w => { w.quality = { tag, val: cap }; C.A.p2_exalt.run(w, { omens: new Set(['cata_exalt']) }); },
+          { kind: 'cata', consume: [...(k ? [[n + ' Catalyst', k]] : []), ['Omen of Catalysing Exaltation', 1], ['Exalted Orb', 1]], labelEn: `${n} Catalyst ×${k} (${cap}% quality) + Exalted Orb with Omen of Catalysing Exaltation`, labelKo: `${ko} 촉매 ×${k} (품질 ${cap}%) + 엑잘티드 + 촉매화 승격 징조` }));
+      }
+    }
     // essences / alloys that hit a needed family
     for (const a of Object.values(C.A)) {
       if (a.game !== 'poe2' || !a.essSpec) continue;

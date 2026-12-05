@@ -130,7 +130,7 @@ function groupsOn(it) { const s = new Set(); for (const m of it.mods) if (m.id) 
 function craftedCount(it) { return it.mods.filter(m => m.crafted).length; }
 function hasMeta(it, re) { return it.mods.some(m => m.crafted && m.id && re.test(M(it, m).text || '')); }
 const META = {
-  pfxLock: /^Prefixes Cannot Be Changed/i, sfxLock: /^Suffixes Cannot Be Changed/i,
+  pfxLock: /^(Prefixes Cannot Be Changed|Prefix Modifiers cannot be changed)/i, sfxLock: /^(Suffixes Cannot Be Changed|Suffix Modifiers cannot be changed)/i,
   noAtk: /Cannot roll Attack Modifiers/i, noCast: /Cannot roll Caster Modifiers/i, three: /Can have up to 3 Crafted Modifiers/i,
   nPfx: /^(\d) Prefix Modifiers? cannot be changed/i, nSfx: /^(\d) Suffix Modifiers? cannot be changed/i,
 };
@@ -140,7 +140,7 @@ function protectedSet(it) {
   if (it.game !== 'poe1') return p;
   if (hasMeta(it, META.pfxLock)) it.mods.forEach((m, i) => { if (m.side === 'p') p.add(i); });
   if (hasMeta(it, META.sfxLock)) it.mods.forEach((m, i) => { if (m.side === 's') p.add(i); });
-  it.mods.forEach((m, i) => { if (m.locked) p.add(i); });
+  if (hasMeta(it, META.nPfx) || hasMeta(it, META.nSfx)) it.mods.forEach((m, i) => { if (m.locked) p.add(i); });
   return p;
 }
 
@@ -212,7 +212,8 @@ function rareCount(it) {
   if (isJewel(it)) return wpick([[3, 13], [4, 7]], x => x[1])[0];
   return wpick([[4, 8], [5, 3], [6, 1]], x => x[1])[0];
 }
-function keepOnReforge(it) { const prot = protectedSet(it); return it.mods.filter((m, i) => m.frac || prot.has(i) || (m.crafted && (prot.size > 0))); }
+function keepOnReforge(it) { const prot = protectedSet(it); const kept = it.mods.filter((m, i) => m.frac || prot.has(i)); kept.forEach(m => delete m.locked); return kept; }
+function noLocks(it) { need(!hasMeta(it, META.pfxLock) && !hasMeta(it, META.sfxLock) && !hasMeta(it, META.nPfx) && !hasMeta(it, META.nSfx), '접두사/접미사 고정 메타 제작이 있으면 사용할 수 없습니다'); }
 function fillRare(it, n, opts = {}) {
   let guard = 0;
   while (it.mods.length < n && guard++ < 20) { if (!addRandom(it, opts)) break; }
@@ -251,16 +252,16 @@ function def(id, game, cat, ko, en, run, extra = {}) { A[id] = Object.assign({ i
 
 // ===== PoE1 basic =====
 def('trans', 'poe1', '기본', '변환의 오브', 'Orb of Transmutation', (it) => { notCorrupt(it); need(it.rarity === 'normal', '일반 아이템에만 사용'); it.rarity = 'magic'; it.mods = it.mods.filter(m => m.frac); rollMagic(it); });
-def('alt', 'poe1', '기본', '변화의 오브', 'Orb of Alteration', (it) => { notCorrupt(it); need(it.rarity === 'magic', '마법 아이템에만 사용'); it.mods = it.mods.filter(m => m.frac); rollMagic(it); }, { spam: true });
+def('alt', 'poe1', '기본', '변화의 오브', 'Orb of Alteration', (it) => { notCorrupt(it); need(it.rarity === 'magic', '마법 아이템에만 사용'); it.mods = keepOnReforge(it); rollMagic(it); }, { spam: true });
 def('aug', 'poe1', '기본', '확장의 오브', 'Orb of Augmentation', (it) => { notCorrupt(it); need(it.rarity === 'magic', '마법 아이템에만 사용'); need(it.mods.length < 2, '빈 자리가 없습니다'); need(addRandom(it), '추가 가능한 모드 없음'); });
 def('regal', 'poe1', '기본', '제왕의 오브', 'Regal Orb', (it) => { notCorrupt(it); need(it.rarity === 'magic', '마법 아이템에만 사용'); it.rarity = 'rare'; addRandom(it); });
 def('alch', 'poe1', '기본', '연금술의 오브', 'Orb of Alchemy', (it) => { notCorrupt(it); need(it.rarity === 'normal', '일반 아이템에만 사용'); it.rarity = 'rare'; fillRare(it, rareCount(it)); });
-def('chaos', 'poe1', '기본', '카오스 오브', 'Chaos Orb', (it) => { notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용'); it.mods = it.mods.filter(m => m.frac); fillRare(it, rareCount(it)); }, { spam: true });
+def('chaos', 'poe1', '기본', '카오스 오브', 'Chaos Orb', (it) => { notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용'); it.mods = keepOnReforge(it); fillRare(it, Math.max(rareCount(it), it.mods.length)); }, { spam: true });
 def('exalt', 'poe1', '기본', '엑잘티드 오브', 'Exalted Orb', (it) => { notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용'); need(addRandom(it), '빈 자리/추가 가능한 모드 없음'); });
 def('annul', 'poe1', '기본', '소멸의 오브', 'Orb of Annulment', (it) => { notCorrupt(it); need(it.rarity !== 'normal', '모드가 없습니다'); const c = removable(it); need(c.length, '제거 가능한 모드 없음'); removeIdx(it, pick(c).i); });
 def('scour', 'poe1', '기본', '정제의 오브', 'Orb of Scouring', (it) => {
   notCorrupt(it); const prot = protectedSet(it);
-  it.mods = it.mods.filter((m, i) => m.frac || prot.has(i) || (m.crafted && prot.size && (META.pfxLock.test(M(it, m).text) || META.sfxLock.test(M(it, m).text))));
+  it.mods = it.mods.filter((m, i) => m.frac || prot.has(i)); it.mods.forEach(m => delete m.locked);
   if (!it.mods.length || it.mods.every(m => m.frac)) it.rarity = 'normal';
 });
 def('divine', 'poe1', '기본', '신성한 오브', 'Divine Orb', (it) => { notCorrupt(it); need(it.mods.length, '모드가 없습니다'); for (const m of it.mods) if (!m.frac) m.r = rollFracs(M(it, m)); });
@@ -300,7 +301,7 @@ function applyPoe1Essence(it, ess) {
   notCorrupt(it);
   need(it.rarity === 'normal' || it.rarity === 'rare', '일반 또는 희귀 아이템에 사용');
   const mid = poe1EssenceMod(it, ess); need(mid && DB.poe1.mods[mid], '이 아이템 종류에는 사용할 수 없는 정수');
-  const keep = it.rarity === 'rare' ? it.mods.filter(m => m.frac) : it.mods.filter(m => m.frac);
+  noLocks(it); const keep = it.mods.filter(m => m.frac);
   it.mods = keep; it.rarity = 'rare';
   const mod = DB.poe1.mods[mid];
   need(!groupsOn(it).has(mod.groups[0]), '분열된 모드와 그룹이 겹침');
@@ -322,7 +323,7 @@ function applyFossils(it, fossils) {
   notCorrupt(it); need(fossils.length, '화석을 선택하세요'); need(fossils.length <= 4, '최대 4개');
   need(it.rarity === 'normal' || it.rarity === 'rare', '일반 또는 희귀 아이템에 사용');
   const added = new Set(fossils.flatMap(f => f.a));
-  const lucky = fossils.some(f => f.lucky);
+  const lucky = fossils.some(f => f.lucky); noLocks(it);
   it.mods = it.mods.filter(m => m.frac); it.rarity = 'rare';
   for (const f of fossils) for (const fm of f.f) { const mod = DB.poe1.mods[fm]; if (mod && !groupsOn(it).has(mod.groups[0])) addMod(it, mod, { lucky }); }
   const opts = { doms: ['i', 'd'], weightMul: fossilWeightFn(fossils), filter: m => m.dom !== 'd' || added.has(m.id), extra: { lucky } };
@@ -347,7 +348,7 @@ function harvestCost(kind, a, b) {
 }
 function harvestReforge(it, tag) {
   notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용');
-  it.mods = it.mods.filter(m => m.frac);
+  it.mods = keepOnReforge(it);
   if (!it.mods.some(m => m.id && M(it, m).itags.includes(tag))) need(addRandom(it, { filter: m => m.itags.includes(tag) }), '해당 태그 모드가 이 베이스에 없음');
   fillRare(it, Math.max(rareCount(it), it.mods.length));
 }
@@ -355,7 +356,7 @@ function harvestReforge(it, tag) {
 function harvestSame(it, more) {
   notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용');
   const types = new Set(it.mods.filter(m => m.id).map(m => M(it, m).type));
-  it.mods = it.mods.filter(m => m.frac);
+  it.mods = keepOnReforge(it);
   fillRare(it, Math.max(rareCount(it), it.mods.length), { weightMul: m => types.has(m.type) ? (more ? 10 : 0.1) : 1 });
 }
 function harvestKeep(it, side) {
@@ -414,7 +415,7 @@ function harvestDmg(it, from, to) {
 function veilAdd(it, side) { it.mods.push({ id: null, side, veiled: true, r: [] }); }
 def('vchaos', 'poe1', '베일', '베일드 카오스 오브', 'Veiled Chaos Orb', (it) => {
   notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용');
-  it.mods = it.mods.filter(m => m.frac);
+  it.mods = keepOnReforge(it);
   const side = sideCount(it, 'p') >= 3 ? 's' : sideCount(it, 's') >= 3 ? 'p' : (rnd() < 0.5 ? 'p' : 's');
   veilAdd(it, side); fillRare(it, rareCount(it));
 });

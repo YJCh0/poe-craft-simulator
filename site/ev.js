@@ -2,6 +2,14 @@
 (function (root) {
 'use strict';
 const C = root.Craft, A = root.Advisor;
+// which kind of crafting a move is, for the "methods used" breakdown
+function methodOf(c) {
+  if (c.kind && c.kind !== 'action') return { ess: 'essence', fos: 'fossil', hv: 'harvest', bench: 'bench', lock: 'lock', beast: 'beast', cata: 'catalyst' }[c.kind] || c.kind;
+  const id = c.actId || c.id || '';
+  if (/^p2_bone_/.test(id)) return 'bone'; if (/^p2_ess|^p2_.*alloy/i.test(id) || c.essSpec) return 'essence'; if (/^eld_|^conflict/.test(id)) return 'eldritch';
+  if (/^v(chaos|exalt)/.test(id)) return 'veiled'; if (/^inf_/.test(id)) return 'influence'; if (/^f_/.test(id)) return 'foulborn'; if (id === 'restart') return 'restart';
+  return (c.omens && c.omens.length) ? 'omen' : 'currency';
+}
 function addTo(spent, consume, mult = 1) { for (const [k, q] of consume) spent[k] = (spent[k] || 0) + q * mult; }
 function costOf(game, spent) { let v = 0; for (const k in spent) v += spent[k] * root.Prices.price(game, k); return v; }
 function quant(arr, q) { if (!arr.length) return 0; const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
@@ -53,7 +61,7 @@ async function policy(item, targets, opts = {}) {
     return costOf(w.game, spent) + (fbCost != null ? fbCost : 50 * root.Prices.divine(w.game));
   };
   for (let r = 0; r < runs; r++) {
-    const w = C.clone(item); w.base = item.base; const spent = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null; const curve = opts.curve ? [0] : null;
+    const w = C.clone(item); w.base = item.base; const spent = {}; const meth = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null; const curve = opts.curve ? [0] : null;
     for (; steps < maxSteps; steps++) {
       if (A.metSet(w, targets, tmax).size === targets.length) { ok = true; break; }
       // hidden mods (veiled / desecrated) are revealed by picking the best option for the targets
@@ -90,14 +98,15 @@ async function policy(item, targets, opts = {}) {
       }
       if (c === STOP) { stopped = true; break; }
       if (!applied) break;
+      { const mk = methodOf(c); const mm = meth[mk] = meth[mk] || { n: 0, cost: 0 }; mm.n++; mm.cost += costOf(item.game, Object.fromEntries((c.consume || []).map(([k, q]) => [k, q]))); }
       addTo(spent, c.consume || []); if (trace) trace.push(opts.traceLabel ? opts.traceLabel(c) : (c.labelEn || c.label)); if (curve) curve.push(costOf(item.game, spent));
       await yieldNow((r + steps / maxSteps) / runs);
     }
     if (!opts.ownItem) addTo(spent, [['Base item', 1]]); // a start item the player already owns costs nothing
     // rare targets: a run that runs out of steps finishes with the cheapest repeat method (expected cost = cost per try / p)
     let viaLoop = false;
-    if (!ok && opts.fallback && opts.fallback.p > 0) { addTo(spent, opts.fallback.consume, 1 / opts.fallback.p); ok = true; viaLoop = true; if (trace) trace.push(`${opts.fallback.label} (expected ${Math.round(1 / opts.fallback.p)} tries)`); }
-    const rec = { ok, viaLoop, stopped, spent, steps, trace, curve, total: costOf(item.game, spent), final: (opts.debug || opts.keepFinal) ? w : undefined };
+    if (!ok && opts.fallback && opts.fallback.p > 0) { addTo(spent, opts.fallback.consume, 1 / opts.fallback.p); ok = true; viaLoop = true; { const mm = meth.loop = meth.loop || { n: 0, cost: 0 }; mm.n += 1 / opts.fallback.p; mm.cost += costOf(item.game, Object.fromEntries(opts.fallback.consume.map(([k, q]) => [k, q / opts.fallback.p]))); } if (trace) trace.push(`${opts.fallback.label} (expected ${Math.round(1 / opts.fallback.p)} tries)`); }
+    const rec = { ok, viaLoop, stopped, spent, meth, steps, trace, curve, total: costOf(item.game, spent), final: (opts.debug || opts.keepFinal) ? w : undefined };
     out.push(rec);
     if (opts.onRun) { opts.onRun(rec, r, runs); await new Promise(res => setTimeout(res, 0)); lastYield = performance.now(); } // live view of each finished run
   }
@@ -134,10 +143,12 @@ function summarize(game, out, mode, extra) {
   const sum = {}; ok.forEach(o => addTo(sum, Object.entries(o.spent)));
   const rows = Object.keys(sum).map(k => ({ k, avg: sum[k] / ok.length, unit: root.Prices.price(game, k), est: root.Prices.isEst(game, k) }));
   rows.forEach(r => r.sub = r.avg * r.unit); rows.sort((a, b) => b.sub - a.sub);
+  const methods = {}; ok.forEach(o => { for (const k in (o.meth || {})) { const m = methods[k] = methods[k] || { k, n: 0, cost: 0 }; m.n += o.meth[k].n; m.cost += o.meth[k].cost; } });
+  const mlist = Object.values(methods).map(m => ({ k: m.k, n: m.n / ok.length, cost: m.cost / ok.length })).sort((a, b) => b.cost - a.cost);
   const totals = ok.map(o => costOf(game, o.spent));
   // expected cost per finished item: everything spent by every run (failed runs too) divided by the successes
   const spentAll = out.reduce((a, o) => a + costOf(game, o.spent), 0);
-  return Object.assign({ mode, ok: 1, okRate, rows, totals, total: spentAll / ok.length, okOnly: totals.reduce((a, b) => a + b, 0) / totals.length, median: quant(totals, 0.5), p90: quant(totals, 0.9), steps: ok.reduce((a, o) => a + o.steps, 0) / ok.length }, extra);
+  return Object.assign({ mode, ok: 1, okRate, rows, methods: mlist, totals, total: spentAll / ok.length, okOnly: totals.reduce((a, b) => a + b, 0) / totals.length, median: quant(totals, 0.5), p90: quant(totals, 0.9), steps: ok.reduce((a, o) => a + o.steps, 0) / ok.length }, extra);
 }
 
 // Chance that one attempt meets every target. When no simulated try hits (very rare targets), estimate it as the product
