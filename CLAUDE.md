@@ -32,6 +32,8 @@ python3 tools/ui/ui5.py                          # browser: run the EV panel (ne
 cd desktop && npm install && npm start           # desktop app
 ```
 
+The owner works on Windows. In Git Bash these commands work as written except `python3`, which is `py` (or `python`) on Windows. Playwright for the UI tests: `py -m pip install playwright && py -m playwright install chromium`.
+
 Check every change: `node --check` the edited files, run a quick Node check of the engine/AI path you touched, and a Playwright pass for UI changes (look at the screenshot). For AI changes, count how often the policy actually picks the new move (`trace: true, traceLabel, onRun`) — a move that is listed but never chosen usually means a scoring bug (example: bones were scored with the hidden mod as an empty slot until 1.5.4).
 
 ## Releasing
