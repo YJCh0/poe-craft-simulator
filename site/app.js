@@ -28,12 +28,12 @@ function applyStatic() {
   $('aiAvail').textContent = SAMPLE ? t('aiOk') : t('aiNo');
   $('rolesT').checked = SHOW_ROLES;
 }
-$('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
+$('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fillPoolSrc(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
 
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.5.0';
+const DATA_VER = '1.5.1';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -56,7 +56,7 @@ function setGame(g) {
   fillClasses(); const d = C.DB[g]; $('cls').value = d.byCls['Body Armour'] ? 'Body Armour' : Object.keys(d.byCls)[0];
   $('ilvl').value = g === 'poe1' ? 86 : 82;
   if (typeof SIM !== 'undefined') { SIM.runs = []; SIM.res = null; ['simK1', 'simK2', 'simK3'].forEach(k => { $(k).textContent = '—'; $(k + 's').textContent = ''; }); $('simNote').textContent = ''; $('simMeta').textContent = ''; }
-  fillBases(); renderInfl(); renderOmens(); newItem(); renderCats(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); $('evOut').innerHTML = ''; if (typeof SIM !== 'undefined') drawSim();
+  fillPoolSrc(); fillBases(); renderInfl(); renderOmens(); newItem(); renderCats(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); $('evOut').innerHTML = ''; if (typeof SIM !== 'undefined') drawSim();
   autoUpdate(g);
 }
 function fillBases() {
@@ -166,6 +166,15 @@ addEventListener('keydown', e => { if (e.key === 'Alt' && !altHeld && !S.adv) { 
 addEventListener('keyup', e => { if (e.key === 'Alt' && altHeld) { altHeld = false; S.adv = false; render(); } });
 addEventListener('blur', () => { if (altHeld) { altHeld = false; S.adv = false; render(); } });
 function setMsg(s, cls) { $('msg').textContent = s; $('msg').className = 'msg ' + (cls || ''); }
+// result popup: the item card is often off screen while the currency panel is in view, so show what changed where the player is looking
+function toast(label, ok) {
+  const it = S.item, el = $('toast'); if (!el || !it) return;
+  const mods = it.mods.filter(m => m.id).map(m => { const tx = C.modText(it, m).split('\n')[0]; return `<li class="${m.side}">${esc(tx)}</li>`; }).join('');
+  el.className = 'toast show ' + (ok ? 'ok' : 'err') + ' r-' + it.rarity;
+  el.innerHTML = ok ? `<b>${esc(label)}</b><div class="tn">${esc(it.base.name)}</div>${mods ? `<ul>${mods}</ul>` : `<div class="tn">${esc(t('noMods'))}</div>`}` : `<b>${esc(label)}</b>`;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { el.className = 'toast'; }, ok ? 3200 : 2600);
+  if (ok) { const st = document.querySelector('.tipstage'); if (st) { st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash'); } }
+}
 function addLog(s, err) { S.log.unshift({ s, err }); S.log = S.log.slice(0, 200); $('log').innerHTML = S.log.map(x => `<div class="${x.err ? 'e' : ''}">${esc(x.s)}</div>`).join(''); }
 function renderCnt() {
   const g = S.game; const ent = Object.entries(S.used).sort((a, b) => b[1] * P.price(g, b[0]) - a[1] * P.price(g, a[0]));
@@ -180,7 +189,7 @@ function apply(label, fn, opts = {}) {
   const it = S.item; const before = C.clone(it); before.base = it.base; const seed = C.getSeed();
   const ctx = { omens: S.omens, imprint: S.imprint, slot: S.slot };
   const work = C.clone(it); work.base = it.base;
-  try { fn(work, ctx); } catch (e) { C.setSeed(seed); if (e instanceof C.CraftErr) { const m = tr(e.message); setMsg(m, 'err'); addLog(`${label}: ${m}`, true); return false; } throw e; }
+  try { fn(work, ctx); } catch (e) { C.setSeed(seed); if (e instanceof C.CraftErr) { const m = tr(e.message); setMsg(m, 'err'); addLog(`${label}: ${m}`, true); toast(`${label}: ${m}`, false); return false; } throw e; }
   if (ctx.replace) { Object.assign(work, ctx.replace); work.base = ctx.replace.base || it.base; }
   if (S.lock && !opts.noLock) { const after = C.getSeed(); C.setSeed(seed); S.lockPreview = { label, work, ctx, after, consume: opts.consume }; showForesee(); return false; }
   commit(label, work, ctx, before, opts.consume); return true;
@@ -195,7 +204,7 @@ function commit(label, work, ctx, before, consume) {
   om.forEach(o => { const k = omenKey(o); S.used[k] = (S.used[k] || 0) + 1; });
   S.lock = !!ctx.setLock;
   const note = ctx.note ? tr(ctx.note) : '';
-  setMsg(note || t('used', { x: label }), ctx.destroy ? 'err' : 'ok'); addLog(label + (note ? ' → ' + note : '')); renderOmens(); render(); renderSlot(); if (['신성모독', '베일', '야수'].includes(S.cat)) renderCats();
+  setMsg(note || t('used', { x: label }), ctx.destroy ? 'err' : 'ok'); addLog(label + (note ? ' → ' + note : '')); renderOmens(); render(); renderSlot(); toast(note ? `${label}: ${note}` : t('used', { x: label }), true); if (['신성모독', '베일', '야수'].includes(S.cat)) renderCats();
 }
 function showForesee() {
   const p = S.lockPreview;
@@ -369,19 +378,60 @@ $('omens').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) retu
 
 // ---------- pool ----------
 const POOL_OPEN = new Set();
+// other mod sources, listed like poedb does: they do not come from ordinary currency rolls
+function poolSources(g) { return g === 'poe1' ? ['nat', 'infl', 'ess', 'bench', 'veil', 'eldX', 'eldE'] : ['nat', 'desec']; }
+function fillPoolSrc() { const v = $('poolSrc').value; $('poolSrc').innerHTML = poolSources(S.game).map(k => `<option value="${k}">${esc(t('src_' + k))}</option>`).join(''); $('poolSrc').value = poolSources(S.game).includes(v) ? v : 'nat'; }
+function specialMods(src) {
+  const it = S.item, g = S.game, d = C.DB[g], tags = C.itemTags(it), out = [];
+  const side = (list) => { const tot = { p: 0, s: 0 }; list.forEach(e => { if (tot[e.m.gen] != null) tot[e.m.gen] += e.w; }); return tot; };
+  if (src === 'infl') {
+    const nat = new Set(C.pool(it, { ignoreCap: true, ignoreGroups: true }).map(e => e.m.id));
+    for (const k of Object.keys(C.INFL_NAMES)) {
+      const p = C.pool(C.newItem(g, it.base.name, it.ilvl, [k]), { ignoreCap: true, ignoreGroups: true }); const tot = side(p);
+      for (const e of p) if (!nat.has(e.m.id)) out.push({ m: e.m, w: e.w, pct: tot[e.m.gen] ? e.w / tot[e.m.gen] * 100 : null, src: C.INFL_NAMES[k] });
+    }
+  } else if (src === 'ess') {
+    const cls = it.base.cls; const seen = new Set();
+    for (const e of d.ess || []) { const mid = e[3] && e[3][cls]; const m = mid && d.mods[mid]; if (!m || seen.has(mid)) continue; seen.add(mid); out.push({ m, src: e[0] }); }
+  } else if (src === 'bench') {
+    for (const o of C.benchOptions(it)) out.push({ m: o.mod, src: o.cost });
+  } else {
+    const dom = { veil: 'u', eldX: 'X', eldE: 'E', desec: 'D' }[src]; const list = [];
+    for (const m of d.modList) { if (m.dom !== dom) continue; const w = C.baseWeight(m, tags); if (w > 0 && (m.req || 0) <= it.ilvl) list.push({ m, w }); }
+    const tot = side(list); list.forEach(e => out.push({ m: e.m, w: e.w, pct: tot[e.m.gen] ? e.w / tot[e.m.gen] * 100 : null, src: '' }));
+  }
+  return out;
+}
+function renderPoolSpecial(src) {
+  const it = S.item, q = $('poolQ').value.trim().toLowerCase(), sideSel = $('poolSide').value || 'all', all = $('poolAll').checked;
+  const fmtP = v => v == null ? '—' : v >= 10 ? v.toFixed(1) + '%' : v >= 0.1 ? v.toFixed(2) + '%' : v > 0 ? v.toPrecision(2) + '%' : '0%';
+  let list = specialMods(src).filter(e => (sideSel === 'all' || e.m.gen === sideSel) && (!q || e.m.text.toLowerCase().includes(q) || (e.m.name || '').toLowerCase().includes(q) || String(e.src).toLowerCase().includes(q)));
+  const fam = {}; for (const e of list) { const k = e.m.type + '|' + e.m.gen; (fam[k] = fam[k] || { key: k, gen: e.m.gen, items: [], srcs: new Set(), pct: 0 }).items.push(e); if (e.src) fam[k].srcs.add(e.src); if (e.pct) fam[k].pct += e.pct; }
+  const fams = Object.values(fam).sort((x, y) => (y.pct - x.pct) || x.key.localeCompare(y.key));
+  $('poolNote').textContent = t('poolNoteSrc', { n: fams.length, m: list.length, s: t('src_' + src) }) + ' ' + t('srcHow_' + src);
+  const sideTag = gen => gen === 'p' || gen === 's' ? `<span class="tg ${gen}" style="font-size:10px;padding:0 4px;border-radius:3px;color:#000">${esc(gen === 'p' ? t('pfx') : t('sfx'))}</span> ` : '';
+  $('poolT').innerHTML = `<tr><th></th><th>${esc(t('modTop'))}</th><th>${esc(t('srcCol'))}</th><th class="n">${esc(src === 'infl' || src === 'veil' || src.startsWith('eld') || src === 'desec' ? t('chanceSide') : '')}</th><th class="n">${esc(t('tiers'))}</th></tr>` + fams.slice(0, 200).map(f => {
+    const items = f.items.slice().sort((x, y) => (y.m.req || 0) - (x.m.req || 0)); const top = items[0].m; const on = S.targets.some(x => x.key === f.key); const open = all || POOL_OPEN.has('S:' + f.key);
+    const srcs = [...f.srcs]; const srcTxt = srcs.length > 2 ? srcs.slice(0, 2).join(', ') + ` +${srcs.length - 2}` : srcs.join(', ');
+    let h = `<tr class="fam" data-f="S:${esc(f.key)}"><td><button class="chip ${on ? 'on' : ''}" data-t="${esc(f.key)}" data-l="${esc(top.text.split('\n')[0])}" aria-label="${esc(t('addTarget'))}">☆</button></td><td><span class="caret">${open ? '▾' : '▸'}</span> ${sideTag(f.gen)}${esc(top.text.replace(/\n/g, ' / '))}</td><td class="note" style="margin:0">${esc(srcTxt)}</td><td class="n">${f.pct ? fmtP(f.pct) : '—'}</td><td class="n">${items.length}</td></tr>`;
+    if (open) h += `<tr class="det"><td></td><td colspan="4"><table class="tiers"><tr><th>${esc(t('detName'))}</th><th class="n">${esc(t('detLevel'))}</th><th>${esc(t('detValue'))}</th><th>${esc(t('srcCol'))}</th><th class="n">${esc(t('chanceSide'))}</th></tr>` + items.map(e => `<tr class="${it.ilvl < (e.m.req || 0) ? 'lock' : ''}"><td>${esc(e.m.name || '—')}</td><td class="n">${e.m.req || 0}</td><td>${esc(e.m.text).replace(/\n/g, '<br>')}</td><td>${esc(String(e.src || ''))}</td><td class="n">${fmtP(e.pct)}</td></tr>`).join('') + `</table></td></tr>`;
+    return h;
+  }).join('') + (fams.length ? '' : `<tr><td colspan="5" class="note">${esc(t('srcNone'))}</td></tr>`);
+}
 function renderPool() {
+  const srcSel = $('poolSrc').value || 'nat'; if (srcSel !== 'nat') return renderPoolSpecial(srcSel);
   const it = S.item; const sideSel = $('poolSide').value || 'all'; const q = $('poolQ').value.trim().toLowerCase();
   const opts = { sides: sideSel === 'all' ? ['p', 's'] : [sideSel], asRarity: it.rarity === 'normal' ? 'rare' : null, ignoreCap: true };
   const pt = C.poolTable(it, opts);
   // per-side totals: a new prefix is drawn from the prefix pool only (and a suffix from the suffix pool)
   const sideTot = { p: 0, s: 0 }; for (const f of pt.fam) sideTot[f.gen] += f.w;
-  $('poolNote').textContent = t('poolNote', { n: pt.fam.length, w: Math.round(pt.tot).toLocaleString() }) + (it.game === 'poe2' ? (C.weightsMeta() ? t('poolNoteW2') : t('poolNote2')) : '') + ' ' + t('poolNoteOpen');
+  $('poolNote').textContent = t('poolNote', { n: pt.fam.length, m: pt.fam.reduce((s, f) => s + f.tiers.length, 0), w: Math.round(pt.tot).toLocaleString() }) + (it.game === 'poe2' ? (C.weightsMeta() ? t('poolNoteW2') : t('poolNote2')) : '') + ' ' + t('poolNoteOpen');
   const rows = pt.fam.filter(f => !q || f.tiers.some(x => x.m.text.toLowerCase().includes(q) || (x.m.name || '').toLowerCase().includes(q))).slice(0, 150);
   const fmtP = v => v >= 10 ? v.toFixed(1) + '%' : v >= 0.1 ? v.toFixed(2) + '%' : v > 0 ? v.toPrecision(2) + '%' : '0%';
   $('poolT').innerHTML = `<tr><th></th><th>${esc(t('modTop'))}</th><th class="n" title="${esc(t('chanceSideTip'))}">${esc(t('chanceSide'))}</th><th class="n">${esc(t('chance'))}</th><th class="n">${esc(t('tiers'))}</th></tr>` + rows.map(f => {
     const tiers = f.tiers.slice().sort((a, b) => b.m.req - a.m.req); const top = tiers[0].m;
     const p = pt.tot ? f.w / pt.tot * 100 : 0, ps = sideTot[f.gen] ? f.w / sideTot[f.gen] * 100 : 0;
-    const key = f.type + '|' + f.gen; const on = S.targets.some(x => x.key === key); const open = POOL_OPEN.has(key);
+    const key = f.type + '|' + f.gen; const on = S.targets.some(x => x.key === key); const open = $('poolAll').checked || POOL_OPEN.has(key);
     let html = `<tr class="fam ${open ? 'open' : ''}" data-f="${esc(key)}"><td><button class="chip ${on ? 'on' : ''}" data-t="${esc(key)}" data-l="${esc(top.text.split('\n')[0])}" aria-label="${esc(t('addTarget'))}">☆</button></td><td><span class="caret">${open ? '▾' : '▸'}</span> <span class="tg ${f.gen}" style="font-size:10px;padding:0 4px;border-radius:3px;color:#000">${esc(f.gen === 'p' ? t('pfx') : t('sfx'))}</span> ${esc(top.text.replace(/\n/g, ' / '))}<div class="bar"><i style="width:${Math.min(100, ps * 2).toFixed(1)}%"></i></div></td><td class="n">${fmtP(ps)}</td><td class="n">${fmtP(p)}</td><td class="n">${f.tiers.length}</td></tr>`;
     if (open) {
       const tags = [...new Set(f.tiers.flatMap(x => x.m.itags))].filter(Boolean);
@@ -393,7 +443,7 @@ function renderPool() {
     return html;
   }).join('');
 }
-$('poolSide').onchange = renderPool; $('poolQ').oninput = renderPool;
+$('poolSide').onchange = renderPool; $('poolQ').oninput = renderPool; $('poolSrc').onchange = renderPool; $('poolAll').onchange = renderPool;
 $('poolT').onclick = e => { const ad = e.target.closest('[data-add]'); if (ad) { addModEdit(ad.dataset.add); return; } const b = e.target.closest('[data-t]'); if (!b) { const r = e.target.closest('tr.fam'); if (r) { const k = r.dataset.f; if (POOL_OPEN.has(k)) POOL_OPEN.delete(k); else POOL_OPEN.add(k); renderPool(); } return; } const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
 function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; $('targets3').innerHTML = th; if (typeof updateHero === 'function' && S.item) updateHero(); }
 const untarget = e => { const b = e.target.closest('[data-x]'); if (!b) return; S.targets = S.targets.filter(x => x.key !== b.dataset.x); renderTargets(); renderPool(); };

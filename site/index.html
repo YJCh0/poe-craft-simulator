@@ -245,6 +245,15 @@ details[open] summary{margin-bottom:8px}
 .up{color:var(--good)}.dn{color:var(--bad)}.lay{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--seam2);color:var(--ash);margin-left:4px}.lay.market{color:var(--good);border-color:#3c6a4c}.lay.manual{color:var(--brass2);border-color:#7a6435}
 #mktChart svg{width:100%;height:auto;display:block;margin-top:8px}
 td .ico{margin-right:6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:40;min-width:260px;max-width:min(440px,92vw);padding:12px 16px;border-radius:var(--r2);background:rgba(12,15,21,.96);border:1px solid var(--seam2);box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;font-size:13.5px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast b{display:block;font-weight:600;color:var(--bone)}.toast.err{border-color:rgba(255,122,112,.5)}.toast.err b{color:var(--bad)}
+.toast .tn{color:var(--ash);font-size:12.5px;margin-top:2px}
+.toast ul{margin:6px 0 0;padding:0;list-style:none;font-family:"Fontin SmallCaps","Alegreya SC",Georgia,var(--ui);font-size:14.5px;color:#8888ff}
+.toast li{padding:1px 0}.toast li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 8px 2px 0;background:#c8aa6e}.toast li.s::before{background:#8fb2d6}
+.toast.r-rare .tn{color:#ffff77}.toast.r-magic .tn{color:#8888ff}
+.tipstage.flash{animation:flash .7s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 0 2px rgba(205,174,106,.7)}100%{box-shadow:inset 0 0 0 2px rgba(205,174,106,0)}}
 ol.route{margin:6px 0 4px 18px;padding:0}ol.route li{margin:3px 0}ol.route b{color:var(--arcane2)}
 .foot{max-width:1340px;margin:40px auto 0;padding:22px max(3vw,14px) 50px;color:var(--ash2);font-size:12.5px;border-top:1px solid var(--seam)}
 @media(max-width:560px){body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}.card{padding:15px}.tipstage{margin:16px -15px 0}table{font-size:12px}input,select{font-size:16px}
@@ -394,9 +403,9 @@ ol.route{margin:6px 0 4px 18px;padding:0}ol.route li{margin:3px 0}ol.route b{col
       </div>
       <section class="card tool">
         <h2 data-i18n="poolH"></h2>
-        <div class="row"><div><label for="poolSide" data-i18n="view"></label><select id="poolSide"></select></div>
+        <div class="row"><div><label for="poolSrc" data-i18n="poolSrcL"></label><select id="poolSrc"><option value="nat"></option></select></div><div><label for="poolSide" data-i18n="view"></label><select id="poolSide"></select></div>
       <div><label for="poolQ" data-i18n="search"></label><input id="poolQ"></div></div>
-      <p class="note" id="poolNote"></p>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="poolAll"><span data-i18n="poolAllL"></span></label><p class="note" id="poolNote"></p>
       <div class="scroll"><table id="poolT"></table></div>
       </section>
     </div>
@@ -431,6 +440,7 @@ ol.route{margin:6px 0 4px 18px;padding:0}ol.route li{margin:3px 0}ol.route b{col
   </section>
 </main>
 <footer class="foot" data-i18n="footNote"></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="toolbar"><button class="btn sm" id="dlgX" data-i18n="close"></button></div></dialog>
 <script src="i18n.js"></script>
 <script src="market.js"></script>
