@@ -112,7 +112,17 @@ let GAME = 'poe2';
 let OFFICIAL = (() => { try { return localStorage.getItem('poecraft.officialIcons') !== '0'; } catch (e) { return true; } })();
 function setOfficial(on) { OFFICIAL = !!on; try { localStorage.setItem('poecraft.officialIcons', on ? '1' : '0'); } catch (e) {} }
 // official art (linked from GGG's CDN via poe.ninja data) when known; the drawn icon is the fallback
+function sprite(k, size) {
+  const S = root.CURRENCY_ICONS && root.CURRENCY_ICONS[GAME]; if (!S) return null;
+  let i = S.names[k]; if (i == null && / Crystallised Lifeforce$/.test(k)) i = S.names[k.replace(' Crystallised', '')]; if (i == null) return null;
+  const x = (i % S.cols) * size, y = Math.floor(i / S.cols) * size;
+  // Greater/Perfect/Lesser orbs share one picture in the game files: mark the tier so they can be told apart
+  const tier = /^(Greater|Grand)\b/.test(k) ? 'G' : /^(Perfect|Exceptional)\b/.test(k) ? 'P' : /^Lesser\b/.test(k) ? 'L' : /^Ancient\b/.test(k) && GAME === 'poe2' ? 'A' : '';
+  const badge = tier ? `<b style="position:absolute;right:-3px;bottom:-3px;font:700 ${Math.max(8, Math.round(size * 0.38))}px/1 system-ui,sans-serif;color:#1a1408;background:${tier === 'P' ? '#f0c46a' : tier === 'G' ? '#cfd6e6' : '#9aa0ad'};border-radius:3px;padding:1px 2px">${tier}</b>` : '';
+  return `<span class="ico icosprite" role="img" aria-label="${String(k).replace(/"/g, '&quot;')}" style="position:relative;display:inline-block;width:${size}px;height:${size}px;background:url(icons-${GAME}.webp) -${x}px -${y}px/${S.cols * size}px auto no-repeat;vertical-align:middle;flex:none">${badge}</span>`;
+}
 function icon(k, size = 22) {
+  if (OFFICIAL) { const sp = sprite(k, size); if (sp) return sp; }
   const url = OFFICIAL && root.Market ? root.Market.icon(k, GAME) : null;
   const svg = drawn(k, size);
   if (!url) return svg;

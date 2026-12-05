@@ -11,7 +11,7 @@ const clsName = c => ko() ? (I.CLS_KO[c] || c) : (I.CLS_EN[c] || c);
 const CAT_KO = { '하베스트': '푸르미 제작소', '벤치': '제작대', '신성모독': '훼손 (뼈)', '야수': '야수 제작' };
 const catName = c => ko() ? (CAT_KO[c] || c) : (I.CAT[c] || c);
 const pct = x => x <= 0 ? '0%' : x < 0.001 ? '<0.1%' : (x * 100).toFixed(x < 0.1 ? 1 : 0) + '%';
-const ic = k => P.icon(k);
+const ic = (k, s) => P.icon(k, s);
 
 // ---------- static text ----------
 function applyStatic() {
@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.6.0';
+const DATA_VER = '1.6.1';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -272,7 +272,7 @@ const omenKey = id => { const o = C.OMENS2.find(x => x[0] === id); return o ? 'O
 function actsIn(cat) { return Object.values(C.A).filter(a => a.game === S.game && a.cat === cat); }
 let SHOW_ROLES = true; try { SHOW_ROLES = localStorage.getItem('poecraft.roles') !== '0'; } catch (e) {}
 const role = a => { const g = window.Guide && Guide.get(a, I.lang); return g ? g[0] : ''; };
-function btnA(a) { const r = SHOW_ROLES ? role(a) : ''; return `<button class="btn" data-a="${a.id}" title="${esc(role(a))}"><span class="ic">${ic(a.en)}<span>${esc(nm(a))}<small>${esc(r || alt(a))}</small></span></span></button>`; }
+function btnA(a) { const r = SHOW_ROLES ? role(a) : ''; return `<button class="btn" data-a="${a.id}" title="${esc(role(a))}"><span class="ic">${ic(a.en, 32)}<span>${esc(nm(a))}<small>${esc(r || alt(a))}</small></span></span></button>`; }
 function guideNote(k) { const g = window.Guide && Guide.raw(k, I.lang); return g && SHOW_ROLES ? `<p class="note" style="border-left:3px solid var(--gold);padding-left:8px">${esc(g[0])} — ${esc(g[1])} ${esc(g[2])}</p>` : ''; }
 function renderCats() {
   $('cats').innerHTML = CATS[S.game].map(c => `<button class="${c === S.cat ? 'on' : ''}" data-c="${esc(c)}">${esc(catName(c))}</button>`).join('');
@@ -317,7 +317,7 @@ function renderCats() {
     if (cat === '야수') {
       const groups = [['bImp', ['imprint', 'imprint_restore', 'beast_lock']], ['bMod', ['beast_lynx', 'beast_wolf', 'beast_meta']], ['bInfl', Object.keys(C.A).filter(k => k.startsWith('beast_infl_'))], ['bAsp', Object.keys(C.A).filter(k => k.startsWith('beast_aspect_'))]];
       h = `<p class="note">${esc(t('beastIntro'))}</p>` + groups.map(([gk, ids]) => `<label style="margin-top:10px">${esc(t(gk))}</label><div class="grid">${ids.map(id => { const a = C.A[id]; const bs = a.beasts || [];
-        return `<button class="btn" data-a="${a.id}"><span class="ic">${ic(bs[0] || a.en)}<span>${esc(nm(a))}<small>${bs.length ? bs.map(b => esc(b)).join(' + ') + ' · ' + esc(P.fmt(S.game, EV.costOf(S.game, Object.fromEntries(bs.map(b => [b, 1]))))) : esc(alt(a))}</small></span></span></button>`; }).join('')}</div>`).join('') +
+        return `<button class="btn" data-a="${a.id}"><span class="ic">${ic(bs[0] || a.en, 32)}<span>${esc(nm(a))}<small>${bs.length ? bs.map(b => esc(b)).join(' + ') + ' · ' + esc(P.fmt(S.game, EV.costOf(S.game, Object.fromEntries(bs.map(b => [b, 1]))))) : esc(alt(a))}</small></span></span></button>`; }).join('')}</div>`).join('') +
         `<p class="note">${esc(t('imprintNote', { s: S.imprint ? t('saved', { n: S.imprint.base.name }) : t('noSave') }))}</p>`;
     }
     if (cat === '촉매') h += guideNote('cata') + `<p class="note">${esc(t('cataNote'))}</p>`;
