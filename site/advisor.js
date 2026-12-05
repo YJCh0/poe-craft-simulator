@@ -124,12 +124,23 @@ function costPenalty(game, c) {
   return COST_K * Math.log10(1 + dv * 100) + COST_LIN * dv;
 }
 // Evaluate all candidates (sync). Returns sorted list with stats.
-function evaluateOne(item, targets, tmax, before, v0, c, N) {
+function revealBest(w, targets, tmax) {
+  const d = C.DB[w.game];
+  for (let guard = 0; guard < 3; guard++) {
+    const hi = w.mods.findIndex(m => !m.id); if (hi < 0) return;
+    const opt = C.revealOptions(w, hi); if (!opt || !opt.length) { w.mods.splice(hi, 1); continue; }
+    const rank = id => { const m = d.mods[id]; const tg = targets.find(t => t.key === famKey(m)); if (!tg) return 99; const tt = C.tierOf(w, m); const t = tt ? tt.t : 1; return t <= (tg.tmax != null ? tg.tmax : tmax) ? t : 50 + t; };
+    const best = opt.slice().sort((x, y) => rank(x) - rank(y))[0]; C.reveal(w, hi, best);
+  }
+}
+function evaluateOne(item, targets, tmax, before, v0, c, N, opts = {}) {
   let hitAll = 0, lost = 0, gain = 0, gv = 0, sumMet = 0, hidden = 0, bad = 0, lockJunk = 0, lockT = 0;
   const d = C.DB[item.game]; const hadFrac = item.mods.some(m => m.frac);
   for (let i = 0; i < N; i++) {
     const w = C.clone(item); w.base = item.base;
     try { c.run(w); } catch (e) { bad++; continue; }
+    // a bone leaves a hidden (desecrated) mod; in game you then pick one of the revealed options, so score it after that pick
+    if (opts.reveal !== false) revealBest(w, targets, tmax);
     const after = metSet(w, targets, tmax);
     if (!hadFrac) { const f = w.mods.find(m => m.frac && m.id); if (f) { const mod = d.mods[f.id]; if (targets.some(t => t.key === mod.type + '|' + mod.gen)) lockT++; else lockJunk++; } }
     if (after.size === targets.length) hitAll++;
@@ -175,5 +186,5 @@ async function advise(item, targets, opts = {}) {
 }
 function needCount(it, targets, before) { return targets.length - before.size > 0 ? 1 : 0; }
 
-root.Advisor = { advise, evaluateSync, metSet, stateValue, equivTier };
+root.Advisor = { advise, evaluateSync, metSet, stateValue, equivTier, revealBest };
 })(typeof window !== 'undefined' ? window : globalThis);

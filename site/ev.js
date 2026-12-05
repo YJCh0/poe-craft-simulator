@@ -26,11 +26,7 @@ function baseChoice(w, targets, tmax, opts, capOn, seenK) {
 }
 const STOP = { stop: true };
 function tryRun(w, c) { const before = C.clone(w); before.base = w.base; try { c.run(w); return true; } catch (e) { if (!(e instanceof C.CraftErr)) throw e; Object.assign(w, before); return false; } }
-function revealHidden(w, targets) {
-  const hi = w.mods.findIndex(m => !m.id); if (hi < 0) return false;
-  const opt = C.revealOptions(w, hi); if (!opt.length) { w.mods.splice(hi, 1); return true; }
-  const best = opt.find(id => targets.some(t => t.key === C.DB[w.game].mods[id].type + '|' + C.DB[w.game].mods[id].gen)) || opt[0]; C.reveal(w, hi, best); return true;
-}
+function revealHidden(w, targets, tmax = 99) { if (!w.mods.some(m => !m.id)) return false; A.revealBest(w, targets, tmax); return true; }
 
 // Policy: at every step take the advisor's pick (decisions cached per state signature).
 // With look-ahead, the top few candidates are compared by simulated cost to finish: apply the candidate, then follow the
@@ -50,7 +46,7 @@ async function policy(item, targets, opts = {}) {
     if (!tryRun(w, c)) return Infinity; addTo(spent, c.consume || []);
     for (let s = 0; s < LA.l; s++) {
       if (A.metSet(w, targets, tmax).size === targets.length) return costOf(w.game, spent);
-      if (revealHidden(w, targets)) continue;
+      if (revealHidden(w, targets, tmax)) continue;
       const b = baseStep(w); if (!b || !tryRun(w, b)) break; addTo(spent, b.consume || []);
     }
     if (A.metSet(w, targets, tmax).size === targets.length) return costOf(w.game, spent);
@@ -61,7 +57,7 @@ async function policy(item, targets, opts = {}) {
     for (; steps < maxSteps; steps++) {
       if (A.metSet(w, targets, tmax).size === targets.length) { ok = true; break; }
       // hidden mods (veiled / desecrated) are revealed by picking the best option for the targets
-      if (revealHidden(w, targets)) continue;
+      if (revealHidden(w, targets, tmax)) continue;
       const k = sig(w, targets, tmax); seen[k] = (seen[k] || 0) + 1;
       let c = seen[k] > 6 ? null : cache.get(k), applied = false;
       if (c === STOP) { stopped = true; break; }
