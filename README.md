@@ -53,4 +53,4 @@ npm run build:win                           # Windows x64 build in desktop/out/
 - Item, mod and base data: [RePoE](https://github.com/repoe-fork) exports (PoE1 3.30.0.6, PoE2 0.5.5.10).
 - PoE2 spawn weights: measured weights from [poe2db.tw](https://poe2db.tw/us/weightings), compiled by Krakenbul (CC BY-NC-SA 3.0, see `data/weights/README.md`). Mods without a measured weight fall back to a level-curve estimate.
 - Prices: [poe.ninja](https://poe.ninja) economy API. Built-in fallback prices are dated defaults.
-- Currency icons are original drawings, not game art.
+- Currency icons: game art from the PoE CDN (PoE1) and poe2db (PoE2), bundled as sprites in `site/icons-*.webp`; drawn icons where no art exists (beasts).

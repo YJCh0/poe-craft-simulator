@@ -1,0 +1,58 @@
+# CLAUDE.md
+
+Path of Exile 1 & 2 crafting simulator with an AI that plans crafts and estimates their cost. Static web page in `site/` (no build step), Electron wrapper in `desktop/`, published to GitHub Pages and as a Windows release. Owner: Youngjun (YJCh0). He writes in Korean or English; reply in the language he used. He prefers direct recommendations over long comparisons.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `site/engine.js` | Crafting rules (`window.Craft`, also `C`). `prep(game, data)`, `newItem`, `pool(it, {doms, sides, ignoreCap, ignoreGroups})`, `poolTable`, `tierOf`, `modText`, `benchOptions`, `benchCraft`, `harvestReforge`, `revealOptions`/`reveal` (PoE2 desecration), `protectedSet` (bench lock metamods). Every currency/action is `def(id, game, category, ko, en, run, extra)` → `C.A[id]`. Errors: `throw new CraftErr('<Korean message>')`, translated through the table in `i18n.js`. |
+| `site/advisor.js` | One-step AI (`window.Advisor`). `candidates()` lists every move the AI may try (actions, essences, fossils, harvest, bench crafts, bench lock + reroll macros, beasts, catalysts, bones with omens…); `evaluateSync` scores each by trials (`evaluateOne`: value gained, chance to finish, chance to lose a target, log cost). `revealBest` picks the best desecration option. |
+| `site/ev.js` | Policy simulation (`window.EV`): `policy(item, targets, opts)` runs the advisor step by step (look-ahead with common random numbers, STOP rule, fallback "repeat method"), `repeat()` estimates a fixed method, `methodOf()` groups moves for the "Crafting methods used" table. |
+| `site/app.js` | UI. Hero AI simulation (`runHeroSim`, `drawSim`), workbench (`apply` → `commit`, `toast`), mod pool with sources (`renderPool`, `renderPoolSpecial`), A→B planner, EV panel (`evGo`), market. `DATA_VER` is the app version string. |
+| `site/i18n.js` | All UI strings `[en, ko]`, plus the Korean→English table for engine messages. |
+| `site/prices.js` | Prices (`window.Prices`): `P1`/`P2` tables in each game's unit (chaos / exalted), `[value]` measured, `[value, 1]` estimate (shown with *). `icon()` uses the bundled sprites (`icons.js` + `icons-poe1.webp`/`icons-poe2.webp`), falls back to drawn SVG. |
+| `site/market.js` | poe.ninja import, daily history, `Market.icon` (CDN links, only used if no sprite). |
+| `site/itemtext.js` | Paste parser for in-game item text (Ctrl+C) → item + targets. Picks base variants by implicit. |
+| `site/guide.js` | Per-currency help text. `site/sw.js` service worker: bump `CACHE` (`poecraft-vN`) and list new files in `SHELL` when shipping. |
+| `site/data.json` | Game data built by `scripts/build_data.py` from RePoE (PoE1 3.30.0.6, PoE2 0.5.5.10). `site/weights2.json`: measured PoE2 spawn weights (`scripts/import_weights2.mjs`). |
+| `scripts/` | `build_data.py` (RePoE → data.json; same-name base variants kept as "Name (Fire/Cold)" with `props.real`), `collect.mjs` (daily prices, run by Actions). |
+| `tools/` | Node/Python dev scripts (see `tools/README.md`). `tools/lib/match2.js` loads the whole site into Node. |
+| `data/` | `market.json` price history (Actions commits daily), `validation/` trade-sample results. |
+| `docs/paper/` | Validation paper: `data.py`, `plot.py` (`--latex` for title-free PDFs), `latex/paper.tex`, `paper.pdf`, Korean/English HTML. |
+
+## Run and test
+
+```bash
+cd site && python3 -m http.server 8765          # http://localhost:8765
+node -e "const {C}=require('./tools/lib/match2.js'); console.log(Object.keys(C.A).length)"   # engine loads
+node tools/checks/why.js                         # which methods the PoE1 AI picks for 3 goals
+node tools/checks/bone.js                        # PoE2 bones
+python3 tools/ui/ui5.py                          # browser: run the EV panel (needs playwright + the server)
+cd desktop && npm install && npm start           # desktop app
+```
+
+Check every change: `node --check` the edited files, run a quick Node check of the engine/AI path you touched, and a Playwright pass for UI changes (look at the screenshot). For AI changes, count how often the policy actually picks the new move (`trace: true, traceLabel, onRun`) — a move that is listed but never chosen usually means a scoring bug (example: bones were scored with the hidden mod as an empty slot until 1.5.4).
+
+## Releasing
+
+1. Bump `DATA_VER` in `site/app.js` and `version` in `desktop/package.json` (same number; pushing a new desktop version builds the Windows release), and `CACHE` in `site/sw.js`.
+2. Commit with a message that lists the user-visible changes, then `git push origin main`. Pushing `site/**` redeploys GitHub Pages.
+3. The claude.ai artifact copy (slug `a1d19d6c-1591-4a8f-ad07-6989d042f506`) can only be updated from a claude.ai chat, not from Claude Code. External images are blocked there, which is why icons are bundled.
+
+Commit trailers used so far: `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
+## Game rules worth remembering
+
+- PoE1 3.30 bench lock text is "Prefix/Suffix Modifiers cannot be changed" (also "1/2 Prefix Modifier(s)…", which lock random mods). Locks are respected by Chaos, Alteration, Veiled Chaos, Scouring, Annulment, Harvest reforges; the lock craft sits on the other side and is removed with it. Essences and fossils can't be used while a lock is on.
+- Reflecting Mist (`mist`): rare ring/amulet → two mirrored copies, one roll ×1.5–2.1 (pre-3.29 range; 3.29 lowered it, new range unknown), each mod + on one copy and − on the other; twin goes to Stash B. Not used by the AI.
+- Mirrored items can't be modified. Negative values display with flipped wording (`flipSign`).
+- PoE2 desecration: a bone adds a hidden mod; reveal offers 3 options from that side's pool (regular + Abyss lord mods); one desecrated mod per item until an Omen of Light annul removes it.
+- PoE2 catalysts: +quality of one tag on rings/amulets; Omen of Catalysing Exaltation consumes it to weight that tag (modelled as ×(1+q/5) — real formula unknown).
+
+## Open work
+
+- AI still can't use: Recombinator and Awakener's Orb (need a second item), Beastcraft imprint, Harvest keep-prefix/suffix and "more likely" reforges (unclear whether they exist in 3.30), Essence of the Breach to raise catalyst quality cap.
+- Estimated prices (marked *): Eldritch orbs, Veiled Exalted, conqueror/Shaper/Elder Exalts, beasts, PoE2 bones other than ribs. Ribs, catalysts and the Catalysing omen were set from poe2db on 2026-12-05.
+- Beasts have no item art (drawn icons). Greater/Perfect/Lesser PoE2 orbs share one picture; a G/P/L badge marks them.
+- Validation (`data/validation/`, `docs/paper/`): three rounds against trade listings; numbers in the paper are from simulator 1.4.x and predate 1.5–1.6 AI changes.
