@@ -140,7 +140,11 @@ function build(text, game) {
     return { chosen, used };
   }
   const qMul = m => q && C.qualityApplies(it, m) ? 1 + q.val / 100 : 1;
-  let res = pass(m => { const b = C.magnitudeMul(it, null, m) * qMul(m); return { lo: b, hi: b }; });
+  // Reflecting Mist twins (mirrored ring/amulet): every mod is x1.5-2.1, half of them negative ("-25% to Lightning
+  // Resistance"). Read negative lines with the sign flipped and all values with that multiplier.
+  const neg = lines.map(L => /^-\d/.test(L.text)); lines.forEach((L, j) => { if (neg[j]) { L.orig = L.text; L.text = '+' + L.text.slice(1); } });
+  const mist = f.flags.includes('mirrored') && /Ring|Amulet/.test(it.base.cls) && neg.some(Boolean);
+  let res = pass(m => { const b = C.magnitudeMul(it, null, m) * qMul(m); return mist ? { lo: b * 1.5, hi: b * 2.1 } : { lo: b, hi: b }; });
   const magMods = res.chosen.filter(c => /Modifier magnitudes/.test(c.e.m.text));
   if (magMods.length) {
     const tmp = C.clone(it); tmp.base = it.base; tmp.mods = magMods.map(c => ({ id: c.e.m.id, side: c.e.m.gen, r: c.e.m.ranges.map(() => 0.5) }));
@@ -150,15 +154,17 @@ function build(text, game) {
   for (const c of res.chosen) {
     const m = c.e.m; const L = lines[c.assign[0]];
     const r = m.ranges.map((rg, k) => { const v = c.vals[k]; if (!v) return 0.5; const mul = (c.mult.lo + c.mult.hi) / 2; const lo = Math.min(rg[0], rg[1]), hi = Math.max(rg[0], rg[1]); if (hi === lo) return 0.5; const x = (v.v / mul - lo) / (hi - lo); return Math.max(0, Math.min(1, rg[0] > rg[1] ? 1 - x : x)); });
-    const mod = { id: m.id, side: m.gen, r }; if (L.fractured) mod.frac = true; if (c.e.bench) mod.crafted = true; if (m.dom === 'D' || L.desecrated) mod.desec = true;
+    const mod = { id: m.id, side: m.gen, r }; if (mist) mod.mult = neg[c.assign[0]] ? -1.8 : 1.8; else if (neg[c.assign[0]]) mod.mult = -1; if (L.fractured) mod.frac = true; if (c.e.bench) mod.crafted = true; if (m.dom === 'D' || L.desecrated) mod.desec = true;
     it.mods.push(mod);
   }
   // veiled / unrevealed desecrated lines become hidden mods
   for (const L of lines) if ((L.veiled || /^Unrevealed/i.test(L.text)) && L.side) it.mods.push({ id: null, side: L.side, veiled: !!L.veiled, desec: !L.veiled, r: [] });
-  const unmatched = lines.filter((L, j) => !res.used[j] && !L.veiled && !/^Unrevealed/i.test(L.text)).map(L => L.text);
-  const rows = res.chosen.map(c => { const m = c.e.m, tr = C.tierOf(it, m); return { id: m.id, key: m.type + '|' + m.gen, gen: m.gen, text: c.assign.map(j => lines[j].text).join(' / '), tier: tr ? tr.t : null, tiers: tr ? tr.n : null, special: !!c.e.special, bench: !!c.e.bench, frac: !!lines[c.assign[0]].fractured, w: c.e.w }; });
+  if (mist) it.mirrored = true;
+  const unmatched = lines.filter((L, j) => !res.used[j] && !L.veiled && !/^Unrevealed/i.test(L.text)).map(L => L.orig || L.text);
+  const rows = res.chosen.map(c => { const m = c.e.m, tr = C.tierOf(it, m); return { id: m.id, key: m.type + '|' + m.gen, gen: m.gen, neg: c.assign.some(j => neg[j]), text: c.assign.map(j => lines[j].orig || lines[j].text).join(' / '), tier: tr ? tr.t : null, tiers: tr ? tr.n : null, special: !!c.e.special, bench: !!c.e.bench, frac: !!lines[c.assign[0]].fractured, w: c.e.w }; });
   const warn = [];
   if (rar === 'unique') warn.push('unique');
+  if (mist) warn.push('mist'); else if (neg.some(Boolean)) warn.push('negLine');
   if (rar === 'magic' && (it.mods.filter(m => m.side === 'p').length > 1 || it.mods.filter(m => m.side === 's').length > 1)) warn.push('magicCount');
   for (const s of ['p', 's']) if (it.mods.filter(m => m.side === s).length > C.maxAff(Object.assign({}, it, { rarity: it.rarity === 'normal' ? 'rare' : it.rarity }), s)) warn.push('tooMany');
   if (it.rarity === 'normal' && it.mods.length) it.rarity = it.mods.length > 2 ? 'rare' : 'magic';
@@ -169,7 +175,7 @@ function build(text, game) {
 function targetsFrom(res, label) {
   const out = [];
   for (const r of res.rows) {
-    if (r.bench) continue;
+    if (r.bench || r.neg) continue;   // a negative roll is a Reflecting Mist side effect, never a crafting goal
     out.push({ key: r.key, tmax: r.tier || null, label: r.text.split(' / ')[0] + (r.tier ? ` (T${r.tier}+)` : ''), special: r.special });
   }
   return out;

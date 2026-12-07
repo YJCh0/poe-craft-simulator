@@ -1,6 +1,6 @@
 // Offline support for the installed (home-screen) app.
 // App files: network first, cached copy when offline. data.json is large, so it is cached once and refreshed in the background.
-const CACHE = 'poecraft-v18';
+const CACHE = 'poecraft-v19';
 const SHELL = ['./', './index.html', './i18n.js', './market.js', './icons.js', './icons-poe1.webp', './icons-poe2.webp', './prices-snapshot.js', './prices.js', './guide.js', './engine.js', './itemtext.js', './advisor.js', './ev.js', './app.js', './manifest.webmanifest', './fonts/Fontin-SmallCaps.woff2', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

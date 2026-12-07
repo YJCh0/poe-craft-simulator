@@ -65,6 +65,7 @@ const UI = {
   pasteNoTargets: ['No craftable mods found on that item.', '그 아이템에서 만들 수 있는 모드를 찾지 못했습니다.'],
   pasteOk: ['Read {n} mods.', '모드 {n}개를 읽었습니다.'], pasteUm: ['{n} lines not recognised: {x}', '알아보지 못한 줄 {n}개: {x}'],
   pasteW_unique: ['Unique items cannot be crafted like rares; it was loaded as a rare.', '고유 아이템은 레어처럼 제작할 수 없어 레어로 불러왔습니다.'],
+  pasteW_mist: ['Reflecting Mist twin: values are read as x1.5-2.1 of a normal roll, tiers refer to the roll before the Mist, and negative mods are not used as goals.', '반사하는 안개로 만든 미러 아이템입니다. 수치는 일반 값의 1.5~2.1배로 읽고 티어는 안개 이전 값 기준이며, 음수 모드는 목표에서 뺍니다.'], pasteW_negLine: ['Negative values are not used as goals (they only come from Reflecting Mist or corruption).', '음수 값은 목표에서 뺍니다 (반사하는 안개나 타락에서만 생깁니다).'],
   pasteW_magicCount: ['More mods than a magic item can hold.', '마법 아이템이 가질 수 있는 것보다 모드가 많습니다.'],
   pasteW_tooMany: ['More prefixes or suffixes than allowed.', '접두어나 접미어가 허용치보다 많습니다.'],
   impALog: ['Start item loaded', '시작 아이템을 불러왔습니다'],
