@@ -169,5 +169,27 @@ function estimateP(item, targets, attempt, opts = {}) {
   const prod = per.reduce((a, h) => a * h / N, 1);
   return { p: prod, method: 'product', consume: Object.entries(cons), perTarget: per.map(h => h / N) };
 }
-root.EV = { policy, repeat, costOf, estimateP };
+// Staged repeat method: a fresh magic item (Transmute + Augment), restart unless it already holds a target, Regal,
+// then Exalt until the item is full (PoE2: with a side omen when only one side still needs a target), restart as soon as
+// the remaining targets no longer fit. One call = one try; returns what it used. Round 4 showed this script beats
+// "new base + Alchemy" by 1.5-15x on PoE2 goals, while the AI had matched the plain loop.
+function stagedTry(w, targets, tmax = 99) {
+  const g = w.game, p2 = g === 'poe2', cons = []; const use = (id, om = []) => { C.A[id].run(w, { omens: new Set(om) }); cons.push([C.A[id].en, 1]); for (const o of om) { const x = C.OMENS2.find(q => q[0] === o); cons.push(['Omen of ' + x[2], 1]); } };
+  if (p2) { const n = C.newItem(g, w.base.name, w.ilvl, w.infl); const base = w.base, q = w.quality; for (const k of Object.keys(w)) delete w[k]; Object.assign(w, n); w.base = base; if (q) w.quality = q; cons.push(['Base item', 1]); }
+  else if (w.rarity !== 'normal') use('scour');
+  use(p2 ? 'p2_trans' : 'trans'); try { use(p2 ? 'p2_aug' : 'aug'); } catch (e) {}
+  if (!A.metSet(w, targets, tmax).size) return cons;
+  use(p2 ? 'p2_regal' : 'regal');
+  const max = { p: C.maxAff(w, 'p'), s: C.maxAff(w, 's') };
+  for (let k = 0; k < 6; k++) {
+    const met = A.metSet(w, targets, tmax); if (met.size === targets.length) break;
+    const need = { p: 0, s: 0 }; for (const t of targets) if (!met.has(t.key)) need[t.key.split('|')[1]]++;
+    const used = { p: w.mods.filter(m => m.side === 'p').length, s: w.mods.filter(m => m.side === 's').length };
+    if (need.p > max.p - used.p || need.s > max.s - used.s) break;               // can't fit any more: restart
+    const om = p2 && (!need.p || !need.s) ? [need.p ? 'sin_exalt' : 'dex_exalt'] : [];
+    try { use(p2 ? 'p2_exalt' : 'exalt', om); } catch (e) { break; }
+  }
+  return cons;
+}
+root.EV = { policy, repeat, costOf, estimateP, stagedTry };
 })(typeof window !== 'undefined' ? window : globalThis);

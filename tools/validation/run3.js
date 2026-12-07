@@ -46,8 +46,8 @@ function coreOf(res) {
     const fresh = w => { const n = C.newItem(g, start.base.name, start.ilvl, start.infl); n.quality = start.quality; for (const k of Object.keys(w)) delete w[k]; Object.assign(w, n); w.base = start.base; return [['Base item', 1]]; };
     const hasFrac = start.mods.some(m => m.frac);
     const methods = g === 'poe1'
-      ? [['Scour + Alchemy', w => hasFrac ? run('chaos', w) : [...(w.rarity !== 'normal' ? run('scour', w) : []), ...run('alch', w)]], ['Chaos Orb spam', w => { if (w.rarity !== 'rare') { if (w.rarity !== 'normal') run('scour', w); run('alch', w); } return run('chaos', w); }]]
-      : [['New base + Alchemy', w => hasFrac ? run('p2_chaos', w) : [...fresh(w), ...run('p2_alch', w)]], ['Chaos Orb spam', w => { if (w.rarity !== 'rare') { fresh(w); run('p2_alch', w); } return run('p2_chaos', w); }]];
+      ? [['Staged: magic → Regal → Exalt', w => { if (hasFrac) throw new Error('fractured start'); return EV.stagedTry(w, core, 99); }], ['Scour + Alchemy', w => hasFrac ? run('chaos', w) : [...(w.rarity !== 'normal' ? run('scour', w) : []), ...run('alch', w)]], ['Chaos Orb spam', w => { if (w.rarity !== 'rare') { if (w.rarity !== 'normal') run('scour', w); run('alch', w); } return run('chaos', w); }]]
+      : [['Staged: magic → Regal → Exalt', w => { if (hasFrac) throw new Error('fractured start'); return EV.stagedTry(w, core, 99); }], ['New base + Alchemy', w => hasFrac ? run('p2_chaos', w) : [...fresh(w), ...run('p2_alch', w)]], ['Chaos Orb spam', w => { if (w.rarity !== 'rare') { fresh(w); run('p2_alch', w); } return run('p2_chaos', w); }]];
     row.baselines = []; let best = null;
     for (const [name, fn] of methods) {
       const s1 = C.clone(start); s1.base = start.base;

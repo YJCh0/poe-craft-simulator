@@ -54,6 +54,8 @@ Commit trailers used so far: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - PoE2 desecration: a bone adds a hidden mod; reveal offers 3 options from that side's pool (regular + Abyss lord mods); one desecrated mod per item until an Omen of Light annul removes it.
 - PoE2 catalysts: +quality of one tag on rings/amulets; Omen of Catalysing Exaltation consumes it to weight that tag (modelled as ×(1+q/5) — real formula unknown).
 
+- Staged repeat method (`EV.stagedTry`, both games): fresh magic item (PoE1: Scour first) → Transmute + Augment → restart unless a target is on it → Regal → Exalt until full (PoE2: Sinistral/Dextral Exaltation when only one side still needs a target), restart as soon as the remaining targets can't fit. Added as a repeat method in the app (`st`, `p2st`) and in `tools/validation/run3.js`. On round 4 it became the cheapest repeat method for 46/61 PoE1 and 56/62 PoE2 listings; median cost 112→63 div (PoE1), 178→40 div (PoE2) vs 1.6.5. The advisor itself still only ties the best repeat method on PoE2 — its 60-step look-ahead can't see multi-stage loops, so the gain comes from the better fallback.
+
 ## Open work
 
 - AI combine moves: with an item saved in Stash B, the AI may use the Recombinator or Awakener's Orb once (`kind: 'combine'`, B is consumed; scored without the lose-a-target penalty, since dropping A's mods for B's is the point). Checked in `tools/checks/combine.js`: A(life, armour) + B(fire res, cold res) → recombine is the top first move, finishes ~12% of the time.

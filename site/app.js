@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.6.5';
+const DATA_VER = '1.6.6';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -460,6 +460,7 @@ function attempts() {
     L2('alt', ko() ? '변화의 오브 (+빈 자리면 확장)' : 'Alteration (+ Augment if a slot is free)', w => { const c = run('alt', w); if (w.mods.length < 2) try { c.push(...run('aug', w)); } catch (e) {} return c; });
     L2('alt1', ko() ? '변화의 오브만' : 'Alteration only', w => run('alt', w));
     L2('chaos', ko() ? '카오스 오브' : 'Chaos Orb', w => run('chaos', w));
+    L2('st', ko() ? '정제 → 변환·확장 → 제왕 → 엑잘티드' : 'Scour → Transmute, Augment → Regal → Exalt', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
     L2('alch', ko() ? '정제 + 연금술' : 'Scour + Alchemy', w => [...run('scour', w), ...run('alch', w)]);
     if (S.lastEss && S.lastEss.startsWith('p1:')) { const e = C.DB.poe1.ess.find(x => x[0] === S.lastEss.slice(3)); if (e) L2('ess', (ko() ? '선택한 정수: ' : 'Selected essence: ') + e[0], w => { C.applyPoe1Essence(w, e); return [[e[0], 1]]; }); }
     if (S.fossils.length) { const fs = C.DB.poe1.fos.filter(f => S.fossils.includes(f.n)); const cons = fossilConsume(); L2('fos', (ko() ? '선택한 화석: ' : 'Selected fossils: ') + fossilLabel(), w => { C.applyFossils(w, fs); return cons; }); }
@@ -472,6 +473,7 @@ function attempts() {
     L2('p2cp', ko() ? '완벽한 카오스 오브' : 'Perfect Chaos Orb', w => run('p2_chaosp', w));
     L2('p2ta', ko() ? '새 베이스 → 변환 + 확장' : 'Fresh base → Transmute + Augment', w => [...fresh(w), ...run('p2_trans', w), ...run('p2_aug', w)]);
     L2('p2al', ko() ? '새 베이스 → 연금술' : 'Fresh base → Alchemy', w => [...fresh(w), ...run('p2_alch', w)]);
+    L2('p2st', ko() ? '새 베이스 → 변환·확장 → 제왕 → 엑잘티드 (징조)' : 'Fresh base → Transmute, Augment → Regal → Exalt (omens)', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
     L2('p2ex', ko() ? '현재 상태 + 엑잘티드 1회' : 'Current item + one Exalted Orb', w => run('p2_exalt', w));
     L2('p2exp', ko() ? '현재 상태 + 완벽한 엑잘티드 1회' : 'Current item + one Perfect Exalted Orb', w => run('p2_exaltp', w));
     const ea = S.lastEss && C.A[S.lastEss];

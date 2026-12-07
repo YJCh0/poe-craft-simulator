@@ -1,0 +1,43 @@
+{
+ "poe1": {
+  "n": 61,
+  "gm_vs165": 0.7031630858038711,
+  "gm_vs142": 0.6416329055418806,
+  "cheaper_vs165": 44,
+  "dearer_vs165": 14,
+  "median_ev": 63.315080707934925,
+  "median_ev165": 111.90200555994919,
+  "direct": 0.15136612021857923,
+  "best_repeat": {
+   "Staged: magic → Regal → Exalt": 46,
+   "Scour + Alchemy": 13,
+   "Chaos Orb spam": 2
+  },
+  "ai_beats_best": 19,
+  "ai_ties": 41,
+  "ai_worse": 1,
+  "cost_over_price_median": 131.27043485380116,
+  "craft_cheaper_than_price": 6,
+  "n_price": 61
+ },
+ "poe2": {
+  "n": 64,
+  "gm_vs165": 0.18625817561509875,
+  "gm_vs142": 0.12929418134905413,
+  "cheaper_vs165": 57,
+  "dearer_vs165": 5,
+  "median_ev": 39.60420302611885,
+  "median_ev165": 177.80388146010858,
+  "direct": 0.01875,
+  "best_repeat": {
+   "Staged: magic → Regal → Exalt": 56,
+   "New base + Alchemy": 6
+  },
+  "ai_beats_best": 0,
+  "ai_ties": 62,
+  "ai_worse": 0,
+  "cost_over_price_median": 72.89054391796675,
+  "craft_cheaper_than_price": 8,
+  "n_price": 64
+ }
+}
