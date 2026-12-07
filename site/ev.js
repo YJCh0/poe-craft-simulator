@@ -46,7 +46,7 @@ async function policy(item, targets, opts = {}) {
   const capOn = opts.priceCap !== false;
   const LA = opts.lookahead ? Object.assign({ k: 4, m: 8, l: 60 }, opts.lookahead === true ? {} : opts.lookahead) : null;
   const fbCost = opts.fallback && opts.fallback.p > 0 ? costOf(item.game, Object.fromEntries(opts.fallback.consume)) / opts.fallback.p : null;
-  const cache = new Map(), baseCache = new Map(); const out = []; let lastYield = performance.now(); let laStates = 0;
+  const cache = new Map(), baseCache = new Map(); const out = []; let lastYield = performance.now(); let laStates = 0; const tierAcc = targets.map(() => ({}));
   const yieldNow = async frac => { if (performance.now() - lastYield > 40) { if (opts.onProgress) opts.onProgress(frac); await new Promise(res => setTimeout(res, 0)); lastYield = performance.now(); } };
   // cheap base policy step (always capped) for rollouts
   const baseStep = w => { const k = sig(w, targets, tmax); let c = baseCache.get(k); if (!c) { c = baseChoice(w, targets, tmax, opts, true, 0).c; if (!c) return null; baseCache.set(k, c); } return c; };
@@ -121,26 +121,33 @@ async function policy(item, targets, opts = {}) {
     if (!opts.ownItem) addTo(spent, [['Base item', 1]]); // a start item the player already owns costs nothing
     // rare targets: a run that runs out of steps finishes with the cheapest repeat method (expected cost = cost per try / p)
     let viaLoop = false;
+    if (ok) goalTiers(w, targets).forEach((x, k) => { tierAcc[k][x] = (tierAcc[k][x] || 0) + 1; });
+    else if (opts.fallback && opts.fallback.p > 0 && opts.fallback.tiers) opts.fallback.tiers.forEach((h, k) => { const n = Object.values(h).reduce((a, b) => a + b, 0); for (const x in h) tierAcc[k][x] = (tierAcc[k][x] || 0) + h[x] / n; });
     if (!ok && opts.fallback && opts.fallback.p > 0) { addTo(spent, opts.fallback.consume, 1 / opts.fallback.p); ok = true; viaLoop = true; { const mm = meth.loop = meth.loop || { n: 0, cost: 0 }; mm.n += 1 / opts.fallback.p; mm.cost += costOf(item.game, Object.fromEntries(opts.fallback.consume.map(([k, q]) => [k, q / opts.fallback.p]))); } if (trace) trace.push(`${opts.fallback.label} (expected ${Math.round(1 / opts.fallback.p)} tries)`); }
     const rec = { ok, viaLoop, stopped, spent, meth, steps, trace, curve, total: costOf(item.game, spent), final: (opts.debug || opts.keepFinal) ? w : undefined };
     out.push(rec);
     if (opts.onRun) { opts.onRun(rec, r, runs); await new Promise(res => setTimeout(res, 0)); lastYield = performance.now(); } // live view of each finished run
   }
   if (opts.debug) opts.debug(out);
-  return summarize(item.game, out, 'policy', { maxSteps, runsOut: opts.keepRuns ? out : undefined, viaLoop: out.filter(o => o.viaLoop).length, stopped: out.filter(o => o.stopped).length, laStates });
+  return summarize(item.game, out, 'policy', { maxSteps, runsOut: opts.keepRuns ? out : undefined, viaLoop: out.filter(o => o.viaLoop).length, stopped: out.filter(o => o.stopped).length, laStates, tiers: tierAcc.some(h => Object.keys(h).length) ? tierAcc : null });
 }
 // Repeat one attempt function from A until success; attempt(w) mutates w and returns its consumption list.
 // Rare targets need many tries before the hit rate means anything: keep going in batches until minHits hits,
 // maxTrials tries or the time budget; with no hit at all, fall back to the per-target product estimate.
+// tier of the mod that meets each target on a finished item (0 = no tier ladder, e.g. a special-source mod)
+function goalTiers(w, targets) {
+  const d = C.DB[w.game];
+  return targets.map(t => { let best = null; for (const m of w.mods) { if (!m.id) continue; const mod = d.mods[m.id]; if (mod.type + '|' + mod.gen !== t.key) continue; const tr = C.tierOf(w, mod) || A.equivTier(w, mod, m); const v = tr ? tr.t : 0; if (best == null || v < best) best = v; } return best == null ? 0 : best; });
+}
 function repeat(item, targets, attempt, opts = {}) {
   const tmax = opts.tmax || 99, minHits = opts.minHits || 40, maxN = opts.maxTrials || Math.max(opts.trials || 0, 200000), batch = opts.trials || 3000, budget = opts.budgetMs || 1500;
-  let hit = 0, n = 0, errs = 0; const per = {}; const perT = targets.map(() => 0); const t0 = performance.now();
+  let hit = 0, n = 0, errs = 0; const per = {}; const perT = targets.map(() => 0); const t0 = performance.now(); const tiers = targets.map(() => ({}));
   while (n < maxN) {
     for (let i = 0; i < batch && n < maxN; i++) {
       const w = C.clone(item); w.base = item.base; let cons;
       try { cons = attempt(w); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; cons = e.consume || []; errs++; }
       n++; addTo(per, cons || []);
-      const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) perT[k]++; }); if (m.size === targets.length) hit++;
+      const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) perT[k]++; }); if (m.size === targets.length) { hit++; goalTiers(w, targets).forEach((x, k) => { tiers[k][x] = (tiers[k][x] || 0) + 1; }); }
     }
     if (hit >= minHits || performance.now() - t0 > budget || errs === n) break;
   }
@@ -151,7 +158,7 @@ function repeat(item, targets, attempt, opts = {}) {
   const exp = 1 / p; const rows = Object.keys(per).map(k => ({ k, avg: per[k] * exp, unit: root.Prices.price(game, k), est: root.Prices.isEst(game, k) }));
   rows.forEach(r => r.sub = r.avg * r.unit); rows.sort((a, b) => b.sub - a.sub);
   const att = q => Math.max(1, Math.ceil(Math.log(1 - q) / Math.log(1 - p)));
-  return { mode: 'repeat', p, pMethod, hits: hit, trials: n, ok: 1, rows, costPer, perTry: per, total: costPer * exp, median: att(0.5) * costPer, p90: att(0.9) * costPer, attempts: exp };
+  return { mode: 'repeat', p, pMethod, hits: hit, trials: n, ok: 1, tiers: hit ? tiers : null, rows, costPer, perTry: per, total: costPer * exp, median: att(0.5) * costPer, p90: att(0.9) * costPer, attempts: exp };
 }
 function summarize(game, out, mode, extra) {
   const ok = out.filter(o => o.ok); const okRate = ok.length / out.length;
@@ -235,5 +242,5 @@ function stagePromising(w, targets, tmax = 99) {
   const used = { p: w.mods.filter(m => m.side === 'p').length, s: w.mods.filter(m => m.side === 's').length };
   return need.p <= C.maxAff(fut, 'p') - used.p && need.s <= C.maxAff(fut, 's') - used.s;
 }
-root.EV = { policy, repeat, costOf, estimateP, stagedTry, stageFrom, stagePromising };
+root.EV = { policy, repeat, costOf, estimateP, stagedTry, stageFrom, stagePromising, goalTiers };
 })(typeof window !== 'undefined' ? window : globalThis);

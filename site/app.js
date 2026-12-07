@@ -28,14 +28,14 @@ function applyStatic() {
   $('aiAvail').textContent = SAMPLE ? t('aiOk') : t('aiNo');
   $('rolesT').checked = SHOW_ROLES;
 }
-$('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fillPoolSrc(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); if (!$('cjBox').hidden) fillCj($('cj').value); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
+$('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fillPoolSrc(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); if (!$('cjBox').hidden) fillCj($('cj').value); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); syncSlack(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
 
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.6.7';
+const DATA_VER = '1.6.8';
 async function load() {
-  applyStatic();
+  applyStatic(); syncSlack();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
   for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; $('lp').textContent = (got / 1e6).toFixed(1) + ' MB' + (total ? ' / ' + (total / 1e6).toFixed(1) + ' MB' : ''); }
   const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
@@ -458,6 +458,14 @@ function renderPool() {
 }
 $('poolSide').onchange = renderPool; $('poolQ').oninput = renderPool; $('poolSrc').onchange = renderPool; $('poolAll').onchange = renderPool;
 $('poolT').onclick = e => { const ad = e.target.closest('[data-add]'); if (ad) { addModEdit(ad.dataset.add); return; } const b = e.target.closest('[data-t]'); if (!b) { const r = e.target.closest('tr.fam'); if (r) { const k = r.dataset.f; if (POOL_OPEN.has(k)) POOL_OPEN.delete(k); else POOL_OPEN.add(k); renderPool(); } return; } const key = b.dataset.t; if (S.targets.some(x => x.key === key)) S.targets = S.targets.filter(x => x.key !== key); else S.targets.push({ key, label: b.dataset.l }); renderTargets(); renderPool(); };
+// tier needed for goals taken from a pasted item: the item's tier (t0) + slack, or any tier
+function slackOpts() { return ['0', '1', '2', 'any'].map(v => `<option value="${v}"${(S.slack || '0') === v ? ' selected' : ''}>${esc(t(v === 'any' ? 'slackAny' : 'slack' + v))}</option>`).join(''); }
+function slackTarget(x) {
+  if (x.t0 == null) return x; const s = S.slack || '0';
+  x.tmax = s === 'any' ? 99 : x.t0 + +s; x.label = x.base + (x.tmax < 99 ? ` (T${x.tmax}+)` : ''); return x;
+}
+function syncSlack() { for (const el of document.querySelectorAll('.slackSel')) el.innerHTML = slackOpts(); }
+for (const id of ['tierSlack', 'tierSlack2']) $(id).onchange = e => { S.slack = e.target.value; S.targets = S.targets.map(slackTarget); syncSlack(); renderTargets(); renderPool(); };
 function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; $('targets3').innerHTML = th; if (typeof updateHero === 'function' && S.item) updateHero(); }
 const untarget = e => { const b = e.target.closest('[data-x]'); if (!b) return; S.targets = S.targets.filter(x => x.key !== b.dataset.x); renderTargets(); renderPool(); };
 $('targets').onclick = untarget; $('targets2').onclick = untarget; $('targets3').onclick = untarget;
@@ -555,7 +563,7 @@ $('evCmp').onclick = async () => {
       <div class="note" style="margin:2px 0 0">${esc(t('evMed', { a: P.fmt(g, x.r.median), b: P.fmt(g, x.r.p90) }))}</div></td><td class="n">${esc(P.fmt(g, x.r.total))}</td></tr>`).join('')}</table></div>
     ${bad.length ? `<p class="note">${esc(t('cmpNever'))} ${esc(bad.map(x => x.label).join(' · '))}</p>` : ''}${unus.length ? `<p class="note">${esc(t('cmpUnusable'))} ${esc(unus.map(x => x.label).join(' · '))}</p>` : ''}
     <h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartCdf'))}</h3><div class="fig" style="min-height:240px"><svg id="cmpSvg"></svg></div><div class="chips" id="cmpLeg"></div>
-    <p class="note">${esc(t('cmpNote'))}</p>`;
+    <p class="note">${esc(t('cmpNote'))}</p>${tierBlock(ok[0].r)}`;
   drawCompare(ok.slice(0, 5));
 };
 const PAL = ['#7fd17f', '#e9d39b', '#68c7ff', '#ff8a65', '#c59bff'];
@@ -572,10 +580,24 @@ function drawCompare(list) {
   };
   draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(svg);
 }
+// how good each goal turned out on finished items: share at T1, T2 or better, ... (useful with "any tier" goals)
+function tierBlock(r) {
+  if (!r || !r.tiers) return '';
+  const rows = S.targets.map((x, k) => {
+    const h = r.tiers[k] || {}; const n = Object.values(h).reduce((a, b) => a + b, 0); if (!n) return '';
+    const ts = Object.keys(h).map(Number).filter(v => v > 0).sort((a, b) => a - b); const worst = ts.length ? ts[ts.length - 1] : 0;
+    let cum = 0; const parts = [];
+    for (let v = 1; v <= Math.min(worst, 6); v++) { cum += h[v] || 0; parts.push(`${v === 1 ? 'T1' : t('tWithin', { n: v })} ${pct(cum / n)}`); }
+    if (worst > 6) parts.push(t('tierRest', { p: pct((n - cum - (h[0] || 0)) / n) }));
+    if (h[0]) parts.push(t('tierNone', { p: pct(h[0] / n) }));
+    return `<tr><td>${esc((x.base || x.label).split(' / ')[0])}</td><td>${esc(parts.join(' · '))}</td></tr>`;
+  }).join('');
+  return rows ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('tierDistH'))}</h3><div class="scroll"><table>${rows}</table></div><p class="note">${esc(t('tierDistNote'))}</p>` : '';
+}
 // cheapest repeat method: finishes advisor runs that run out of steps and is what look-ahead compares against
 function bestFallback(it, tmax) {
   let best = null;
-  for (const [, label, fn] of attempts()) { let r; try { r = EV.repeat(it, S.targets, fn, { tmax, trials: 2000, budgetMs: 1000 }); } catch (e) { continue; } if (r.ok && r.p > 0 && (!best || r.total < best.total)) best = { total: r.total, p: r.p, consume: Object.entries(r.perTry || {}), label }; }
+  for (const [, label, fn] of attempts()) { let r; try { r = EV.repeat(it, S.targets, fn, { tmax, trials: 2000, budgetMs: 1000 }); } catch (e) { continue; } if (r.ok && r.p > 0 && (!best || r.total < best.total)) best = { total: r.total, p: r.p, consume: Object.entries(r.perTry || {}), label, tiers: r.tiers }; }
   return best;
 }
 $('evGo').onclick = async () => {
@@ -597,7 +619,7 @@ $('evGo').onclick = async () => {
     ${(r.methods || []).length ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('evMethods'))}</h3><div class="scroll"><table><tr><th>${esc(t('evMethodCol'))}</th><th class="n">${esc(t('evMethodN'))}</th><th class="n">${esc(t('evSub'))}</th></tr>${r.methods.map(m => `<tr><td>${esc(t('m_' + m.k) || m.k)}</td><td class="n">${m.n < 10 ? m.n.toFixed(1) : Math.round(m.n).toLocaleString()}</td><td class="n">${esc(P.fmt(g, m.cost))}</td></tr>`).join('')}</table></div>` : ''}
     <p class="note">${esc(r.mode === 'policy' ? t('evPolicyNote', { n: r.maxSteps }) : t('evSpamNote', { p: pct(r.p), n: r.trials.toLocaleString() }))}</p>
     <h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartCdf'))}</h3><div class="fig" style="min-height:220px"><svg id="cdfSvg"></svg></div>
-    ${r.mode === 'policy' ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartHist'))}</h3><div id="histBox"></div>` : ''}`;
+    ${r.mode === 'policy' ? `<h3 class="cinzel" style="color:var(--gold);font-size:15px;margin:14px 0 4px">${esc(t('chartHist'))}</h3><div id="histBox"></div>` : ''}${tierBlock(r)}`;
   drawEvCharts(r);
 };
 
@@ -764,9 +786,9 @@ $('impA').onclick = () => pasteDlg(t('impA'), t('impAHelp'), { fn: res => {
   S.item = res.item; S.hist = []; S.lockPreview = null; $('recOut').innerHTML = ''; $('routeOut').innerHTML = ''; $('evOut').innerHTML = '';
   const msg = pasteReport(res); setMsg(t('impALog') + ' — ' + msg, res.unmatched.length || res.warn.length ? '' : 'ok'); addLog(t('impALog') + ': ' + b.name + ' — ' + msg); render(); $('dlg').close();
 } });
-$('impB').onclick = () => pasteDlg(t('impB'), t('impBHelp'), { extra: `<label class="chk"><input id="pasteTier" type="checkbox" checked> ${esc(t('pasteTier'))}</label>`, fn: res => {
+$('impB').onclick = () => pasteDlg(t('impB'), t('impBHelp'), { extra: `<label for="pasteTier">${esc(t('slackLbl'))}</label><select id="pasteTier">${slackOpts()}</select>`, fn: res => {
   if (res.game !== S.game) { $('pasteMsg').innerHTML = `<span style="color:var(--bad)">${esc(t('pasteOtherGame'))}</span>`; return; }
-  const keepTier = $('pasteTier').checked; const tg = ItemText.targetsFrom(res).map(x => keepTier ? x : Object.assign({}, x, { tmax: null, label: x.label.replace(/ \(T\d+\+\)$/, '') }));
+  S.slack = $('pasteTier').value; const tg = ItemText.targetsFrom(res).map(x => slackTarget(Object.assign({}, x, { t0: x.tmax, base: x.label.replace(/ \(T\d+\+\)$/, '') }))); syncSlack();
   if (!tg.length) { $('pasteMsg').textContent = t('pasteNoTargets'); return; }
   S.targets = tg; S.goalIlvl = res.item.ilvl; renderTargets(); renderPool();
   const benchN = res.rows.filter(r => r.bench).length; const other = S.item && res.item.base.name !== S.item.base.name;
