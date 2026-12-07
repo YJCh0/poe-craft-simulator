@@ -19,7 +19,7 @@ Path of Exile 1 & 2 crafting simulator with an AI that plans crafts and estimate
 | `scripts/` | `build_data.py` (RePoE → data.json; same-name base variants kept as "Name (Fire/Cold)" with `props.real`), `collect.mjs` (daily prices, run by Actions). |
 | `tools/` | Node/Python dev scripts (see `tools/README.md`). `tools/lib/match2.js` loads the whole site into Node. |
 | `data/` | `market.json` price history (Actions commits daily), `validation/` trade-sample results. |
-| `docs/paper/` | Validation paper: `data.py`, `plot.py` (`--latex` for title-free PDFs), `latex/paper.tex`, `paper.pdf`, Korean/English HTML. |
+| `docs/paper/` | Validation paper (rewritten 8 Dec 2026 to cover rounds 1–4 and 1.6.6 as one document): `data.py`, `plot.py` + `plot4.py` (`en|ko --latex` → `latex/fig`, `latex/fig_ko`), `latex/paper.tex` (pdflatex) and `latex/paper_ko.tex` (xelatex; `kolabels-utf.sty` is a stub for TeX installs without kotex-utf), `tohtml.py` builds `paper_en.html`/`paper_ko.html` with pandoc. |
 
 ## Run and test
 
@@ -63,5 +63,5 @@ Commit trailers used so far: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - Essence of the Breach now raises the catalyst quality cap (40%); the AI doesn't plan Breach essence → catalysts → Catalysing Exaltation as one chain (not worth it at current prices for tested goals).
 - Prices: the app uses the daily poe.ninja data it downloads; offline and in the artifact it uses `site/prices-snapshot.js` (generated from `data/latest.json`), then the hand-kept tables in `prices.js`. Still estimated (*) because poe.ninja doesn't list them: low-tier essences (both games), rarely traded PoE2 omens (Homogenising Exaltation/Coronation, Greater Annulment, Sinistral/Dextral Coronation and Alchemy, Corruption), PoE2 alloys, Unpredictable Recombination, The Black Mórrigan, Remnant of Corruption. Preserved Rib: poe.ninja 14.9 ex vs poe2db ~2–4 ex — the app follows poe.ninja.
 - Beasts have no item art (drawn icons). Greater/Perfect/Lesser PoE2 orbs share one picture; a G/P/L badge marks them.
-- Validation (`data/validation/`, `docs/paper/`): four rounds against trade listings. Round 4 (`data/validation/2026-12-08/`, 138 listings indexed in the last 24 h, stratified weapon/armour/jewellery/jewel, run with 1.4.2 and 1.6.x): 1.6 is 9% (PoE1) / 4% (PoE2) cheaper on the same listings; most big differences are repeat-method noise. Paper section 4.8 and figures 13–14 (`plot4.py`); the Google Docs versions of the paper were not updated.
+- Validation (`data/validation/`, `docs/paper/`): four rounds against trade listings. Round 4 (`data/validation/2026-12-08/`, 138 listings indexed in the last 24 h, stratified weapon/armour/jewellery/jewel, run with 1.4.2 and 1.6.x): 1.6 is 9% (PoE1) / 4% (PoE2) cheaper on the same listings; most big differences are repeat-method noise. In the paper as §4.4 and figures 13–16 (`plot4.py`); the Google Docs versions of the paper were not updated.
 - Data gaps found by round 4: PoE1 cluster jewels (no bases or enchant-based mod pools; 8 of 18 PoE1 jewels), PoE2 Time-Lost jewel radius lines (text differs from the data). PoE2 jewel mods (domain `misc`) were added in 1.6.5.

@@ -13,12 +13,12 @@ C1,C2,GR='#257de0','#f47230','#9c9c9c'; T=lambda ko,en: ko if KO else en; GN={'p
 here=os.path.dirname(os.path.abspath(__file__)); V=os.path.join(here,'..','..','data','validation','2026-12-08')
 S={x['id']:x for x in json.load(open(os.path.join(V,'round4.json')))['items']}
 L=lambda f:{r['id']:r for r in json.load(open(os.path.join(V,f)))}
-new,old=L('results_165.json'),L('results_142.json')
+new,old,mid=L('results_166.json'),L('results_142.json'),L('results_165.json')
 ev=lambda r:((r or {}).get('policy') or {}).get('expectedDiv')
 def save(fig,name,title):
     fig.tight_layout()
-    if NOTITLE: os.makedirs(os.path.join(here,'latex','fig'),exist_ok=True); fig.savefig(os.path.join(here,'latex','fig',name+'.pdf'),bbox_inches='tight',facecolor='white'); plt.close(fig); return
-    fig.suptitle(title,x=0.012,ha='left',fontsize=13,fontweight='bold',y=1.03); fig.savefig(os.path.join(here,'fig',f'{name}_{LANG}.png'),bbox_inches='tight',facecolor='white'); plt.close(fig)
+    if NOTITLE: d=os.path.join(here,'latex','fig_ko' if KO else 'fig'); os.makedirs(d,exist_ok=True); fig.savefig(os.path.join(d,name+'.pdf'),bbox_inches='tight',facecolor='white'); plt.close(fig); return
+    fig.savefig(os.path.join(here,'fig',f'{name}_{LANG}.png'),bbox_inches='tight',facecolor='white'); plt.close(fig)
 # F13: per-listing expected cost, 1.4.2 vs 1.6.x
 fig,axs=plt.subplots(1,2,figsize=(10,4.3))
 for ax,g in zip(axs,('poe1','poe2')):
@@ -29,8 +29,8 @@ for ax,g in zip(axs,('poe1','poe2')):
     ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(lo,hi); ax.set_ylim(lo,hi)
     gm=math.exp(st.mean(math.log(b/a) for a,b in pts))
     ax.set_title(f'{GN[g]}  ·  n={len(pts)}  ·  '+T(f'기하평균 비율 {gm:.2f}×',f'geometric mean ratio {gm:.2f}×'),loc='left',fontsize=10.5,fontweight='bold')
-    ax.set_xlabel(T('1.4.2 기댓값 (디바인, 로그)','1.4.2 expected cost (Divine Orbs, log)')); ax.set_ylabel(T('1.6.x 기댓값 (디바인, 로그)','1.6.x expected cost (Divine Orbs, log)'))
-    ax.text(0.97,0.05,T('선 아래: 1.6이 더 싼 길을 찾음','Below the line: 1.6 found a cheaper route'),transform=ax.transAxes,ha='right',fontsize=9,color='#555555')
+    ax.set_xlabel(T('1.4.2 기댓값 (디바인, 로그)','1.4.2 expected cost (Divine Orbs, log)')); ax.set_ylabel(T('1.6.6 기댓값 (디바인, 로그)','1.6.6 expected cost (Divine Orbs, log)'))
+    ax.text(0.97,0.05,T('선 아래: 1.6.6이 더 쌈','Below the line: 1.6.6 is cheaper'),transform=ax.transAxes,ha='right',fontsize=9,color='#555555')
 save(fig,'f13_round4_versions',T('그림 13. 4차 표본: 같은 매물에서 1.4.2와 1.6.x의 기댓값','Figure 13. Round 4: expected cost per listing, 1.4.2 vs 1.6.x'))
 # F14: by item group — share of runs the AI finished itself, and unmatched lines
 G=['weapon','armour','jewellery','jewel']; GL=[T('무기','Weapons'),T('방어구','Armour'),T('장신구','Jewellery'),T('주얼','Jewels')]
@@ -46,7 +46,40 @@ for j,g in enumerate(('poe1','poe2')):
     b=axs[0].bar(x+(j-0.5)*w,d,w,color=GC[g],edgecolor='white',linewidth=1.5,label=GN[g]); axs[0].bar_label(b,labels=[f'{v:.0f}%' for v in d],padding=2,fontsize=8.5)
     b=axs[1].bar(x+(j-0.5)*w,u,w,color=GC[g],edgecolor='white',linewidth=1.5,label=GN[g]); axs[1].bar_label(b,labels=[f'{v:.0f}%' for v in u],padding=2,fontsize=8.5)
 axs[0].set_title(T('AI가 반복 없이 끝낸 비율','Runs the AI finished without the repeat method'),loc='left',fontsize=10.5,fontweight='bold'); axs[0].set_ylim(0,40)
-axs[1].set_title(T('대조하지 못한 모드 줄 (1.6.5 데이터)','Mod lines not matched (1.6.5 data)'),loc='left',fontsize=10.5,fontweight='bold'); axs[1].set_ylim(0,40)
+axs[1].set_title(T('대조하지 못한 모드 줄','Mod lines not matched'),loc='left',fontsize=10.5,fontweight='bold'); axs[1].set_ylim(0,40)
 for ax in axs: ax.set_xticks(x,GL); ax.legend(loc='upper right')
 save(fig,'f14_round4_groups',T('그림 14. 4차 표본: 아이템 종류별 결과','Figure 14. Round 4 by item group'))
+# F15: listing price vs expected cost (round 4, 1.6.6)
+fig,ax=plt.subplots(figsize=(7.2,5.4))
+for g in ('poe1','poe2'):
+    pts=[(r['priceDiv'],ev(r)) for r in new.values() if r['game']==g and ev(r) and r.get('priceDiv')]
+    ax.scatter([a for a,b in pts],[b for a,b in pts],s=30,color=GC[g],edgecolor='white',linewidth=1,alpha=0.9,label=f'{GN[g]} (n={len(pts)})',zorder=3)
+lo,hi=1e-3,1e5; ax.plot([lo,hi],[lo,hi],color=GR,ls='--',lw=1.3); ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(lo,1e4); ax.set_ylim(1e-1,1e5)
+ax.set_xlabel(T('매물 가격 (디바인, 로그)','Listing price (Divine Orbs, log)')); ax.set_ylabel(T('제작 기댓값 (디바인, 로그)','Expected crafting cost (Divine Orbs, log)')); ax.legend(loc='upper left')
+ax.text(0.97,0.04,T('선 아래: 직접 만드는 쪽이 쌈','Below the line: crafting is cheaper'),transform=ax.transAxes,ha='right',fontsize=9,color='#555555')
+save(fig,'f15_round4_price','')
+# F16: which repeat method is cheapest, and the advisor against it (round 4, 1.6.6)
+names=[('Staged: magic → Regal → Exalt',T('단계형 (마법→제왕→엑잘티드)','Staged (magic → Regal → Exalt)'),'#00b894'),('Scour + Alchemy',T('정제 + 연금술','Scour + Alchemy'),C1),('New base + Alchemy',T('새 베이스 + 연금술','New base + Alchemy'),C2),('Chaos Orb spam',T('카오스 반복','Chaos spam'),'#f2a600')]
+fig,axs=plt.subplots(1,2,figsize=(10.4,3.6))
+for k,g in enumerate(('poe1','poe2')):
+    rs=[r for r in new.values() if r['game']==g and ev(r)]; cnt={}; beat=tie=worse=0
+    for r in rs:
+        bl=[b for b in r.get('baselines',[]) if b.get('expectedDiv')]
+        if not bl: continue
+        b=min(bl,key=lambda b:b['expectedDiv']); cnt[b['name']]=cnt.get(b['name'],0)+1; e=ev(r)
+        if e<b['expectedDiv']*0.95: beat+=1
+        elif e<=b['expectedDiv']*1.05: tie+=1
+        else: worse+=1
+    left=0
+    for key,lab,c in names:
+        v=cnt.get(key,0)
+        if v: axs[0].barh(k,v,left=left,color=c,edgecolor='white',linewidth=1.5,label=lab if k==1 or key not in ('New base + Alchemy',) else None); axs[0].text(left+v/2,k,str(v),ha='center',va='center',fontsize=9,color='white'); left+=v
+    left=0
+    for v,lab,c in ((beat,T('AI가 더 쌈','AI cheaper'),'#00b894'),(tie,T('같음 (±5%)','Same (±5%)'),GR),(worse,T('AI가 더 비쌈','AI dearer'),'#d63031')):
+        if v: axs[1].barh(k,v,left=left,color=c,edgecolor='white',linewidth=1.5,label=lab if k==0 else None); axs[1].text(left+v/2,k,str(v),ha='center',va='center',fontsize=9,color='white'); left+=v
+for ax,t in zip(axs,(T('가장 싼 반복 방법','Cheapest repeat method'),T('AI 대 가장 싼 반복 방법','Advisor vs the cheapest repeat method'))):
+    ax.set_yticks([0,1],['PoE1','PoE2']); ax.invert_yaxis(); ax.set_title(t,loc='left',fontsize=10.5,fontweight='bold'); ax.grid(axis='y',visible=False); ax.set_xlabel(T('매물 수','Listings'))
+h,l=axs[0].get_legend_handles_labels(); seen=set(); hl=[(a,b) for a,b in zip(h,l) if b and not (b in seen or seen.add(b))]
+axs[0].legend([a for a,b in hl],[b for a,b in hl],loc='upper center',bbox_to_anchor=(0.5,-0.3),ncol=2,fontsize=8.5); axs[1].legend(loc='upper center',bbox_to_anchor=(0.5,-0.3),ncol=3,fontsize=8.5)
+save(fig,'f16_round4_repeat','')
 print('ok')

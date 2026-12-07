@@ -1,5 +1,5 @@
 % Validating a Path of Exile Crafting Simulator
-% Build: latexmk -pdf paper.tex   (figures in fig/ are drawn by ../plot.py en --latex)
+% Build: pdflatex paper.tex (twice). Figures in fig/ are drawn by ../plot.py en --latex and ../plot4.py en --latex.
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -24,103 +24,90 @@
 \newcommand{\poetwo}{PoE2}
 
 \title{Validating a Path of Exile Crafting Simulator:\\[2pt]
-\large Mod reproduction, expected crafting cost and the limits of an AI advisor,\\ tested on 450 trade listings}
+\large Mod reproduction, expected crafting cost and what an AI advisor adds,\\ tested on 668 trade listings in five samples}
 \author{Youngjun\\[2pt]\small\url{https://github.com/YJCh0/poe-craft-simulator}}
-\date{4 December 2026 \quad\textbullet\quad simulator versions 1.2.4--1.4.2}
+\date{8 December 2026 \quad\textbullet\quad simulator versions 1.2.4--1.6.6}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We tested how accurately an item-crafting simulator for Path of Exile~1 and~2 reproduces real items, and whether its cost estimates are useful.
-All listings came from the official trade site, in four samples: 120 random listings; 90 raw expensive listings; 180 expensive gear items in price bands (two draws); 140 new listings that share no item with the earlier samples; and a fourth sample of 138 listings indexed in the last 24 hours, used to test simulator 1.6.
-For 49 of the new listings we also fetched an item the player might already own.
-For each listing we matched its mod lines to simulator mods.
-We then estimated the cost of making its top three mods, at the same tier or better, with repeat methods and with the AI advisor, and compared that cost with the asking price.
-The simulator matched 93--99\% of mod lines on ordinary gear.
-On the new sample, read through the app's paste feature, it matched 94.6\% (\poeone) and 97.5\% (\poetwo).
-For most listings, the expected cost of crafting was tens to thousands of times the price; crafting beat buying almost only in the most expensive price band.
-Validation found nine defects, all fixed.
-Most notably, the look-ahead advisor (1.3.1) needs no price cap: it brought \poetwo{} cost down to 0.21$\times$ that of 1.3.0 with the cap off.
-Still, for most random listings the cheapest route was plain repetition.
-For rare goals, estimates can be off by several times even after 200{,}000 tries.
-On the fourth sample, simulator 1.6 was 9\% (\poeone) and 4\% (\poetwo) cheaper than 1.4.2 on the same listings, and it exposed two data gaps: \poetwo{} jewel mods (now added) and \poeone{} cluster jewels.
+We tested how well a crafting simulator for Path of Exile~1 and~2 reproduces real items, whether its cost estimates are realistic, and whether its AI advisor finds cheaper routes than plain repetition.
+Five samples were drawn from the official trade site between 4 and 8 December 2026, 668 listings in all, plus 49 items a player might already own.
+For each listing we matched its mod lines to simulator mods, estimated the cost of making its top three mods at the same tier or better, and compared that cost with the asking price.
+The current version matches 95--97\% of mod lines on ordinary gear.
+Crafting a random listing from a blank base costs tens to thousands of times its price; crafting beats buying almost only for expensive items, whose price comes from mod combinations and features crafting cannot produce.
+Validation exposed fourteen defects, all fixed and re-measured on the same listings.
+The largest gains came from honest accounting (1.3.0), a look-ahead that removed the need for a price cap (1.3.1) and a staged repeat method, magic item $\to$ Regal $\to$ Exalt, which cut the median cost of the freshest sample from 178 to 40 divines in \poetwo{} and from 112 to 63 in \poeone{} (1.6.6).
+The advisor itself rarely beats the best repeat method: in \poeone{} it was cheaper on 19 of 61 listings and never clearly dearer; in \poetwo{} it tied on all 62.
+The freshest sample also found two data gaps: \poetwo{} jewel mods (now added) and \poeone{} cluster jewels (still missing).
 \end{abstract}
 
 \section{Introduction}
 Gear in Path of Exile rolls random modifiers (prefixes and suffixes).
 Players use currency items to reroll, add or remove mods until they reach the combination they want.
-Every currency has a random outcome, so the cost of one target item is hard to judge by intuition.
-The simulator studied here reproduces the process from the game's mod weights.
-It estimates expected cost and recommends the next currency to use.
+Every currency has a random outcome, so the cost of a target item is hard to judge by intuition.
+The simulator studied here reproduces the process from the game's mod weights, estimates the expected cost of a goal and recommends the next currency to use.
 
-For its advice to be useful, three things must hold.
-The simulator must recognise the mods on real items.
-Its cost estimates must be realistic.
-And its advice must beat simple repetition.
+For its advice to be useful, three things must hold: the simulator must recognise the mods on real items, its cost estimates must be realistic, and its advice must beat simple repetition.
 We ask four questions:
 \begin{description}[font=\normalfont\bfseries]
 \item[Q1 (reproduction)] What share of a listing's mod lines does the simulator match?
-\item[Q2 (price)] How does the expected cost of crafting the same top mods compare with the listing price?
-\item[Q3 (AI advisor)] Is the advisor cheaper than simple repetition, and when does it fail?
-\item[Q4 (starting point)] How does cost change when crafting starts from an item the player owns instead of a blank base?
+\item[Q2 (price)] How does the expected cost of crafting a listing's top mods compare with its price?
+\item[Q3 (advisor)] Is the advisor cheaper than the best repeat method, and how did that change across versions?
+\item[Q4 (starting point)] How does cost change when crafting starts from an item the player owns?
 \end{description}
-We contribute two things.
-First, results of four validation rounds reported with the same metrics.
-Second, the defects those rounds exposed, together with their fixes, re-measured on the same samples (Section~\ref{sec:fixes}).
+The paper reports five samples with one set of metrics, and the defects they exposed together with their fixes, each re-measured on the same listings (Section~\ref{sec:fixes}).
 
 \section{System}
+This section describes version 1.6.6; earlier versions are described where they matter for the results.
+
 \subsection{Mod pool and probabilities}
 To add a mod, the simulator compares the base's tags with each mod's tag weights.
-It then draws, in proportion to weight, from mods that fit the item level, share no group with an existing mod, and fit a free slot.
-\poeone{} weights come from game data (RePoE).
-\poetwo{} weights come from poe2db measurements, with a level-based formula only where no measurement exists.
-A mod's \emph{tier} is its rank by mod level among mods of the same kind that can roll on the same base and item level.
-Mods outside that ladder, such as bench crafts, are ranked by their rolled value against the natural tiers (from 1.2.6).
-From 1.3.0 the engine also applies base properties (extra or fewer prefixes and suffixes, increased explicit mod effect, higher maximum quality) and quality types.
+It then draws, in proportion to weight, from mods that fit the item level, share no group with an existing mod and fit a free slot.
+\poeone{} weights come from game data (RePoE); \poetwo{} weights come from poe2db measurements, with a level-based formula only where none exists.
+A mod's \emph{tier} is its rank by mod level among mods of the same kind that can roll on the same base and item level; bench crafts and other mods outside that ladder are ranked by their rolled value.
+The engine also applies base properties (extra prefixes or suffixes, increased explicit mod effect, higher maximum quality), quality types and special mod sources: essences, fossils, veiled, delve, influence, eldritch and, in \poetwo, desecrated mods.
 
-\subsection{Expected cost of repeat methods}
-One attempt (for example Scour + Alchemy, a new base + Alchemy, or a Chaos Orb) is simulated many times from the same start to estimate $p$, the chance that every goal is met.
+\subsection{Repeat methods}
+A \emph{repeat method} is one attempt that is simulated many times from the same start to estimate $p$, the chance that every goal is met.
 The expected cost is
 \begin{equation}
 E = \frac{c}{p},
 \end{equation}
-where $c$ is the cost per attempt.
-From 1.4.1 the number of tries is not fixed.
-It keeps going until 40 hits, 200{,}000 tries or the time budget, whichever comes first.
-With no hit, $p$ is estimated as the product of the per-mod chances.
-A goal that never appears marks the method as unable to finish.
+where $c$ is the mean cost per attempt.
+Tries continue until 40 hits, 200{,}000 tries or the time budget; with no hit, $p$ is estimated as the product of the per-mod chances.
+Three kinds of attempt are used:
+\begin{itemize}
+\item \textbf{full rerolls}: Scour + Alchemy and Chaos Orb (\poeone); a new base + Alchemy and Chaos Orb (\poetwo);
+\item \textbf{the staged method} (from 1.6.6): a fresh magic item (Transmute + Augment), restart unless it already holds a goal mod, Regal, then Exalted Orbs until the item is full, with a Sinistral or Dextral Exaltation omen in \poetwo{} when only one side still needs a goal; the attempt stops as soon as the remaining goals cannot fit;
+\item \textbf{chosen materials}: an essence or fossils the player selected, Horticrafting reforges and Veiled Chaos Orbs.
+\end{itemize}
 
 \subsection{AI advisor}
-At each step the advisor builds candidate actions:
-\begin{itemize}
-\item basic orbs, plus \poetwo{} greater and perfect orbs and omens;
-\item essences that guarantee a needed mod, and fossils that push its tags;
-\item Harvest crafts, and bench crafts that reach the goal tier;
-\item in \poetwo, a new base + Alchemy.
-\end{itemize}
-It rolls each candidate 40 times ahead and scores goals met, chance of losing a goal, free slots and price.
+At each step the advisor builds the moves it may make: basic, greater and perfect orbs with omens; essences that guarantee a needed mod and fossils that push its tags; Horticrafting reforges; bench crafts that reach the goal tier and bench locks followed by a reroll; Eldritch, Veiled and influence orbs; beasts and the Beastcraft imprint; catalysts with Catalysing Exaltation; bones with omens, scored after the best reveal pick; and, with a second item in the stash, the Recombinator or the Awakener's Orb.
+It rolls each move 40 times and scores goals met, the chance of losing a goal, free slots and price.
 
-From 1.3.1 it adds a look-ahead that compares the top candidates by real cost.
-After each candidate, it plays out 8 runs of up to 60 steps with a cheap reference policy, using the same random numbers for every candidate.
-It leaves the reference pick only for a saving of at least 15\%.
-If no candidate beats switching to the repeat method now, it switches at once (the \emph{stopping rule}).
-From 1.3.0, a run that is not done after 90 steps is finished with the remaining expected cost of the cheapest repeat method.
+A look-ahead (from 1.3.1) then compares the top moves by real cost.
+After each, it plays out 8 runs of up to 60 steps with a cheap reference policy, using the same random numbers for every move, and leaves the reference pick only for a saving of at least 15\%.
+If no move beats switching to the cheapest repeat method now, the advisor switches at once (the \emph{stopping rule}).
+A run that is not done after 90 steps is finished with the remaining expected cost of the cheapest repeat method.
 
-\subsection{Starting from an owned item (1.4)}
-From 1.4 the player can paste an item copied in the game with Ctrl+C as the start item~(A).
-The goal~(B) is set by pasting the wanted item or by picking mods from the mod pool.
-The route view shows the current state, the first currency to use, a typical route and the expected use of each currency.
-If A's item level is too low for a goal tier to roll, it warns.
-If a new base at the goal's item level is cheaper, it shows that option as well (1.4.2).
+\subsection{Starting from an owned item}
+From 1.4 the player can paste an item copied in the game as the start item~(A) and set the goal~(B) by pasting the wanted item or picking mods.
+The route view shows the first currency to use, a typical route and the expected use of each currency; it warns when A's item level cannot roll a goal tier and shows a new base at the goal's item level when that is cheaper.
+
+\subsection{Prices}
+Prices come from poe.ninja.
+The app downloads the daily history the repository collects; offline and in the embedded copy it uses a snapshot shipped with the app (from 1.6.3; before, a hand-kept table from mid-November).
+Items poe.ninja does not list keep marked estimates.
 
 \section{Method}
 \subsection{Samples}
-All samples were fetched from the official Path of Exile trade API on 4 December 2026.
-The leagues were Covens (\poeone) and Forbidden Rites (\poetwo); see Table~\ref{tab:samples} and Figure~\ref{fig:samples}.
-Prices were converted to Divine Orbs with the repository's poe.ninja prices for 3 December 2026.
-For \poeone, 1 divine = 172 chaos and 1 mirror = 1{,}215 divines.
-For \poetwo, 1 divine = 416.7 exalted and 1 mirror = 7{,}312 divines.
+All samples came from the official Path of Exile trade API, leagues Covens (\poeone) and Forbidden Rites (\poetwo); see Table~\ref{tab:samples} and Figure~\ref{fig:samples}.
+Rounds 1--3 were drawn on 4 December 2026, round 4 on 8 December.
+Each round removed items already seen in the earlier ones (same game, base and mod lines).
+Prices were converted to Divine Orbs with the repository's poe.ninja prices: 3 December for rounds 1--3 (1 divine = 172 chaos, 416.7 exalted) and 7 December for round 4 (198.7 chaos, 399.9 exalted).
 
 \begin{table}[t]
 \centering\small
@@ -130,177 +117,200 @@ For \poetwo, 1 divine = 416.7 exalted and 1 mirror = 7{,}312 divines.
 \toprule
 Sample & Size & How drawn & Used for\\
 \midrule
-Random listings & 120 (60/60) & Random category and item-level band, random pick among the 100 newest & Reproduction, cost, version comparison\\
-Expensive (raw) & 90 (45/45) & 15 per price band (100--1{,}000 div, 1{,}000 div--1 mirror, 1 mirror+), any item type & What expensive listings are\\
-Expensive gear $\times$2 & 180 (90/90) & Same bands, rare weapons, armour and jewellery only & Reproducing expensive items, failure causes\\
-New sample & 140 (60/80) & Five price bands, random category and rarity, random position in price-sorted results; no overlap with the earlier 372 & Independent re-test, paste parser\\
-A$\to$B pairs & 49 (25/24) & For each new listing, one cheap rare of the same base (not corrupted) & Starting from an owned item\\
+1. Random & 120 (60/60) & Random category and item-level band, random pick among the 100 newest & Reproduction, cost, versions 1.2.4--1.3.1\\
+2. Expensive (raw) & 90 (45/45) & 15 per price band (100--1{,}000 div, 1{,}000 div--1 mirror, 1 mirror+), any item type & What expensive listings are\\
+2b. Expensive gear $\times$2 & 180 (90/90) & Same bands, rare weapons, armour and jewellery only & Expensive items, failure causes\\
+3. Price bands & 140 (60/80) & Five price bands, random category and rarity, random position in price-sorted results & Paste parser, cost vs price, 1.4.2\\
+3b. A$\to$B pairs & 49 (25/24) & For each round-3 listing, one cheap rare of the same base & Starting from an owned item\\
+4. Last 24 hours & 138 (70/68) & Rare, priced, indexed in the previous 24 h; random among the 100 newest; equal shares of weapons, armour, jewellery and jewels & Versions 1.4.2, 1.6.5, 1.6.6\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{fig/f2_samples.pdf}
+\caption{Samples per game. Each round shares no item with the earlier ones.}
+\label{fig:samples}
+\end{figure}
+
 \subsection{Procedure}
 Figure~\ref{fig:pipeline} shows the steps from a listing to a cost-versus-price comparison.
 \begin{enumerate}
-\item Each listing was fetched with its mod text, trade-site tiers and price. The new sample was converted to the game's item text (Ctrl+Alt+C format) and read by the app's paste parser.
-\item A blank item of the listing's base and item level was created. Each line was matched to a simulator mod by text and value range among the mods that base can roll.
-\item The goal was the three highest-ranked mods, each met at the listing's tier or better. Bench crafts were left out, as they are added last.
-\item Cost was estimated with two repeat methods and with the AI advisor (20--40 runs per listing, up to 90 steps each).
-\item The same listings were recomputed with several versions to measure change.
+\item Each listing was fetched with its mod text, trade-site tiers and price. From round~3 it was converted to the game's item text and read by the app's paste parser.
+\item A blank item of the listing's base and item level was created, and each line was matched to a simulator mod by text and value range among the mods that base can roll.
+\item The goal was the three highest-ranked mods, each at the listing's tier or better. Bench crafts were left out, as they are added last.
+\item Cost was estimated with the repeat methods and with the advisor (20--40 runs per listing, up to 90 steps each).
+\item The same listings were recomputed with several versions at the same prices.
 \end{enumerate}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig/f1_pipeline.pdf}
-\caption{Validation pipeline. Four samples and simulator versions 1.2.4--1.4.2 all go through the same steps.}
+\caption{Validation pipeline.}
 \label{fig:pipeline}
 \end{figure}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.78\linewidth]{fig/f2_samples.pdf}
-\caption{Samples. All collected from the official trade site on 4 December 2026; the new sample shares no item with the earlier 372.}
-\label{fig:samples}
-\end{figure}
-
 \subsection{Metrics}
-The advisor's expected cost is all spending across runs divided by the number of finished items.
-From 1.3.0, unfinished runs are completed at the repeat method's remaining cost, so every run counts as finished.
-Comparisons between versions or settings use the geometric mean of per-listing ratios.
-The \emph{direct completion rate} is the share of runs the advisor finished itself, without handing over to a repeat method.
+The advisor's expected cost is all spending across runs divided by the number of finished items; from 1.3.0, runs it does not finish are completed at the cheapest repeat method's remaining cost.
+Comparisons between versions use the geometric mean of per-listing ratios.
+The advisor is compared with the best repeat method on the same listing; within $\pm5\%$ counts as a tie.
+The \emph{direct completion rate} is the share of runs the advisor finished within 90 steps without handing over.
 Prices are asking prices, not sale prices.
 
 \section{Results}
 \subsection{Reproducing mods (Q1)}
 On ordinary listings almost all mod lines were matched (Figure~\ref{fig:match}).
-In 1.2.7 the random listings matched 258/278 lines (\poeone) and 221/231 (\poetwo).
-In 1.3.0 the unmatched lines fell from 20 to 4 (\poeone) and from 10 to 5 (\poetwo).
+Version 1.2.7 matched 258/278 lines (\poeone) and 221/231 (\poetwo) on round~1; 1.3.0 left 4 and 5 unmatched.
 Of 465 lines compared with the trade site's tiers, 447 agreed.
-On expensive gear the old matcher reached only 50\% (\poeone) and 81\% (\poetwo).
-Version 1.3.0, which handles the trade site's \texttt{[A|B]} markup, influence names, essence, veiled, delve and eldritch mods, fractured starts and quality types, reached 86\% and 93\%.
-The new sample, read by the app's paste parser, reached 94.6\% (244/258) and 97.5\% (383/393).
-The rest are mods missing from the data: \poeone{} ``Socketed Gems are Supported by'' mods, \poetwo{} jewel mods, some defence-scaling mods and rune-inscribed named mods.
+On expensive gear the old matcher reached only 50\% (\poeone) and 81\% (\poetwo); 1.3.0, which handles the trade site's markup, influence names, special-source mods, fractured starts and quality types, reached 86\% and 93\%.
+Read through the paste parser, round~3 reached 94.6\% and 97.5\%, and round~4 96.7\% (289/299) and 94.8\% (328/346).
+
+Round~4, which gave jewels a quarter of the sample, found two gaps the earlier rounds had missed.
+\poetwo{} jewel mods sit in a separate domain of the game data and had never been imported: 62 of the 67 lines on the 17 \poetwo{} jewels went unmatched until the 320 missing mods were added in 1.6.5, leaving 7, all Time-Lost radius lines.
+\poeone{} cluster jewels have no base in the data, so 8 of the 18 \poeone{} jewels could not be rebuilt.
+Other unmatched lines are ``Socketed Gems are Supported by'' mods, some defence-scaling mods and rune-inscribed named mods.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.82\linewidth]{fig/f3_match.pdf}
-\caption{Share of mod lines matched to simulator mods. Expensive gear: the second sample (461 lines) read with the old matcher and with 1.3.0.}
+\includegraphics[width=0.92\linewidth]{fig/f3_match.pdf}
+\caption{Share of mod lines matched to simulator mods. Expensive gear: the second expensive-gear draw (461 lines) read with the old matcher and with 1.3.0. Round 4 with the 1.6.5 data.}
 \label{fig:match}
 \end{figure}
 
 \subsection{Expected cost versus price (Q2)}
-For most listings the expected cost of crafting was far above the price (Figure~\ref{fig:scatter}).
-On the new sample the median expected cost was 72.7 divines (\poeone) and 154.5 divines (\poetwo).
-Median prices were 0.29 and 0.24 divines, so the median cost-to-price ratio was $107\times$ and $1{,}964\times$.
-Crafting was cheaper than the price for 12 of 57 \poeone{} and 5 of 76 \poetwo{} listings.
-The random sample (1.3.1) showed the same pattern: a \poeone{} median of 37.2 divines, with only 6 of 58 below the price, and a \poetwo{} median of 106.8 divines, with 1 of 52.
+For most listings the expected cost of crafting was far above the price.
+On round~3 (1.4.2) the median cost was 72.7 divines (\poeone) and 154.5 (\poetwo) against median prices of 0.29 and 0.24, and crafting was cheaper for 12 of 57 and 5 of 76 listings (Figure~\ref{fig:scatter}).
+On round~4 with 1.6.6 the medians fell to 63 and 40 divines, against median prices of 0.20 and 1.0; the median cost-to-price ratio was $131\times$ and $73\times$, and crafting was cheaper for 6 of 61 and 8 of 64 listings (Figure~\ref{fig:price4}).
 
-The price bands tell the story (Figure~\ref{fig:bands}).
-Listings in the cheapest band are mostly drops from mapping, and crafting the same mods from a blank base costs thousands to tens of thousands of times their price.
-The ratio falls as the band rises.
-Only in the top band does the median approach~1 ($1.4\times$ in \poeone, $3.2\times$ in \poetwo), and nearly all listings where crafting wins are there.
-Prices of random listings are set by supply and demand, not by crafting cost, and crafting is a real alternative only for expensive items.
+The price bands of round~3 show where crafting competes (Figure~\ref{fig:bands}).
+The cheapest listings are drops from mapping, and crafting the same mods from a blank base costs thousands of times their price.
+The ratio falls as the band rises, and only in the top band does the median approach~1 ($1.4\times$ in \poeone, $3.2\times$ in \poetwo).
+Prices of random listings are set by supply, not by crafting cost; crafting is a real alternative mainly for expensive items.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.62\linewidth]{fig/f4_scatter.pdf}
-\caption{Listing price versus expected crafting cost (new sample, 133 listings, version 1.4.2). Below the dashed line, crafting is cheaper than buying.}
+\caption{Listing price versus expected crafting cost, round 3 (133 listings, 1.4.2). Below the dashed line, crafting is cheaper.}
 \label{fig:scatter}
 \end{figure}
 
 \begin{figure}[t]
 \centering
+\includegraphics[width=0.62\linewidth]{fig/f15_round4_price.pdf}
+\caption{Listing price versus expected crafting cost, round 4 (125 listings, 1.6.6).}
+\label{fig:price4}
+\end{figure}
+
+\begin{figure}[t]
+\centering
 \includegraphics[width=\linewidth]{fig/f5_bands.pdf}
-\caption{Expected cost $\div$ price by price band (new sample). One dot per listing; black bar = median. Below the dashed line (1), crafting is cheaper.}
+\caption{Expected cost $\div$ price by price band, round 3. One dot per listing; black bar = median.}
 \label{fig:bands}
 \end{figure}
 
 \subsection{Expensive listings}
-Of the 90 listings drawn by price alone, rare gear made up 27 (\poeone) and 40 (\poetwo).
-The rest were mercenary contracts, invitations, gems and currency.
-Some prices meant nothing at all, such as a single Orb of Alchemy listed at 747 mirrors.
-The crafting tests therefore used a separate draw of rare gear only.
-
-The expected cost of the top three mods was far below the price of expensive items (Figure~\ref{fig:tiers}).
-In the 1 mirror+ band it was 29 against 3{,}773 divines in \poeone, and 159 against 313{,}131 divines in \poetwo.
-The price of an expensive item comes from all six mods being high-tier at once.
-It also comes from things the simulator cannot craft: fractured mods, special-source mods, corruption and mirrored copies (Figure~\ref{fig:reasons}).
-When the ten craftable items were recomputed with every mod as a goal, expected cost rose up to about $50\times$ (Necrotic Armour: 12 $\to$ about 590 divines), yet stayed below the price.
+Of the 90 listings drawn by price alone, rare gear made up 27 (\poeone) and 40 (\poetwo); the rest were contracts, invitations, gems and currency, some with prices that mean nothing (a single Orb of Alchemy at 747 mirrors).
+The crafting tests therefore used separate draws of rare gear.
+The expected cost of the top three mods was far below the price of expensive items (Figure~\ref{fig:tiers}): in the 1 mirror+ band, 29 against 3{,}773 divines in \poeone{} and 159 against 313{,}131 in \poetwo.
+Their price comes from all six mods being high-tier at once and from features crafting cannot produce: fractured and special-source mods, corruption and mirrored copies (Figure~\ref{fig:reasons}).
+With every mod as a goal, the cost of the ten craftable items rose up to about $50\times$ (Necrotic Armour: 12 $\to$ about 590 divines) and still stayed below the price.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig/f9_tiers.pdf}
-\caption{Expensive gear: median price versus the expected cost of the top three mods, per price band (second expensive-gear sample, 90 items).}
+\caption{Expensive gear: median price versus the expected cost of the top three mods, per price band (second expensive-gear draw, 90 items).}
 \label{fig:tiers}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.75\linewidth]{fig/f10_reasons.pdf}
-\caption{Why expensive gear could not be reproduced (second expensive-gear sample, version 1.3.0). One listing can have several causes.}
+\caption{Why expensive gear could not be reproduced (second expensive-gear draw, 1.3.0). One listing can have several causes.}
 \label{fig:reasons}
 \end{figure}
 
-\subsection{Change across versions and accounting}
+\subsection{The advisor across versions (Q3)}
+\paragraph{Round 1: from omen spam to honest accounting.}
 The same 120 random listings were recomputed with five versions (Figure~\ref{fig:versions}).
-In 1.2.4 the \poetwo{} median was 2{,}104 divines.
-When stuck, the advisor kept using omens worth 20--32 divines each, and omens took 88\% of spending (Figure~\ref{fig:mix}).
-Fixes in 1.2.5--1.2.7 brought it down to 44 divines: a price cap, the \poetwo{} new-base option and tier checks for bench crafts.
-\poeone{} rose from 6.1 (1.2.7) to 39.6 divines (1.3.0) because the accounting changed, not because crafting got dearer.
-Before, runs the advisor could not finish were left out, so only lucky cheap runs remained.
-On matched listings the difference is $2.6\times$.
+In 1.2.4 the \poetwo{} median was 2{,}104 divines: when stuck, the advisor kept using omens worth 20--32 divines each, and omens took 88\% of spending (Figure~\ref{fig:mix}).
+A price cap, a \poetwo{} new-base option and tier checks for bench crafts (1.2.5--1.2.7) brought it to 44 divines.
+\poeone{} then rose from 6.1 to 39.6 divines in 1.3.0 because the accounting changed: before, runs the advisor could not finish were left out, so only lucky cheap runs remained.
+
+\paragraph{Round 1: look-ahead instead of a price cap.}
+The cap limited moves to $20\times$ the cheapest one.
+Without it, \poetwo{} got dearer on 50 of 52 listings ($5.17\times$), with 32\% of spending on omens: a one-step score cannot tell whether an expensive omen that nudges the odds is worth its price (Figure~\ref{fig:ratios}).
+The 1.3.1 look-ahead fixed this without a cap: $0.21\times$ the cost of 1.3.0 with the cap off, close to 1.3.0 with the cap on, and omen spending fell to 0\%.
+The share of runs the advisor finished itself fell at the same time, from 25\% to 13\% (\poeone) and from 24\% to 11\% (\poetwo), because the stopping rule hands hopeless attempts to the repeat method early.
+
+\paragraph{Round 4: new moves and a better repeat method.}
+Versions 1.5--1.6.5 added the moves listed in Section~2.3.
+On round~4 they made 1.6.5 only slightly cheaper than 1.4.2 on the same listings: $0.91\times$ (\poeone, 61 listings) and $0.96\times$ (\poetwo, 48).
+Of the 18 listings that moved by more than a factor of two, 15 had been handed to the repeat method by both versions, so those differences were estimation noise.
+In \poetwo{} the advisor had never beaten a new base + Alchemy, while a simple script did: magic item, Regal, then Exalted Orbs with side omens was cheaper on all of the first twelve \poetwo{} listings we tried, by $1.04$--$16\times$.
+Added as a repeat method in 1.6.6, this staged method became the cheapest one for 46 of 61 \poeone{} and 56 of 62 \poetwo{} listings (Figure~\ref{fig:repeat}).
+Against 1.4.2 on the same listings, 1.6.6 costs $0.64\times$ in \poeone{} and $0.13\times$ in \poetwo{} (Figure~\ref{fig:r4v}).
+
+\paragraph{What the advisor adds.}
+Against the best repeat method of its own version, the 1.6.6 advisor was cheaper on 19 of 61 \poeone{} listings, tied on 41 and dearer on one; in \poetwo{} it tied on all 62.
+It finished itself in 15\% (\poeone) and 2\% (\poetwo) of runs.
+These rates are low by construction: the median goal needs about 13{,}000 (\poeone) and 5{,}600 (\poetwo) attempts of the cheapest repeat method, far more than 90 steps.
+By item group, it finished itself in 14--24\% of \poeone{} weapon, armour and jewellery runs and in no jewel run; in \poetwo{} almost only on weapons (8\%; Figure~\ref{fig:groups}).
+Its main value is avoiding costly moves and handing over to the right repeat method at the right time.
+Its 60-step look-ahead cannot see multi-stage loops such as the staged method, which is why that method had to be added as a repeat method rather than found by the advisor.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\linewidth]{fig/f6_versions.pdf}
-\caption{Median expected cost by version (120 random listings). From 1.3.0 on, runs the advisor does not finish are charged their remaining cost, so \poeone{} rises.}
+\caption{Median expected cost by version, round 1 (120 random listings). From 1.3.0 on, runs the advisor does not finish are charged their remaining cost, so \poeone{} rises.}
 \label{fig:versions}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig/f8_mix.pdf}
-\caption{Where the currency goes: spending per finished item by currency group. From 1.3.0, the cost of finishing runs with a repeat method is included.}
+\caption{Where the currency goes, round 1: spending per finished item by currency group. From 1.3.0, the cost of finishing runs with a repeat method is included.}
 \label{fig:mix}
 \end{figure}
-
-\subsection{Price cap and look-ahead (Q3)}
-The price cap limits candidates to $20\times$ the cheapest one, with a minimum of 0.5 divine.
-Turning it off left \poeone{} almost unchanged ($1.08\times$; Figure~\ref{fig:ratios}).
-\poetwo{} got dearer on 50 of 52 listings, a geometric mean of $5.17\times$, with 32\% of spending going to omens.
-A one-step score cannot tell whether an expensive omen that nudges the odds is worth its price.
-
-The 1.3.1 look-ahead fixed this without a cap.
-\poetwo{} cost fell to $0.21\times$ that of 1.3.0 with the cap off, cheaper on 50 of 52 listings.
-That is close to 1.3.0 with the cap on ($1.07\times$), and omen spending dropped to 0\%.
-On expensive gear the ratios were $0.17\times$ (\poetwo) and $0.89\times$ (\poeone).
-
-The share of runs the advisor finished itself fell, from 25\% to 13\% (\poeone) and from 24\% to 11\% (\poetwo).
-The stopping rule hands hopeless attempts to the repeat method early.
-On the new sample the advisor never finished a run itself for 36 of 57 \poeone{} and 69 of 76 \poetwo{} listings.
-For the top three mods of a random listing, the cheapest route was usually plain repetition: Scour + Alchemy or Chaos in \poeone, a new base + Alchemy in \poetwo.
-The advisor is worth more for avoiding costly mistakes and knowing when to switch to repetition than for beating repetition.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig/f7_ratios.pdf}
-\caption{Effect of the price cap and look-ahead, per listing. Black bar and label = geometric mean; above~1 the first setting costs more.}
+\caption{Effect of the price cap and look-ahead, round 1, per listing. Black bar and label = geometric mean; above~1 the first setting costs more.}
 \label{fig:ratios}
 \end{figure}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/f16_round4_repeat.pdf}
+\caption{Round 4, 1.6.6. Left: the cheapest repeat method per listing. Right: the advisor against that method (tie = within $\pm5\%$).}
+\label{fig:repeat}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/f13_round4_versions.pdf}
+\caption{Round 4: expected cost of the same listing with 1.4.2 and with 1.6.6 (log scales). Points below the diagonal are cheaper with 1.6.6.}
+\label{fig:r4v}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/f14_round4_groups.pdf}
+\caption{Round 4 by item group, 1.6.6. Left: share of advisor runs finished without the repeat method. Right: mod lines not matched; eight \poeone{} cluster jewels had no base in the data and are not counted.}
+\label{fig:groups}
+\end{figure}
+
 \subsection{Starting from an owned item (Q4)}
-Over the 28 pairs where both routes had an estimate, starting from A cost $0.64\times$ a blank base in \poeone{} and $1.28\times$ in \poetwo{} (geometric means; Figure~\ref{fig:ab}).
-Item level explained the difference best.
-In \poetwo, when A's item level was at or above the goal's, starting from A was cheaper ($0.74\times$); when it was lower, it was dearer ($1.84\times$).
-At lower item levels the high tiers are rare or cannot roll at all.
-Version 1.4.2 therefore warns when A's item level cannot roll a goal tier.
-It also shows a new base at the goal's item level when repeating there is at least 10\% cheaper.
+Over the 28 round-3 pairs where both routes had an estimate, starting from A cost $0.64\times$ a blank base in \poeone{} and $1.28\times$ in \poetwo{} (Figure~\ref{fig:ab}).
+Item level explained the difference best: in \poetwo, starting from A was cheaper when its item level was at or above the goal's ($0.74\times$) and dearer when it was lower ($1.84\times$), because high tiers are rare or cannot roll at lower item levels.
+Version 1.4.2 therefore warns when A's item level cannot roll a goal tier and shows a new base at the goal's item level when that is at least 10\% cheaper.
 Only six pairs started with a goal mod already on A, too few to judge that effect.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\linewidth]{fig/f11_ab.pdf}
-\caption{Cost of starting from an owned item (A) relative to a blank base, against the item-level difference between A and the goal B (28 pairs from the new sample).}
+\caption{Cost of starting from an owned item (A) relative to a blank base, against the item-level difference between A and the goal B (28 round-3 pairs).}
 \label{fig:ab}
 \end{figure}
 
@@ -311,67 +321,28 @@ With $h$ hits, the relative error of $\hat p$, and so of $E$, is roughly
 \frac{\sigma_E}{E} \approx \frac{1}{\sqrt{h}},
 \end{equation}
 that is $\pm58\%$ at 3 hits, $\pm32\%$ at 10 and $\pm16\%$ at 40.
-Up to 1.4.0 the app tried repeat methods only 2{,}000--3{,}000 times, and the same item's estimate moved between 61 and 185 divines.
-From 1.4.1 it keeps trying until 40 hits.
-Even so, on the new sample 25 \poeone{} and 33 \poetwo{} listings had fewer than 10 hits after up to 200{,}000 tries, including listings with no hit that fell back to the product estimate.
-Their costs should be read to within a factor of several.
+Up to 1.4.0 the app tried repeat methods only 2{,}000--3{,}000 times, and the same item's estimate moved between 61 and 185 divines; from 1.4.1 it keeps trying until 40 hits.
+Even so, on round~3, 25 \poeone{} and 33 \poetwo{} listings had fewer than 10 hits after up to 200{,}000 tries.
+This noise is also why most large per-listing differences between versions in round~4 were not real.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig/f12_noise.pdf}
-\caption{Uncertainty of repeat-method estimates. Left: hit counts of the cheapest repeat method on the new sample. Right: Poisson approximation $1/\sqrt{h}$.}
+\caption{Uncertainty of repeat-method estimates. Left: hit counts of the cheapest repeat method, round 3. Right: Poisson approximation $1/\sqrt{h}$.}
 \label{fig:noise}
 \end{figure}
 
-\subsection{Fourth sample: simulator 1.6 (Q5)}
-Between 1.4.2 and 1.6.4 the advisor gained bench locks, catalysts, Eldritch, Veiled and influence orbs, beasts, the Beastcraft imprint, Recombinators and Awakener's Orbs with a second item, and bone scoring after the reveal pick, and its built-in prices were moved to the daily poe.ninja snapshot.
-To test these changes on items the earlier rounds never saw, we drew a fourth sample on 8 December 2026: rare, priced listings indexed in the previous 24 hours, picked at random among the 100 newest per query, with equal shares of weapons, armour, jewellery and jewels and a random item-level band.
-After removing three duplicates of the 440 earlier samples, 138 listings remained (70 \poeone, 68 \poetwo).
-Each listing was rebuilt from a blank base with 1.4.2 and with 1.6.x, using the same prices (poe.ninja, 7 December) and the same procedure as the third sample.
-
-\paragraph{Matching.}
-1.6.x matched 96.7\% of \poeone{} and 94.8\% of \poetwo{} mod lines.
-The fresh sample exposed two gaps that the earlier rounds had missed.
-\poetwo{} jewel mods sit in a separate domain of the game data and had never been imported: 62 of the 67 mod lines on the 17 \poetwo{} jewels went unmatched.
-Adding the 320 missing jewel mods (data of release 1.6.5) brought this to 7, all of them Time-Lost radius lines.
-\poeone{} cluster jewels are not in the data at all; 8 of the 18 \poeone{} jewels could not be rebuilt.
-
-\paragraph{Versions.}
-On the same listings, 1.6.x was cheaper than 1.4.2 by a geometric mean of 9\% on \poeone{} (61 listings; 34 cheaper, 23 dearer by more than 5\%) and 4\% on \poetwo{} (48 listings), see Figure~\ref{fig:r4v}.
-The share of runs the AI finished without handing over to the repeat method rose from 14\% to 17\% on \poeone{} and stayed at about 3\% on \poetwo.
-Of the 18 listings whose cost changed by more than a factor of two, 15 were handed to the repeat method by both versions, so those differences are the estimation noise described above, not a better route.
-In the others 1.6.x did change the route: on a \poeone{} pair of boots, starting with an essence raised the runs it finished itself from 10\% to 73\% and cut the cost to 0.27$\times$.
-The new methods were rarely the cheapest route for these goals: the top three mods of a random listing are ordinary mods at their exact tiers, and repetition still carried almost all of the spending (68\% loop and 32\% Chaos on \poeone; over 99\% loop on \poetwo).
-
-\paragraph{Item groups.}
-Figure~\ref{fig:r4g} splits the result by item group.
-The advisor finished on its own in 23--27\% of \poeone{} weapon and armour runs but in no jewel run; on \poetwo{} it finished on its own only on weapons (7\%).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig/f13_round4_versions.pdf}
-\caption{Fourth sample: expected cost of the same listing with 1.4.2 and with 1.6.x (log scales). Points below the diagonal are cheaper with 1.6.x.}
-\label{fig:r4v}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig/f14_round4_groups.pdf}
-\caption{Fourth sample by item group. Left: share of AI runs that finished without the repeat method. Right: mod lines not matched with the 1.6.5 data; eight \poeone{} cluster jewels had no base in the data and are not counted.}
-\label{fig:r4g}
-\end{figure}
-
 \section{Discussion}
-\subsection{Why plain repetition usually wins}
-The top three mods of a random listing sit in different groups.
-Currency that fixes or pushes one mod, such as essences, fossils and omens, barely changes the odds of the other two and costs more.
-Rerolling everything with cheap orbs like Alchemy and Chaos gives the best odds per unit of cost.
-In 1.2.7 the advisor beat repetition on 31 of 38 \poeone{} listings, but that count left out unfinished runs.
-Under honest accounting (1.3.0 on) it is about even with repetition, or slightly cheaper.
+\subsection{Why repetition wins, and which repetition}
+The top three mods of a random listing usually sit in different groups.
+Currency that fixes or pushes one mod, such as essences, fossils and omens, barely changes the odds of the other two and costs more, while rerolling everything with cheap orbs gives the best odds per unit of cost.
+The question is therefore which repeat method to use, not whether to repeat.
+Rounds 1--3 compared only full rerolls; round~4 showed that a staged method that keeps a lucky magic start and fills the rest with Exalted Orbs is much cheaper, above all in \poetwo, where Exalted Orbs are the base currency and omens choose the side.
+It is a common player route; the advisor did not find it because each stage is cheap but the payoff lies many restarts away, beyond its look-ahead.
 
 \subsection{Why expensive listings cost what they cost}
 The top three mods do not explain the price of an expensive item.
-The whole six-mod combination sets it, along with things crafting cannot produce:
+The whole six-mod combination sets it, along with features crafting cannot produce:
 \begin{itemize}
 \item special-source mods: fractured, influence, elevated influence and desecrated;
 \item states crafting cannot reach: corruption and mirrored copies;
@@ -384,13 +355,13 @@ The 1 mirror+ band also contains listings priced at hundreds of thousands of div
 \item Prices are asking prices, not sale prices, and most random listings sit near the market floor.
 \item The goal was simplified to three mods; with every mod as a goal, cost can rise tens of times.
 \item The advisor ran only 20--40 times per listing, and repeat estimates are unstable when hits are rare.
-\item The new sample took two listings per search, so it contains similar pairs.
-\item Prices are from a single day (3 December 2026), and some \poetwo{} weights come from a formula.
-\item There are only 28 A$\to$B pairs.
+\item Prices are from single days, and some \poetwo{} weights come from a formula.
+\item Round~3 took two listings per search, so it contains similar pairs; there are only 28 A$\to$B pairs.
+\item The staged method was designed after looking at round~4 and evaluated on the same listings; a later sample should confirm its advantage.
 \end{itemize}
 
 \subsection{What validation fixed}\label{sec:fixes}
-Table~\ref{tab:fixes} lists the defects found by validation.
+Table~\ref{tab:fixes} lists the defects validation found.
 A bug in the validation script itself (the Scour cost left out in the first run of round~3) was also found, fixed and rerun.
 
 \begin{table}[t]
@@ -402,36 +373,40 @@ A bug in the validation script itself (the Scour cost left out in the first run 
 Version & Defect & Fix & Effect\\
 \midrule
 1.2.5 & Omens worth tens of divines spammed when stuck & Price cap & \poetwo{} median 2{,}104 $\to$ 44 divines (1.2.7)\\
-1.2.5 & No way to start over in \poetwo & New base + Alchemy candidate & Cheaper handling of unwanted mods\\
+1.2.5 & No way to start over in \poetwo & New base + Alchemy move & Cheaper handling of unwanted mods\\
 1.2.6 & Bench crafts counted as meeting any tier & Tier from the rolled value & Realistic \poeone{} completion\\
 1.2.7 & Bench craft added and removed in a loop & Drop bench crafts below the goal tier & Loop removed\\
 1.3.0 & Unfinished runs left out (optimistic cost) & Finish with the repeat method's remaining cost & Finished: \poeone{} 45$\to$58/60, \poetwo{} 30$\to$52/52\\
 1.3.0 & Base properties, quality types and special mods ignored & Engine and matcher extended & Unmatched lines 159 $\to$ 49 (expensive gear)\\
 1.3.1 & Without the cap, expensive omens were overused & Look-ahead, common random numbers, stopping rule & \poetwo{} $0.21\times$; omen spending 32\% $\to$ 0\%\\
-1.4.1 & Repeat estimates unstable with few tries & Adaptive tries up to 40 hits & Smaller error in the app\\
+1.4.1 & Repeat estimates unstable with few tries & Adaptive tries up to 40 hits & Smaller error\\
 1.4.2 & No warning when starting at a low item level & Item-level warning, new-base comparison & Route points to the cheaper start\\
+1.5.4 & Bones scored with the hidden mod as an empty slot & Score after the best reveal pick & Bones used where they pay\\
+1.6.3 & Built-in prices weeks old (\poeone{} divine 117 vs 199 chaos) & Ship the daily poe.ninja snapshot & Offline costs match the live app\\
+1.6.4 & Recombinator result discarded in the advisor's trials & Apply the combined item & Recombining becomes a top move when it pays\\
+1.6.5 & \poetwo{} jewel mods never imported & Import the 320 jewel mods & Unmatched jewel lines 62 $\to$ 7 of 67\\
+1.6.6 & No staged repeat method; \poetwo{} advisor stuck at a full reroll & Magic $\to$ Regal $\to$ Exalt method & Round 4: $0.70\times$ (\poeone), $0.19\times$ (\poetwo) vs 1.6.5\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Conclusion}
-The simulator reproduces 93--99\% of the mods on ordinary gear and reads 95--97\% from text copied in the game.
-Crafting a random listing from a blank base costs tens to thousands of times its price, so crafting is an alternative to buying only for expensive items.
-Expensive listings are priced by their full mod combination and by features crafting cannot produce, which the cost of three top mods cannot explain.
-Validation taught the advisor to avoid costly mistakes and to know when to switch to plain repetition.
-But on random goals it rarely finds a route much cheaper than repetition.
-Open work remains:
+The simulator reproduces 95--97\% of the mods on ordinary gear from text copied in the game.
+Crafting a random listing from a blank base costs tens to thousands of times its price, so crafting competes with buying mainly for expensive items, whose prices reflect full mod combinations and features crafting cannot produce.
+Validation fixed fourteen defects; the largest gains came from honest accounting, a look-ahead that made the price cap unnecessary, and a staged repeat method that cut the freshest sample's \poetwo{} cost about fivefold.
+The advisor avoids costly mistakes and hands over to repetition at the right time, but it rarely finds a route cheaper than the best repeat method.
+Open work:
 \begin{itemize}
-\item adding the missing mods (\poeone{} cluster jewels, \poetwo{} Time-Lost radius lines);
-\item estimating cost with every mod as a goal;
-\item computing the odds of rare goals instead of simulating them;
-\item measuring start-item effects on more A$\to$B pairs.
+\item \poeone{} cluster jewels and \poetwo{} Time-Lost radius lines;
+\item an advisor that plans multi-stage loops itself instead of relying on fixed repeat methods;
+\item estimating cost with every mod as a goal, and computing the odds of rare goals instead of simulating them;
+\item a fresh sample to confirm the staged method, and more A$\to$B pairs.
 \end{itemize}
 
 \appendix
 \section{Test crafts (1.2.7)}
 \begin{description}[font=\normalfont\bfseries]
-\item[\poeone{} success, Gemini Claw (7 divines).] Three goals, finished in 7 of 20 runs, expected cost 6.08 divines ($0.9\times$ the price). The advisor mixed essences with Annulment and Exalted Orbs. The repeat methods cost 29.1--104.6 divines.
+\item[\poeone{} success, Gemini Claw (7 divines).] Three goals, finished in 7 of 20 runs, expected cost 6.08 divines ($0.9\times$ the price). The advisor mixed essences with Annulment and Exalted Orbs; the repeat methods cost 29.1--104.6 divines.
 \item[\poeone{} failure, Dragonbone Rapier (1 divine).] One Alchemy meets all goals with chance about $2.6\times10^{-5}$; no run finished within 90 steps.
 \item[\poetwo{} success, Double Belt (10 divines).] Finished in 2 of 20 runs, expected cost 64.1 divines, mostly new base + Alchemy.
 \item[Expensive, Goliath Greaves (\poeone, 3{,}773 divines).] The top three mods cost 2.68 divines (0.07\% of the price); the price comes from the other mods and special features.
@@ -439,14 +414,15 @@ Open work remains:
 
 \section{Data and code}
 \begin{itemize}
-\item \texttt{data/validation/2026-12-04}: listings, result JSON and run scripts (\texttt{run.js}, \texttt{run2.js}, \texttt{run3.js}, \texttt{match2.js}).
-\item \texttt{docs/paper}: figure data (\texttt{figdata.json}) and the scripts that compute and draw it (\texttt{data.py}, \texttt{plot.py}); \texttt{python3 plot.py en --latex} draws the figures used here.
-\item The validation spreadsheet holds the raw data and results per round.
+\item \texttt{data/validation/2026-12-04}: rounds 1--3 (listings, results and run scripts).
+\item \texttt{data/validation/2026-12-08}: round 4 (\texttt{round4.json}, results for 1.4.2, 1.6.5 and 1.6.6, \texttt{summ4.py}).
+\item \texttt{tools/validation/run3.js}: the runner used for rounds 3 and 4.
+\item \texttt{docs/paper}: figure data and scripts (\texttt{data.py}, \texttt{plot.py}, \texttt{plot4.py}); \texttt{python3 plot.py en --latex} and \texttt{python3 plot4.py en --latex} draw the figures used here.
 \end{itemize}
 
 \begin{thebibliography}{9}
-\bibitem{trade} Grinding Gear Games. Path of Exile official trade API, \url{https://www.pathofexile.com/trade} and \url{https://www.pathofexile.com/trade2}. Accessed 4 December 2026.
-\bibitem{ninja} poe.ninja. Currency prices, snapshot of 3 December 2026 (repository file \texttt{data/market.json}).
+\bibitem{trade} Grinding Gear Games. Path of Exile official trade API, \url{https://www.pathofexile.com/trade} and \url{https://www.pathofexile.com/trade2}. Accessed 4 and 8 December 2026.
+\bibitem{ninja} poe.ninja. Currency prices, snapshots of 3 and 7 December 2026 (repository file \texttt{data/market.json}).
 \bibitem{repoe} RePoE. Path of Exile game data export, \url{https://github.com/repoe-fork}.
 \bibitem{poe2db} poe2db. Path of Exile~2 mod weights, \url{https://poe2db.tw}, compiled by Krakenbul (CC BY-NC-SA 3.0).
 \bibitem{sim} YJCh0. PoE crafting simulator and validation data, \url{https://github.com/YJCh0/poe-craft-simulator}.

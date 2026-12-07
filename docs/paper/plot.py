@@ -14,10 +14,10 @@ D=json.load(open('figdata.json')); CAP={}
 T=lambda ko,en: ko if KO else en
 GN={'poe1':'PoE1','poe2':'PoE2'}; GC={'poe1':C1,'poe2':C2}
 def save(fig,name,title,sub=None):
+    # figures carry no title: the paper's captions number and describe them (LaTeX PDF and the HTML versions)
     fig.tight_layout(); CAP[name]=sub or ''
-    if NOTITLE:  # LaTeX: the caption carries the title and number, so the figure has none; vector PDF
-        os.makedirs('latex/fig',exist_ok=True); fig.savefig(f'latex/fig/{name}.pdf',bbox_inches='tight',facecolor='white'); plt.close(fig); return
-    fig.suptitle(title,x=0.012,ha='left',fontsize=13,fontweight='bold',y=1.03)
+    if NOTITLE:
+        d='latex/fig' if not KO else 'latex/fig_ko'; os.makedirs(d,exist_ok=True); fig.savefig(f'{d}/{name}.pdf',bbox_inches='tight',facecolor='white'); plt.close(fig); return
     fig.savefig(f'fig/{name}_{LANG}.png',bbox_inches='tight',facecolor='white'); plt.close(fig)
 def rbar(ax,x,h,w,color,**k): return ax.bar(x,h,w,color=color,edgecolor='white',linewidth=1.5,**k)
 
@@ -28,12 +28,12 @@ for i,s in enumerate(steps):
     x=0.15+i*2.2; ax.add_patch(FancyBboxPatch((x,0.8),1.8,1.6,boxstyle='round,pad=0.02,rounding_size=0.12',fc='#f3f7fd' if i!=3 else '#fff4ec',ec=C1 if i!=3 else C2,lw=1.3))
     ax.text(x+0.9,1.6,s,ha='center',va='center',fontsize=9.6,linespacing=1.5)
     if i<4: ax.annotate('',xy=(x+2.17,1.6),xytext=(x+1.86,1.6),arrowprops=dict(arrowstyle='->',color='#777777',lw=1.3))
-ax.text(5.5,0.3,T('표본 4종 × 시뮬레이터 버전 1.2.4 ~ 1.4.2를 같은 절차로 계산','Four samples × simulator versions 1.2.4–1.4.2, all through the same steps'),ha='center',fontsize=9.5,color='#666666')
+ax.text(5.5,0.3,T('표본 5종 × 시뮬레이터 버전 1.2.4 ~ 1.6.6을 같은 절차로 계산','Five samples × simulator versions 1.2.4–1.6.6, all through the same steps'),ha='center',fontsize=9.5,color='#666666')
 save(fig,'f1_pipeline',T('그림 1. 검증 절차','Figure 1. Validation pipeline'))
 
 # F2 samples
 fig,ax=plt.subplots(figsize=(8.2,3.6))
-S=[(T('무작위 매물','Random listings'),60,60),(T('고가 매물 원본','Expensive (raw)'),45,45),(T('고가 장비 1·2차','Expensive gear (×2)'),90,90),(T('새 표본 (3차)','New sample (3rd)'),60,80),(T('A→B 쌍','A→B pairs'),25,24)]
+S=[(T('무작위 매물','Random listings'),60,60),(T('고가 매물 원본','Expensive (raw)'),45,45),(T('고가 장비 1·2차','Expensive gear (×2)'),90,90),(T('새 표본 (3차)','New sample (3rd)'),60,80),(T('A→B 쌍','A→B pairs'),25,24),(T('4차 (최근 24시간)','Round 4 (last 24 h)'),70,68)]
 x=np.arange(len(S)); w=0.36
 for j,(g,c) in enumerate((('poe1',C1),('poe2',C2))):
     b=rbar(ax,x+(j-0.5)*w,[s[1+j] for s in S],w,c,label=GN[g])
@@ -42,11 +42,11 @@ ax.set_xticks(x,[s[0] for s in S]); ax.set_ylabel(T('매물 수','Listings')); a
 save(fig,'f2_samples',T('그림 2. 표본 구성','Figure 2. Samples'),T('모두 2026-12-04 공식 거래소에서 수집. 새 표본은 이전 표본 372개와 겹치지 않음','All collected from the official trade site on 2026-12-04; the new sample shares no item with the earlier 372'))
 
 # F3 match rates
-labs=[('무작위 1.2.7',T('무작위\n1.2.7','Random\n1.2.7')),('무작위 1.3.0',T('무작위\n1.3.0','Random\n1.3.0')),('고가 1.2.7 방식',T('고가 장비\n1.2.7 대조','Expensive\n1.2.7 matcher')),('고가 1.3.0',T('고가 장비\n1.3.0','Expensive\n1.3.0')),('새 표본 1.4.2',T('새 표본\n1.4.2 붙여넣기','New sample\n1.4.2 paste'))]
-fix={'무작위 1.2.7|poe1':258/278,'무작위 1.2.7|poe2':221/231,'무작위 1.3.0|poe1':274/278,'무작위 1.3.0|poe2':226/231}
-fig,ax=plt.subplots(figsize=(8.6,3.7)); x=np.arange(len(labs))
+labs=[('무작위 1.2.7',T('무작위\n1.2.7','Random\n1.2.7')),('무작위 1.3.0',T('무작위\n1.3.0','Random\n1.3.0')),('고가 1.2.7 방식',T('고가 장비\n1.2.7 대조','Expensive\n1.2.7 matcher')),('고가 1.3.0',T('고가 장비\n1.3.0','Expensive\n1.3.0')),('새 표본 1.4.2',T('새 표본\n1.4.2 붙여넣기','New sample\n1.4.2 paste')),('4차 1.6.5',T('4차\n1.6.5 붙여넣기','Round 4\n1.6.5 paste'))]
+fix={'4차 1.6.5|poe1':289/299,'4차 1.6.5|poe2':328/346,'무작위 1.2.7|poe1':258/278,'무작위 1.2.7|poe2':221/231,'무작위 1.3.0|poe1':274/278,'무작위 1.3.0|poe2':226/231}
+fig,ax=plt.subplots(figsize=(9.6,3.7)); x=np.arange(len(labs))
 for j,g in enumerate(('poe1','poe2')):
-    v=[100*fix.get(k+'|'+g,D['match'][k+'|'+g]) for k,_ in labs]; b=rbar(ax,x+(j-0.5)*w,v,w,GC[g],label=GN[g]); ax.bar_label(b,labels=[f'{a:.0f}%' if a<99.5 else f'{a:.1f}%' for a in v],padding=2,fontsize=8.8,color='#444444')
+    v=[100*(fix[k+'|'+g] if k+'|'+g in fix else D['match'][k+'|'+g]) for k,_ in labs]; b=rbar(ax,x+(j-0.5)*w,v,w,GC[g],label=GN[g]); ax.bar_label(b,labels=[f'{a:.0f}%' if a<99.5 else f'{a:.1f}%' for a in v],padding=2,fontsize=8.8,color='#444444')
 ax.set_xticks(x,[l for _,l in labs]); ax.set_ylim(0,108); ax.set_ylabel(T('맞춘 모드 줄 (%)','Mod lines matched (%)')); ax.legend(loc='upper left',ncol=2,bbox_to_anchor=(0,1.13)); ax.grid(axis='x',visible=False)
 save(fig,'f3_match',T('그림 3. 모드 줄을 시뮬레이터 모드와 맞춘 비율','Figure 3. Share of mod lines matched to simulator mods'),T('고가 장비는 2차 표본 461줄을 옛 대조기와 1.3.0 대조기로 각각 읽은 값','Expensive gear: the second sample (461 lines) read with the old matcher and with 1.3.0'))
 
