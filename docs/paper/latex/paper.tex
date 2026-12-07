@@ -33,7 +33,7 @@
 
 \begin{abstract}
 We tested how accurately an item-crafting simulator for Path of Exile~1 and~2 reproduces real items, and whether its cost estimates are useful.
-All listings came from the official trade site, in four samples: 120 random listings; 90 raw expensive listings; 180 expensive gear items in price bands (two draws); and 140 new listings that share no item with the earlier samples.
+All listings came from the official trade site, in four samples: 120 random listings; 90 raw expensive listings; 180 expensive gear items in price bands (two draws); 140 new listings that share no item with the earlier samples; and a fourth sample of 138 listings indexed in the last 24 hours, used to test simulator 1.6.
 For 49 of the new listings we also fetched an item the player might already own.
 For each listing we matched its mod lines to simulator mods.
 We then estimated the cost of making its top three mods, at the same tier or better, with repeat methods and with the AI advisor, and compared that cost with the asking price.
@@ -44,6 +44,7 @@ Validation found nine defects, all fixed.
 Most notably, the look-ahead advisor (1.3.1) needs no price cap: it brought \poetwo{} cost down to 0.21$\times$ that of 1.3.0 with the cap off.
 Still, for most random listings the cheapest route was plain repetition.
 For rare goals, estimates can be off by several times even after 200{,}000 tries.
+On the fourth sample, simulator 1.6 was 9\% (\poeone) and 4\% (\poetwo) cheaper than 1.4.2 on the same listings, and it exposed two data gaps: \poetwo{} jewel mods (now added) and \poeone{} cluster jewels.
 \end{abstract}
 
 \section{Introduction}
@@ -322,6 +323,44 @@ Their costs should be read to within a factor of several.
 \label{fig:noise}
 \end{figure}
 
+\subsection{Fourth sample: simulator 1.6 (Q5)}
+Between 1.4.2 and 1.6.4 the advisor gained bench locks, catalysts, Eldritch, Veiled and influence orbs, beasts, the Beastcraft imprint, Recombinators and Awakener's Orbs with a second item, and bone scoring after the reveal pick, and its built-in prices were moved to the daily poe.ninja snapshot.
+To test these changes on items the earlier rounds never saw, we drew a fourth sample on 8 December 2026: rare, priced listings indexed in the previous 24 hours, picked at random among the 100 newest per query, with equal shares of weapons, armour, jewellery and jewels and a random item-level band.
+After removing three duplicates of the 440 earlier samples, 138 listings remained (70 \poeone, 68 \poetwo).
+Each listing was rebuilt from a blank base with 1.4.2 and with 1.6.x, using the same prices (poe.ninja, 7 December) and the same procedure as the third sample.
+
+\paragraph{Matching.}
+1.6.x matched 96.7\% of \poeone{} and 94.8\% of \poetwo{} mod lines.
+The fresh sample exposed two gaps that the earlier rounds had missed.
+\poetwo{} jewel mods sit in a separate domain of the game data and had never been imported: 62 of the 67 mod lines on the 17 \poetwo{} jewels went unmatched.
+Adding the 320 missing jewel mods (data of release 1.6.5) brought this to 7, all of them Time-Lost radius lines.
+\poeone{} cluster jewels are not in the data at all; 8 of the 18 \poeone{} jewels could not be rebuilt.
+
+\paragraph{Versions.}
+On the same listings, 1.6.x was cheaper than 1.4.2 by a geometric mean of 9\% on \poeone{} (61 listings; 34 cheaper, 23 dearer by more than 5\%) and 4\% on \poetwo{} (48 listings), see Figure~\ref{fig:r4v}.
+The share of runs the AI finished without handing over to the repeat method rose from 14\% to 17\% on \poeone{} and stayed at about 3\% on \poetwo.
+Of the 18 listings whose cost changed by more than a factor of two, 15 were handed to the repeat method by both versions, so those differences are the estimation noise described above, not a better route.
+In the others 1.6.x did change the route: on a \poeone{} pair of boots, starting with an essence raised the runs it finished itself from 10\% to 73\% and cut the cost to 0.27$\times$.
+The new methods were rarely the cheapest route for these goals: the top three mods of a random listing are ordinary mods at their exact tiers, and repetition still carried almost all of the spending (68\% loop and 32\% Chaos on \poeone; over 99\% loop on \poetwo).
+
+\paragraph{Item groups.}
+Figure~\ref{fig:r4g} splits the result by item group.
+The advisor finished on its own in 23--27\% of \poeone{} weapon and armour runs but in no jewel run; on \poetwo{} it finished on its own only on weapons (7\%).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/f13_round4_versions.pdf}
+\caption{Fourth sample: expected cost of the same listing with 1.4.2 and with 1.6.x (log scales). Points below the diagonal are cheaper with 1.6.x.}
+\label{fig:r4v}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/f14_round4_groups.pdf}
+\caption{Fourth sample by item group. Left: share of AI runs that finished without the repeat method. Right: mod lines not matched with the 1.6.5 data; eight \poeone{} cluster jewels had no base in the data and are not counted.}
+\label{fig:r4g}
+\end{figure}
+
 \section{Discussion}
 \subsection{Why plain repetition usually wins}
 The top three mods of a random listing sit in different groups.
@@ -383,7 +422,7 @@ Validation taught the advisor to avoid costly mistakes and to know when to switc
 But on random goals it rarely finds a route much cheaper than repetition.
 Open work remains:
 \begin{itemize}
-\item adding the missing mods;
+\item adding the missing mods (\poeone{} cluster jewels, \poetwo{} Time-Lost radius lines);
 \item estimating cost with every mod as a goal;
 \item computing the odds of rare goals instead of simulating them;
 \item measuring start-item effects on more A$\to$B pairs.

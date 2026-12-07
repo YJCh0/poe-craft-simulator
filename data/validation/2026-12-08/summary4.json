@@ -1,0 +1,123 @@
+{
+ "poe1": {
+  "n": 70,
+  "simulated": 61,
+  "match": 0.9665551839464883,
+  "unmatched_lines": 10,
+  "lines": 299,
+  "direct": 0.1721311475409836,
+  "any_direct": 22,
+  "ev_median": 111.90200555994919,
+  "ratio_ev_price_median": 235.27039213725493,
+  "reasons": [
+   [
+    "AI handed every run to the repeat method (Scour + Alchemy)",
+    26
+   ],
+   [
+    "Bench-crafted line",
+    13
+   ],
+   [
+    "AI handed every run to the repeat method (Chaos Orb spam)",
+    13
+   ],
+   [
+    "Unmatched lines",
+    8
+   ],
+   [
+    "base not in data",
+    8
+   ],
+   [
+    "Corrupted listing",
+    4
+   ],
+   [
+    "Fractured mods",
+    2
+   ],
+   [
+    "No rollable target mods",
+    1
+   ]
+  ],
+  "mix": {
+   "loop": 0.68,
+   "chaos": 0.318,
+   "essence": 0.001,
+   "special orbs": 0.001,
+   "annul": 0.0,
+   "fossil": 0.0,
+   "other": 0.0,
+   "exalt/regal/alt": 0.0,
+   "beast": 0.0,
+   "harvest": 0.0,
+   "bench/divine": 0.0
+  },
+  "vs_142": {
+   "pairs": 61,
+   "median_ratio_new_over_old": 0.8908994528467072,
+   "new_cheaper": 34,
+   "new_dearer": 23,
+   "direct_old": 0.14262295081967213,
+   "direct_new": 0.1721311475409836
+  }
+ },
+ "poe2": {
+  "n": 68,
+  "simulated": 67,
+  "match": 0.9479768786127167,
+  "unmatched_lines": 18,
+  "lines": 346,
+  "direct": 0.020895522388059702,
+  "any_direct": 6,
+  "ev_median": 177.80388146010858,
+  "ratio_ev_price_median": 413.93697586007863,
+  "reasons": [
+   [
+    "AI handed every run to the repeat method (New base + Alchemy)",
+    58
+   ],
+   [
+    "Corrupted listing",
+    9
+   ],
+   [
+    "Unmatched lines",
+    9
+   ],
+   [
+    "Fractured mods",
+    5
+   ],
+   [
+    "No method finished (a target needs an essence, veiled orb, fossil or bone)",
+    3
+   ],
+   [
+    "No rollable target mods",
+    1
+   ]
+  ],
+  "mix": {
+   "loop": 0.999,
+   "annul": 0.0,
+   "chaos": 0.0,
+   "omen": 0.0,
+   "exalt/regal/alt": 0.0,
+   "catalyst": 0.0,
+   "bone": 0.0,
+   "essence": 0.0
+  },
+  "vs_142": {
+   "pairs": 48,
+   "median_ratio_new_over_old": 0.9866929370046927,
+   "new_cheaper": 20,
+   "new_dearer": 15,
+   "direct_old": 0.027083333333333334,
+   "direct_new": 0.02847222222222222
+  }
+ }
+}

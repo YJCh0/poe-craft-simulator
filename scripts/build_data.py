@@ -89,6 +89,8 @@ def poe1():
             add(k, 'E')
         elif d == 'item' and g == 'corrupted':
             add(k, 'z')
+        elif d == 'misc' and g in ('prefix', 'suffix') and any('jewel' in s['tag'] and s['weight'] for s in v['spawn_weights']):
+            add(k, 'i')   # jewel mods (Ruby/Emerald/Sapphire, Time-Lost radius mods) live in the 'misc' domain
     for b in bases:
         for im in b[4]:
             if im in M and im not in mods: add(im, 'm')
