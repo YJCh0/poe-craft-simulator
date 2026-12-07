@@ -83,3 +83,31 @@ h,l=axs[0].get_legend_handles_labels(); seen=set(); hl=[(a,b) for a,b in zip(h,l
 axs[0].legend([a for a,b in hl],[b for a,b in hl],loc='upper center',bbox_to_anchor=(0.5,-0.3),ncol=2,fontsize=8.5); axs[1].legend(loc='upper center',bbox_to_anchor=(0.5,-0.3),ncol=3,fontsize=8.5)
 save(fig,'f16_round4_repeat','')
 print('ok')
+# F17: staged method with annul repair vs without (round 4, staged only, 1.6.7)
+rep=json.load(open(os.path.join(V,'staged_repair_167.json')))
+fig,axs=plt.subplots(1,2,figsize=(10,4.3))
+for ax,g in zip(axs,('poe1','poe2')):
+    pts=[(r['r0'],r['r2']) for r in rep if r['g']==g and r.get('r0') and r.get('r2')]
+    x=np.array([a for a,b in pts]); y=np.array([b for a,b in pts])
+    ax.scatter(x,y,s=24,color=GC[g],edgecolor='white',linewidth=0.8,alpha=0.85)
+    lo,hi=min(x.min(),y.min())/1.5,max(x.max(),y.max())*1.5; ax.plot([lo,hi],[lo,hi],color=GR,ls='--',lw=1.2)
+    ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(lo,hi); ax.set_ylim(lo,hi)
+    gm=math.exp(st.mean(math.log(b/a) for a,b in pts))
+    ax.set_title(f'{GN[g]} (n={len(pts)}) · '+T(f'기하평균 {gm:.2f}×',f'geometric mean {gm:.2f}×'),loc='left',fontsize=10.5,fontweight='bold')
+    ax.set_xlabel(T('막혀도 소멸 없이 다시 시작 (디바인)','Restart when blocked (Divine Orbs)')); ax.set_ylabel(T('막히면 소멸 최대 2번 (디바인)','Annul up to twice when blocked (Divine Orbs)'))
+save(fig,'f17_staged_repair','')
+# F18: expected cost / price by goal tier rule (round 4 subset, cheapest repeat method, 1.6.8)
+sl=json.load(open(os.path.join(V,'tier_slack_168.json'))); P={i:r.get('priceDiv') for i,r in new.items()}
+keys=[('0',T('같은 티어 이상','Same tier\nor better')),('1',T('1단계\n낮은 것까지','Up to 1\ntier lower')),('2',T('2단계\n낮은 것까지','Up to 2\ntiers lower')),('any',T('티어\n상관없음','Any tier'))]
+fig,axs=plt.subplots(1,2,figsize=(10.4,4.4),sharey=True)
+rng=np.random.default_rng(3)
+for ax,g in zip(axs,('poe1','poe2')):
+    xs=[r for r in sl if r['g']==g and all(r.get('s'+k) for k,_ in keys) and P.get(r['id'])]
+    for j,(k,lab) in enumerate(keys):
+        v=np.array([r['s'+k]['e']/P[r['id']] for r in xs]); ax.scatter(j+rng.uniform(-0.18,0.18,len(v)),v,s=18,color=GC[g],alpha=0.7,edgecolor='white',linewidth=0.6)
+        m=np.median(v); ax.plot([j-0.28,j+0.28],[m,m],color='#222222',lw=2.2); ax.text(j+0.31,m,f'{m:.1f}×' if m>=1 else f'{m:.2f}×',va='center',fontsize=8.5)
+        ax.text(j,2e-4,T(f'{(v<1).sum()}/{len(v)} 쌈',f'{(v<1).sum()}/{len(v)} cheaper'),ha='center',fontsize=8,color='#555555')
+    ax.axhline(1,color=GR,ls='--',lw=1.2); ax.set_yscale('log'); ax.set_ylim(1e-4,1e4); ax.set_xticks(range(4),[b for a,b in keys],fontsize=8.5); ax.grid(axis='x',visible=False)
+    ax.set_title(f'{GN[g]} (n={len(xs)})',loc='left',fontsize=10.5,fontweight='bold')
+axs[0].set_ylabel(T('제작 기댓값 ÷ 매물 가격 (로그)','Expected cost ÷ listing price (log)'))
+save(fig,'f18_tier_rule','')

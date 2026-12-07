@@ -16,6 +16,7 @@
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
+\usepackage{placeins}
 
 \captionsetup{font=small,labelfont=bf}
 \setlist{itemsep=2pt,topsep=4pt}
@@ -26,7 +27,7 @@
 \title{Validating a Path of Exile Crafting Simulator:\\[2pt]
 \large Mod reproduction, expected crafting cost and what an AI advisor adds,\\ tested on 668 trade listings in five samples}
 \author{Youngjun\\[2pt]\small\url{https://github.com/YJCh0/poe-craft-simulator}}
-\date{8 December 2026 \quad\textbullet\quad simulator versions 1.2.4--1.6.6}
+\date{8 December 2026 \quad\textbullet\quad simulator versions 1.2.4--1.6.8}
 
 \begin{document}
 \maketitle
@@ -36,11 +37,12 @@ We tested how well a crafting simulator for Path of Exile~1 and~2 reproduces rea
 Five samples were drawn from the official trade site between 4 and 8 December 2026, 668 listings in all, plus 49 items a player might already own.
 For each listing we matched its mod lines to simulator mods, estimated the cost of making its top three mods at the same tier or better, and compared that cost with the asking price.
 The current version matches 95--97\% of mod lines on ordinary gear.
-Crafting a random listing from a blank base costs tens to thousands of times its price; crafting beats buying almost only for expensive items, whose price comes from mod combinations and features crafting cannot produce.
-Validation exposed fourteen defects, all fixed and re-measured on the same listings.
-The largest gains came from honest accounting (1.3.0), a look-ahead that removed the need for a price cap (1.3.1) and a staged repeat method, magic item $\to$ Regal $\to$ Exalt, which cut the median cost of the freshest sample from 178 to 40 divines in \poetwo{} and from 112 to 63 in \poeone{} (1.6.6).
+With every goal mod at the listing's tier or better, crafting a random listing from a blank base costs tens to thousands of times its price, and crafting beats buying almost only for expensive items, whose price comes from mod combinations and features crafting cannot produce.
+Most of that cost buys the top tiers: accepting any tier of the same mods cut the cost about fortyfold, and crafting then beat the price on 19 of 26 \poeone{} listings (6 at the listing's tier) but still only 8 of 23 \poetwo{} ones, whose prices are very low.
+Validation exposed seventeen defects and limitations, all fixed and re-measured on the same listings.
+The largest gains came from honest accounting (1.3.0), a look-ahead that removed the need for a price cap (1.3.1) and a staged repeat method, magic item $\to$ Regal $\to$ Exalt, which cut the median cost of the freshest sample from 178 to 40 divines in \poetwo{} and from 112 to 63 in \poeone{} (1.6.6); annulling a blocking mod before restarting cut the staged method's cost by a further $0.51\times$ (\poeone) and $0.63\times$ (\poetwo; 1.6.7).
 The advisor itself rarely beats the best repeat method: in \poeone{} it was cheaper on 19 of 61 listings and never clearly dearer; in \poetwo{} it tied on all 62.
-The freshest sample also found two data gaps: \poetwo{} jewel mods (now added) and \poeone{} cluster jewels (still missing).
+The freshest sample also found two data gaps, \poetwo{} jewel mods and \poeone{} cluster jewels; both are now in the data.
 \end{abstract}
 
 \section{Introduction}
@@ -60,7 +62,7 @@ We ask four questions:
 The paper reports five samples with one set of metrics, and the defects they exposed together with their fixes, each re-measured on the same listings (Section~\ref{sec:fixes}).
 
 \section{System}
-This section describes version 1.6.6; earlier versions are described where they matter for the results.
+This section describes version 1.6.8; earlier versions are described where they matter for the results.
 
 \subsection{Mod pool and probabilities}
 To add a mod, the simulator compares the base's tags with each mod's tag weights.
@@ -80,7 +82,7 @@ Tries continue until 40 hits, 200{,}000 tries or the time budget; with no hit, $
 Three kinds of attempt are used:
 \begin{itemize}
 \item \textbf{full rerolls}: Scour + Alchemy and Chaos Orb (\poeone); a new base + Alchemy and Chaos Orb (\poetwo);
-\item \textbf{the staged method} (from 1.6.6): a fresh magic item (Transmute + Augment), restart unless it already holds a goal mod, Regal, then Exalted Orbs until the item is full, with a Sinistral or Dextral Exaltation omen in \poetwo{} when only one side still needs a goal; the attempt stops as soon as the remaining goals cannot fit;
+\item \textbf{the staged method} (from 1.6.6): a fresh magic item (Transmute + Augment), restart unless it already holds a goal mod, Regal, then Exalted Orbs until the item is full, with a Sinistral or Dextral Exaltation omen in \poetwo{} when only one side still needs a goal. When the remaining goals no longer fit, the attempt annuls a mod on the blocked side up to twice (in \poetwo{} with a Sinistral or Dextral Annulment omen; from 1.6.7) and otherwise stops. The version without annulment is kept as a separate method;
 \item \textbf{chosen materials}: an essence or fossils the player selected, Horticrafting reforges and Veiled Chaos Orbs.
 \end{itemize}
 
@@ -156,6 +158,7 @@ The advisor's expected cost is all spending across runs divided by the number of
 Comparisons between versions use the geometric mean of per-listing ratios.
 The advisor is compared with the best repeat method on the same listing; within $\pm5\%$ counts as a tie.
 The \emph{direct completion rate} is the share of runs the advisor finished within 90 steps without handing over.
+The main tests require each goal mod at the listing's tier or better. Section~\ref{sec:tierrule} relaxes this to one or two tiers lower, or any tier, as the app allows from 1.6.8; there the app also reports, for finished items, the share whose goal mods landed at T1, T2 or better, and so on.
 Prices are asking prices, not sale prices.
 
 \section{Results}
@@ -168,7 +171,7 @@ Read through the paste parser, round~3 reached 94.6\% and 97.5\%, and round~4 96
 
 Round~4, which gave jewels a quarter of the sample, found two gaps the earlier rounds had missed.
 \poetwo{} jewel mods sit in a separate domain of the game data and had never been imported: 62 of the 67 lines on the 17 \poetwo{} jewels went unmatched until the 320 missing mods were added in 1.6.5, leaving 7, all Time-Lost radius lines.
-\poeone{} cluster jewels have no base in the data, so 8 of the 18 \poeone{} jewels could not be rebuilt.
+\poeone{} cluster jewels had no base in the data, so 8 of the 18 \poeone{} jewels could not be rebuilt. From 1.6.7 the data has the three cluster jewel bases and their 514 mods, whose pool depends on the jewel's enchant; the paste parser reads the enchant line or, when the trade text omits it, picks the enchant whose pool explains the most lines. All 8 now parse with no unmatched line, and their top three mods cost 1--6 times their price in most cases.
 Other unmatched lines are ``Socketed Gems are Supported by'' mods, some defence-scaling mods and rune-inscribed named mods.
 
 \begin{figure}[t]
@@ -207,6 +210,20 @@ Prices of random listings are set by supply, not by crafting cost; crafting is a
 \includegraphics[width=\linewidth]{fig/f5_bands.pdf}
 \caption{Expected cost $\div$ price by price band, round 3. One dot per listing; black bar = median.}
 \label{fig:bands}
+\end{figure}
+
+\subsection{How strict the goal is}\label{sec:tierrule}
+Requiring each goal at the listing's tier or better is strict: players usually accept a tier or two lower, and a listing's tiers are often the seller's luck.
+We recomputed 49 round-4 listings (26 \poeone, 23 \poetwo) with the cheapest repeat method of 1.6.8 under four rules (Figure~\ref{fig:tierrule}).
+Relative to the strict rule, allowing one tier lower cost $0.30\times$ (\poeone) and $0.24\times$ (\poetwo), two tiers lower $0.09\times$ and $0.11\times$, and any tier $0.026\times$ and $0.024\times$.
+Crafting beat the price on 6, 11, 13 and 19 of the 26 \poeone{} listings, and on 4, 5, 5 and 8 of the 23 \poetwo{} ones; the median cost-to-price ratio fell from $11\times$ to $0.16\times$ in \poeone{} and from $62\times$ to $2.1\times$ in \poetwo, where the median price of these listings was only 0.08 divines.
+Most of the cost of the strict rule therefore buys the top tiers, and for goals where the tier hardly matters, crafting is usually the cheaper way to get the mods.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/f18_tier_rule.pdf}
+\caption{Expected cost $\div$ price under four goal rules, 49 round-4 listings, cheapest repeat method (1.6.8). Black bar = median; below the dashed line crafting is cheaper.}
+\label{fig:tierrule}
 \end{figure}
 
 \subsection{Expensive listings}
@@ -258,6 +275,18 @@ These rates are low by construction: the median goal needs about 13{,}000 (\poeo
 By item group, it finished itself in 14--24\% of \poeone{} weapon, armour and jewellery runs and in no jewel run; in \poetwo{} almost only on weapons (8\%; Figure~\ref{fig:groups}).
 Its main value is avoiding costly moves and handing over to the right repeat method at the right time.
 Its 60-step look-ahead cannot see multi-stage loops such as the staged method, which is why that method had to be added as a repeat method rather than found by the advisor.
+
+\paragraph{Planning stages, and repairing instead of restarting.}
+Version 1.6.7 lets the advisor value an item that already holds a goal with room for the rest by continuing the staged method from it, and choose that continuation as one move.
+On 28 round-4 listings it chose it in 8 of 280 \poeone{} runs and none of 280 \poetwo{} runs, and cost did not change beyond noise: from a blank base the advisor's first decision is exactly the one the repeat method already prices, so it still hands over at once.
+What did help was changing the staged method itself: annulling a blocking mod up to twice before restarting cost $0.51\times$ the plain script in \poeone{} (66 listings; 46 cheaper, 20 dearer) and $0.63\times$ in \poetwo{} (61; 54 and 7), with the median falling from 12 to 5 and from 40 to 12 divines (Figure~\ref{fig:repair}). In \poeone{} a random Annulment can remove a goal mod, which is why the plain script stays as a second method.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/f17_staged_repair.pdf}
+\caption{Round 4: the staged method's expected cost per listing, restarting when blocked against annulling up to twice (1.6.7; log scales).}
+\label{fig:repair}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -339,6 +368,11 @@ Currency that fixes or pushes one mod, such as essences, fossils and omens, bare
 The question is therefore which repeat method to use, not whether to repeat.
 Rounds 1--3 compared only full rerolls; round~4 showed that a staged method that keeps a lucky magic start and fills the rest with Exalted Orbs is much cheaper, above all in \poetwo, where Exalted Orbs are the base currency and omens choose the side.
 It is a common player route; the advisor did not find it because each stage is cheap but the payoff lies many restarts away, beyond its look-ahead.
+Repairing a blocked item with an Annulment instead of restarting made the route cheaper again; a fixed script with sensible branches has so far done more than the advisor's search.
+
+The goal rule matters as much as the method.
+At the listing's tier, a random listing is almost always cheaper to buy; at any tier, crafting the same mods is usually cheaper in \poeone.
+The app therefore lets the player choose the rule and shows how often a cheap finish also reaches a high tier.
 
 \subsection{Why expensive listings cost what they cost}
 The top three mods do not explain the price of an expensive item.
@@ -357,7 +391,8 @@ The 1 mirror+ band also contains listings priced at hundreds of thousands of div
 \item The advisor ran only 20--40 times per listing, and repeat estimates are unstable when hits are rare.
 \item Prices are from single days, and some \poetwo{} weights come from a formula.
 \item Round~3 took two listings per search, so it contains similar pairs; there are only 28 A$\to$B pairs.
-\item The staged method was designed after looking at round~4 and evaluated on the same listings; a later sample should confirm its advantage.
+\item The staged method and its Annulment repair were designed after looking at round~4 and evaluated on the same listings; a later sample should confirm their advantage.
+\item The repair and goal-rule tests used the repeat methods only, and the goal-rule test a 49-listing subset.
 \end{itemize}
 
 \subsection{What validation fixed}\label{sec:fixes}
@@ -386,23 +421,28 @@ Version & Defect & Fix & Effect\\
 1.6.4 & Recombinator result discarded in the advisor's trials & Apply the combined item & Recombining becomes a top move when it pays\\
 1.6.5 & \poetwo{} jewel mods never imported & Import the 320 jewel mods & Unmatched jewel lines 62 $\to$ 7 of 67\\
 1.6.6 & No staged repeat method; \poetwo{} advisor stuck at a full reroll & Magic $\to$ Regal $\to$ Exalt method & Round 4: $0.70\times$ (\poeone), $0.19\times$ (\poetwo) vs 1.6.5\\
+1.6.7 & \poeone{} cluster jewels missing & Bases, 514 mods, enchant-dependent pools & All 8 round-4 cluster jewels parse\\
+1.6.7 & Staged method restarted whenever a mod blocked the rest & Annul up to twice first & $0.51\times$ (\poeone), $0.63\times$ (\poetwo)\\
+1.6.8 & Goals only at the listing's tier or better & Tier rule: 1 or 2 lower, or any; tier report & Any tier: $0.026\times$ / $0.024\times$ cost\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 \section{Conclusion}
 The simulator reproduces 95--97\% of the mods on ordinary gear from text copied in the game.
-Crafting a random listing from a blank base costs tens to thousands of times its price, so crafting competes with buying mainly for expensive items, whose prices reflect full mod combinations and features crafting cannot produce.
-Validation fixed fourteen defects; the largest gains came from honest accounting, a look-ahead that made the price cap unnecessary, and a staged repeat method that cut the freshest sample's \poetwo{} cost about fivefold.
+At the listing's tier, crafting a random listing from a blank base costs tens to thousands of times its price, so crafting competes with buying mainly for expensive items, whose prices reflect full mod combinations and features crafting cannot produce. Most of that cost buys the top tiers: with any tier, crafting is about forty times cheaper and usually beats the price in \poeone.
+Validation fixed seventeen defects and limitations; the largest gains came from honest accounting, a look-ahead that made the price cap unnecessary, and a staged repeat method that cut the freshest sample's \poetwo{} cost about fivefold, made cheaper again by annulling instead of restarting.
 The advisor avoids costly mistakes and hands over to repetition at the right time, but it rarely finds a route cheaper than the best repeat method.
 Open work:
 \begin{itemize}
-\item \poeone{} cluster jewels and \poetwo{} Time-Lost radius lines;
-\item an advisor that plans multi-stage loops itself instead of relying on fixed repeat methods;
+\item \poetwo{} Time-Lost radius lines, and notable limits by passive count on \poeone{} cluster jewels;
+\item an advisor that improves on the staged method within each attempt (its continuation move is rarely chosen);
 \item estimating cost with every mod as a goal, and computing the odds of rare goals instead of simulating them;
-\item a fresh sample to confirm the staged method, and more A$\to$B pairs.
+\item a fresh sample to confirm the staged method and its repair, the goal rules on every listing and with the advisor, and more A$\to$B pairs.
 \end{itemize}
 
+\FloatBarrier
 \appendix
 \section{Test crafts (1.2.7)}
 \begin{description}[font=\normalfont\bfseries]
@@ -415,7 +455,7 @@ Open work:
 \section{Data and code}
 \begin{itemize}
 \item \texttt{data/validation/2026-12-04}: rounds 1--3 (listings, results and run scripts).
-\item \texttt{data/validation/2026-12-08}: round 4 (\texttt{round4.json}, results for 1.4.2, 1.6.5 and 1.6.6, \texttt{summ4.py}).
+\item \texttt{data/validation/2026-12-08}: round 4 (\texttt{round4.json}, results for 1.4.2, 1.6.5 and 1.6.6, \texttt{summ4.py}; \texttt{results\_167\_cluster.json}, \texttt{staged\_repair\_167.json}, \texttt{tier\_slack\_168.json}).
 \item \texttt{tools/validation/run3.js}: the runner used for rounds 3 and 4.
 \item \texttt{docs/paper}: figure data and scripts (\texttt{data.py}, \texttt{plot.py}, \texttt{plot4.py}); \texttt{python3 plot.py en --latex} and \texttt{python3 plot4.py en --latex} draw the figures used here.
 \end{itemize}

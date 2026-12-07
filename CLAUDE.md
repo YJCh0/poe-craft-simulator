@@ -19,7 +19,7 @@ Path of Exile 1 & 2 crafting simulator with an AI that plans crafts and estimate
 | `scripts/` | `build_data.py` (RePoE → data.json; same-name base variants kept as "Name (Fire/Cold)" with `props.real`), `collect.mjs` (daily prices, run by Actions). |
 | `tools/` | Node/Python dev scripts (see `tools/README.md`). `tools/lib/match2.js` loads the whole site into Node. |
 | `data/` | `market.json` price history (Actions commits daily), `validation/` trade-sample results. |
-| `docs/paper/` | Validation paper (rewritten 8 Dec 2026 to cover rounds 1–4 and 1.6.6 as one document): `data.py`, `plot.py` + `plot4.py` (`en|ko --latex` → `latex/fig`, `latex/fig_ko`), `latex/paper.tex` (pdflatex) and `latex/paper_ko.tex` (xelatex; `kolabels-utf.sty` is a stub for TeX installs without kotex-utf), `tohtml.py` builds `paper_en.html`/`paper_ko.html` with pandoc. |
+| `docs/paper/` | Validation paper (one document covering rounds 1–4, versions up to 1.6.8, incl. the staged repair (f17) and goal tier rules (f18, §4.3)): `data.py`, `plot.py` + `plot4.py` (`en|ko --latex` → `latex/fig`, `latex/fig_ko`), `latex/paper.tex` (pdflatex) and `latex/paper_ko.tex` (xelatex; `kolabels-utf.sty` is a stub for TeX installs without kotex-utf), `tohtml.py` builds `paper_en.html`/`paper_ko.html` with pandoc. |
 
 ## Run and test
 

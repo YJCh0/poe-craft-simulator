@@ -37,7 +37,7 @@ figure{margin:14pt 0;text-align:center} figure img{max-width:100%} figcaption{fo
 <p class="author">Youngjun<br />
 <a href="https://github.com/YJCh0/poe-craft-simulator"
 class="uri">https://github.com/YJCh0/poe-craft-simulator</a></p>
-<p class="date">2026년 12월 8일 시뮬레이터 1.2.4–1.6.6</p>
+<p class="date">2026년 12월 8일 시뮬레이터 1.2.4–1.6.8</p>
 <div class="abstract">
 <div class="abstract-title"></div>
 <p>패스 오브 엑자일 1·2용 제작 시뮬레이터가 실제 아이템을 얼마나 정확히
@@ -46,21 +46,30 @@ class="uri">https://github.com/YJCh0/poe-craft-simulator</a></p>
 매물 668개와 플레이어가 이미 가졌을 법한 아이템 49개를 모았다. 매물마다
 모드 줄을 시뮬레이터 모드와 대조하고, 핵심 모드 3개를 같은 티어 이상으로
 만드는 기댓값을 계산해 판매 가격과 비교했다. 현재 버전은 일반 장비의
-모드 줄 95–97%를 대조한다. 무작위 매물을 빈 베이스에서 만드는 비용은
-가격의 수십에서 수천 배이고, 제작이 구매보다 싼 경우는 거의 고가
-아이템뿐이다. 고가 아이템의 가격은 모드 조합 전체와 제작으로 만들 수
-없는 특징에서 나온다. 검증에서 결함 14개를 찾아 모두 고치고 같은 매물로
-다시 쟀다. 가장 큰 개선은 정직한 비용 집계(1.3.0), 가격 상한이 필요
-없어진 앞보기(1.3.1), 그리고 마법 아이템
+모드 줄 95–97%를 대조한다. 목표 모드를 모두 매물 티어 이상으로 요구하면,
+무작위 매물을 빈 베이스에서 만드는 비용은 가격의 수십에서 수천 배이고,
+제작이 구매보다 싼 경우는 거의 고가 아이템뿐이다. 고가 아이템의 가격은
+모드 조합 전체와 제작으로 만들 수 없는 특징에서 나온다. 비용의 대부분은
+상위 티어 값이다. 같은 모드를 티어 상관없이 인정하면 비용이 약 40분의
+1로 줄고, 제작이 가격보다 싼 매물은 PoE1 26개 중 19개(매물 티어 기준
+6개)로 늘지만, 가격이 매우 싼 PoE2는 23개 중 8개에 그친다. 검증에서
+결함과 한계 17개를 찾아 모두 고치고 같은 매물로 다시 쟀다. 가장 큰
+개선은 정직한 비용 집계(1.3.0), 가격 상한이 필요 없어진 앞보기(1.3.1),
+그리고 마법 아이템
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
 제왕
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
 엑잘티드 순서의 단계형 반복 방법(1.6.6)이었다. 단계형 방법은 가장 최근
 표본의 기댓값 중앙값을 PoE2 178에서 40 디바인, PoE1 112에서 63
-디바인으로 낮췄다. AI 조언 자체는 가장 싼 반복 방법을 거의 이기지
+디바인으로 낮췄다. 막힌 모드를 다시 시작하기 전에 소멸로 지우자 단계형
+방법의 비용이 PoE1
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.51</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.51\times</annotation></semantics></math>,
+PoE2
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math>로
+더 내려갔다(1.6.7). AI 조언 자체는 가장 싼 반복 방법을 거의 이기지
 못한다. PoE1에서는 61개 중 19개에서 더 쌌고 분명히 비싼 경우는 없었으며,
-PoE2에서는 62개 모두 같았다. 가장 최근 표본은 데이터 빈틈 두 가지도
-찾았다. PoE2 주얼 모드(추가함)와 PoE1 성단 주얼(아직 없음)이다.</p>
+PoE2에서는 62개 모두 같았다. 가장 최근 표본은 데이터 빈틈 두 가지, PoE2
+주얼 모드와 PoE1 성단 주얼도 찾았고 둘 다 데이터에 넣었다.</p>
 </div>
 </header>
 <h1 data-number="1" id="서론"><span
@@ -85,7 +94,7 @@ class="header-section-number">1</span> 서론</h1>
 data-reference-type="ref" data-reference="sec:fixes">5.4</a>절).</p>
 <h1 data-number="2" id="시스템"><span
 class="header-section-number">2</span> 시스템</h1>
-<p>이 절은 1.6.6 기준이며, 이전 버전은 결과에 필요할 때 설명한다.</p>
+<p>이 절은 1.6.8 기준이며, 이전 버전은 결과에 필요할 때 설명한다.</p>
 <h2 data-number="2.1" id="모드-풀과-확률"><span
 class="header-section-number">2.1</span> 모드 풀과 확률</h2>
 <p>모드를 하나 붙일 때 시뮬레이터는 베이스의 태그와 각 모드의 태그
@@ -117,8 +126,9 @@ class="header-section-number">2.2</span> 반복 방법</h2>
 <li><p><strong>단계형 방법</strong>(1.6.6부터): 새 마법 아이템(변환 +
 확장)에 목표 모드가 없으면 다시 시작하고, 제왕의 오브 다음 아이템이 찰
 때까지 엑잘티드 오브를 쓴다. PoE2에서는 한쪽에만 목표가 남으면 좌측·우측
-승격 징조를 쓰고, 남은 목표가 들어갈 자리가 없으면 그 자리에서
-멈춘다;</p></li>
+승격 징조를 쓴다. 남은 목표가 들어갈 자리가 없으면 막힌 쪽 모드를 최대
+두 번 소멸하고(PoE2는 좌측·우측 무효화 징조, 1.6.7부터) 그래도 안 되면
+멈춘다. 소멸 없는 판도 별도 방법으로 남겨 둔다;</p></li>
 <li><p><strong>고른 재료</strong>: 플레이어가 고른 정수나 화석,
 호티크래프트 재련, 베일드 카오스 오브.</p></li>
 </ul>
@@ -258,7 +268,12 @@ class="header-section-number">3.3</span> 지표</h2>
 매물에서 가장 싼 반복 방법과 비교하며,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm5\%</annotation></semantics></math>
 안이면 같다고 본다. <em>직접 완성률</em>은 AI가 넘기지 않고 90단계 안에
-끝낸 실행의 비율이다. 가격은 판매 가격이 아니라 호가다.</p>
+끝낸 실행의 비율이다. 주 시험은 목표 모드마다 매물 티어 이상을 요구한다.
+<a href="#sec:tierrule" data-reference-type="ref"
+data-reference="sec:tierrule">4.3</a>절에서는 1.6.8 앱처럼 한두 단계
+낮은 티어나 티어 상관없음으로 완화하고, 완성된 아이템에서 목표 모드가
+T1, T2 이내 등에 든 비율도 함께 본다. 가격은 판매 가격이 아니라
+호가다.</p>
 <h1 data-number="4" id="결과"><span
 class="header-section-number">4</span> 결과</h1>
 <h2 data-number="4.1" id="모드-재현-q1"><span
@@ -277,8 +292,12 @@ data-reference="fig:match">3</a>). 1.2.7은 1차 표본에서 278줄 중
 있지 않았다. PoE2 주얼 17개의 67줄 중 62줄을 못 맞추다가, 1.6.5에서 빠진
 모드 320개를 넣자 7줄만 남았고 모두 잊힌 주얼(Time-Lost)의 반경 모드다.
 PoE1 성단 주얼은 베이스가 데이터에 없어 PoE1 주얼 18개 중 8개를 다시
-만들지 못했다. 나머지 못 맞춘 줄은 “Socketed Gems are Supported by”
-모드, 일부 방어 비례 모드, 룬 각인 이름 모드다.</p>
+만들지 못했다. 1.6.7부터 성단 주얼 베이스 3종과 모드 514개를 넣었고,
+모드 풀은 인챈트에 따라 정해진다. 붙여넣기는 인챈트 줄을 읽고, 거래소
+텍스트처럼 그 줄이 없으면 모드 줄을 가장 많이 설명하는 인챈트를 고른다.
+8개 모두 못 맞춘 줄 없이 읽히고, 핵심 모드 3개의 비용은 대부분 가격의
+1–6배다. 나머지 못 맞춘 줄은 “Socketed Gems are Supported by” 모드, 일부
+방어 비례 모드, 룬 각인 이름 모드다.</p>
 <figure id="fig:match">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f3_match_ko.png" />
@@ -327,19 +346,53 @@ src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper
 <figcaption><b>그림 6.</b> 가격대별 기댓값 ÷ 가격, 3차. 점 하나가 매물 하나, 검은
 막대는 중앙값.</figcaption>
 </figure>
-<h2 data-number="4.3" id="고가-매물"><span
-class="header-section-number">4.3</span> 고가 매물</h2>
+<h2 data-number="4.3" id="sec:tierrule"><span
+class="header-section-number">4.3</span> 목표를 얼마나 엄격하게
+잡는가</h2>
+<p>목표마다 매물 티어 이상을 요구하는 것은 엄격하다. 플레이어는 보통
+한두 단계 낮은 티어도 받아들이고, 매물의 티어는 판매자의 운인 경우가
+많다. 4차 매물 49개(PoE1 26, PoE2 23)를 1.6.8의 가장 싼 반복 방법으로 네
+가지 기준에서 다시 계산했다(그림 <a href="#fig:tierrule"
+data-reference-type="ref" data-reference="fig:tierrule">7</a>). 엄격한
+기준 대비 1단계 낮은 것까지는
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.30\times</annotation></semantics></math>(PoE1),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.24</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.24\times</annotation></semantics></math>(PoE2),
+2단계는
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.09</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.09\times</annotation></semantics></math>와
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.11</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.11\times</annotation></semantics></math>,
+티어 상관없음은
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.026</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.026\times</annotation></semantics></math>와
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.024</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.024\times</annotation></semantics></math>였다.
+제작이 가격보다 싼 매물은 PoE1 26개 중 6, 11, 13, 19개, PoE2 23개 중 4,
+5, 5, 8개였다. 기댓값 ÷ 가격 중앙값은 PoE1
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">11\times</annotation></semantics></math>에서
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.16</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.16\times</annotation></semantics></math>로,
+PoE2
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>62</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">62\times</annotation></semantics></math>에서
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.1</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.1\times</annotation></semantics></math>로
+내려갔다. 이 PoE2 매물의 가격 중앙값은 0.08 디바인에 불과했다. 엄격한
+기준의 비용은 대부분 상위 티어 값이며, 티어가 중요하지 않은 목표라면
+대개 직접 만드는 쪽이 싸다.</p>
+<figure id="fig:tierrule">
+<img
+src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f18_tier_rule_ko.png" />
+<figcaption><b>그림 7.</b> 목표 기준 네 가지에서 기댓값 ÷ 가격, 4차 매물 49개, 가장 싼
+반복 방법(1.6.8). 검은 막대는 중앙값, 점선 아래는 제작이 더
+싸다.</figcaption>
+</figure>
+<h2 data-number="4.4" id="고가-매물"><span
+class="header-section-number">4.4</span> 고가 매물</h2>
 <p>가격으로만 뽑은 90개 중 희귀 장비는 27개(PoE1), 40개(PoE2)였고,
 나머지는 계약서, 초대장, 젬, 화폐였다. 연금술의 오브 한 개를 747 미러에
 올린 것처럼 의미 없는 가격도 있었다. 그래서 제작 시험은 희귀 장비만 따로
 뽑아 했다. 고가 아이템에서 핵심 모드 3개의 기댓값은 가격보다 훨씬
 낮았다(그림 <a href="#fig:tiers" data-reference-type="ref"
-data-reference="fig:tiers">7</a>). 1 미러 이상 구간에서 PoE1은
+data-reference="fig:tiers">8</a>). 1 미러 이상 구간에서 PoE1은
 3<span>,</span>773 디바인 대비 29, PoE2는 313<span>,</span>131 대비
 159였다. 가격은 모드 6개가 한꺼번에 높은 티어인 데서, 그리고 제작으로
 만들 수 없는 특징(분열·특수 출처 모드, 타락, 미러 복사본)에서
 나온다(그림 <a href="#fig:reasons" data-reference-type="ref"
-data-reference="fig:reasons">8</a>). 제작 가능한 10개를 모든 모드를
+data-reference="fig:reasons">9</a>). 제작 가능한 10개를 모든 모드를
 목표로 다시 계산하면 기댓값이 최대 약
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">50\times</annotation></semantics></math>
 올랐지만(괴저 갑옷: 12
@@ -348,32 +401,32 @@ data-reference="fig:reasons">8</a>). 제작 가능한 10개를 모든 모드를
 <figure id="fig:tiers">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f9_tiers_ko.png" />
-<figcaption><b>그림 7.</b> 고가 장비: 가격대별 가격 중앙값과 핵심 모드 3개의 기댓값(두
+<figcaption><b>그림 8.</b> 고가 장비: 가격대별 가격 중앙값과 핵심 모드 3개의 기댓값(두
 번째 고가 장비 표본, 90개).</figcaption>
 </figure>
 <figure id="fig:reasons">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f10_reasons_ko.png" />
-<figcaption><b>그림 8.</b> 고가 장비를 재현하지 못한 이유(두 번째 고가 장비 표본,
+<figcaption><b>그림 9.</b> 고가 장비를 재현하지 못한 이유(두 번째 고가 장비 표본,
 1.3.0). 매물 하나에 이유가 여럿일 수 있다.</figcaption>
 </figure>
-<h2 data-number="4.4" id="버전별-ai-조언-q3"><span
-class="header-section-number">4.4</span> 버전별 AI 조언 (Q3)</h2>
-<h4 data-number="4.4.0.1" id="차-징조-남용에서-정직한-집계로."><span
-class="header-section-number">4.4.0.1</span> 1차: 징조 남용에서 정직한
+<h2 data-number="4.5" id="버전별-ai-조언-q3"><span
+class="header-section-number">4.5</span> 버전별 AI 조언 (Q3)</h2>
+<h4 data-number="4.5.0.1" id="차-징조-남용에서-정직한-집계로."><span
+class="header-section-number">4.5.0.1</span> 1차: 징조 남용에서 정직한
 집계로.</h4>
 <p>같은 무작위 매물 120개를 버전 5개로 다시 계산했다(그림 <a
 href="#fig:versions" data-reference-type="ref"
-data-reference="fig:versions">9</a>). 1.2.4의 PoE2 중앙값은
+data-reference="fig:versions">11</a>). 1.2.4의 PoE2 중앙값은
 2<span>,</span>104 디바인이었다. 막히면 개당 20–32 디바인짜리 징조를
 계속 썼고, 지출의 88%가 징조였다(그림 <a href="#fig:mix"
-data-reference-type="ref" data-reference="fig:mix">10</a>). 가격 상한,
+data-reference-type="ref" data-reference="fig:mix">12</a>). 가격 상한,
 PoE2 새 베이스 선택지, 제작대 모드 티어 확인(1.2.5–1.2.7)으로 44
 디바인까지 내려갔다. PoE1이 1.3.0에서 6.1에서 39.6 디바인으로 오른 것은
 집계 방식이 바뀌었기 때문이다. 이전에는 끝내지 못한 실행을 빼서 운 좋게
 싼 실행만 남았다.</p>
-<h4 data-number="4.4.0.2" id="차-가격-상한-대신-앞보기."><span
-class="header-section-number">4.4.0.2</span> 1차: 가격 상한 대신
+<h4 data-number="4.5.0.2" id="차-가격-상한-대신-앞보기."><span
+class="header-section-number">4.5.0.2</span> 1차: 가격 상한 대신
 앞보기.</h4>
 <p>상한은 후보를 가장 싼 후보의
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">20\times</annotation></semantics></math>로
@@ -381,14 +434,14 @@ class="header-section-number">4.4.0.2</span> 1차: 가격 상한 대신
 비싸졌고(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.17</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5.17\times</annotation></semantics></math>),
 지출의 32%가 징조였다. 한 단계 점수로는 확률을 조금 미는 비싼 징조가
 값어치가 있는지 알 수 없다(그림 <a href="#fig:ratios"
-data-reference-type="ref" data-reference="fig:ratios">11</a>). 1.3.1의
+data-reference-type="ref" data-reference="fig:ratios">13</a>). 1.3.1의
 앞보기는 상한 없이 이를 고쳤다. 상한을 끈 1.3.0의
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.21</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.21\times</annotation></semantics></math>로
 상한을 켠 1.3.0과 비슷했고, 징조 지출은 0%가 됐다. 동시에 AI가 스스로
 끝낸 비율은 25%에서 13%(PoE1), 24%에서 11%(PoE2)로 내려갔다. 중단 규칙이
 가망 없는 시도를 일찍 반복 방법에 넘기기 때문이다.</p>
-<h4 data-number="4.4.0.3" id="차-새-수와-더-나은-반복-방법."><span
-class="header-section-number">4.4.0.3</span> 4차: 새 수와 더 나은 반복
+<h4 data-number="4.5.0.3" id="차-새-수와-더-나은-반복-방법."><span
+class="header-section-number">4.5.0.3</span> 4차: 새 수와 더 나은 반복
 방법.</h4>
 <p>1.5–1.6.5는 2.3절의 수를 더했다. 4차에서 이 수들로 1.6.5는 같은
 매물에서 1.4.2보다 조금만 쌌다.
@@ -403,15 +456,15 @@ class="header-section-number">4.4.0.3</span> 4차: 새 수와 더 나은 반복
 쌌다. 1.6.6에서 반복 방법으로 넣은 이 단계형 방법은 PoE1 61개 중 46개,
 PoE2 62개 중 56개에서 가장 싼 반복 방법이 됐다(그림 <a
 href="#fig:repeat" data-reference-type="ref"
-data-reference="fig:repeat">12</a>). 같은 매물에서 1.4.2와 비교하면
+data-reference="fig:repeat">14</a>). 같은 매물에서 1.4.2와 비교하면
 1.6.6은 PoE1
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.64</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.64\times</annotation></semantics></math>,
 PoE2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.13</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.13\times</annotation></semantics></math>다(그림 <a
 href="#fig:r4v" data-reference-type="ref"
-data-reference="fig:r4v">13</a>).</p>
-<h4 data-number="4.4.0.4" id="ai가-더하는-것."><span
-class="header-section-number">4.4.0.4</span> AI가 더하는 것.</h4>
+data-reference="fig:r4v">15</a>).</p>
+<h4 data-number="4.5.0.4" id="ai가-더하는-것."><span
+class="header-section-number">4.5.0.4</span> AI가 더하는 것.</h4>
 <p>1.6.6 AI는 같은 버전의 가장 싼 반복 방법과 비교해 PoE1 61개 중
 19개에서 더 쌌고 41개에서 같았으며 1개에서 비쌌다. PoE2는 62개 모두
 같았다. 스스로 끝낸 비율은 15%(PoE1), 2%(PoE2)였다. 이 비율은 구조상
@@ -420,32 +473,56 @@ class="header-section-number">4.4.0.4</span> AI가 더하는 것.</h4>
 90단계보다 훨씬 길다. 아이템 종류별로는 PoE1 무기·방어구·장신구에서
 14–24%를 스스로 끝냈고 주얼에서는 하나도 끝내지 못했으며, PoE2는 거의
 무기에서만 끝냈다(8%, 그림 <a href="#fig:groups"
-data-reference-type="ref" data-reference="fig:groups">14</a>). AI의 주된
+data-reference-type="ref" data-reference="fig:groups">16</a>). AI의 주된
 가치는 비싼 실수를 피하고 알맞은 때 알맞은 반복 방법으로 넘기는 데 있다.
 60단계 앞보기로는 단계형 방법 같은 여러 단계의 반복을 볼 수 없어서, 그
 방법은 AI가 찾지 못하고 반복 방법으로 넣어야 했다.</p>
+<h4 data-number="4.5.0.5"
+id="단계를-계획하기-그리고-다시-시작-대신-고치기."><span
+class="header-section-number">4.5.0.5</span> 단계를 계획하기, 그리고
+다시 시작 대신 고치기.</h4>
+<p>1.6.7은 목표 모드가 있고 나머지가 들어갈 자리가 있는 아이템을, 거기서
+단계형 방법을 이어 가는 값으로 평가하고 그 연속을 한 수로 고를 수 있게
+했다. 4차 매물 28개에서 PoE1 280번 중 8번, PoE2 280번 중 0번 골랐고 비용
+차이는 오차 범위 안이었다. 빈 베이스에서 AI의 첫 결정은 반복 방법이 이미
+값을 매긴 바로 그 결정이라, 여전히 곧바로 넘긴다. 효과가 있었던 것은
+단계형 방법 자체를 바꾼 것이다. 다시 시작하기 전에 막힌 모드를 최대 두
+번 소멸하자 PoE1은 원래 방법의
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.51</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.51\times</annotation></semantics></math>(66개
+중 46개 쌈, 20개 비쌈), PoE2는
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math>(61개
+중 54개 쌈, 7개 비쌈)였고, 중앙값은 12에서 5, 40에서 12 디바인으로
+내려갔다(그림 <a href="#fig:repair" data-reference-type="ref"
+data-reference="fig:repair">10</a>). PoE1의 무작위 소멸은 목표 모드를
+지울 수 있어 원래 방법도 두 번째 방법으로 남겼다.</p>
+<figure id="fig:repair">
+<img
+src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f17_staged_repair_ko.png" />
+<figcaption><b>그림 10.</b> 4차: 매물별 단계형 방법 기댓값, 막히면 다시 시작 대 최대 두
+번 소멸(1.6.7, 로그).</figcaption>
+</figure>
 <figure id="fig:versions">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f6_versions_ko.png" />
-<figcaption><b>그림 9.</b> 버전별 기댓값 중앙값, 1차(무작위 매물 120개). 1.3.0부터
+<figcaption><b>그림 11.</b> 버전별 기댓값 중앙값, 1차(무작위 매물 120개). 1.3.0부터
 끝내지 못한 실행에 남은 비용을 매겨 PoE1이 오른다.</figcaption>
 </figure>
 <figure id="fig:mix">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f8_mix_ko.png" />
-<figcaption><b>그림 10.</b> 1차 지출 구성: 완성 아이템당 화폐 그룹별 지출. 1.3.0부터
+<figcaption><b>그림 12.</b> 1차 지출 구성: 완성 아이템당 화폐 그룹별 지출. 1.3.0부터
 반복 방법으로 마무리한 비용 포함.</figcaption>
 </figure>
 <figure id="fig:ratios">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f7_ratios_ko.png" />
-<figcaption><b>그림 11.</b> 가격 상한과 앞보기의 효과, 1차, 매물별. 검은 막대와 숫자는
+<figcaption><b>그림 13.</b> 가격 상한과 앞보기의 효과, 1차, 매물별. 검은 막대와 숫자는
 기하평균, 1보다 크면 앞 설정이 더 비싸다.</figcaption>
 </figure>
 <figure id="fig:repeat">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f16_round4_repeat_ko.png" />
-<figcaption><b>그림 12.</b> 4차, 1.6.6. 왼쪽: 매물별 가장 싼 반복 방법. 오른쪽: 그
+<figcaption><b>그림 14.</b> 4차, 1.6.6. 왼쪽: 매물별 가장 싼 반복 방법. 오른쪽: 그
 방법과 AI 비교(같음 =
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm5\%</annotation></semantics></math>
 안).</figcaption>
@@ -453,24 +530,24 @@ src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper
 <figure id="fig:r4v">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f13_round4_versions_ko.png" />
-<figcaption><b>그림 13.</b> 4차: 같은 매물의 1.4.2와 1.6.6 기댓값(로그). 대각선 아래는
+<figcaption><b>그림 15.</b> 4차: 같은 매물의 1.4.2와 1.6.6 기댓값(로그). 대각선 아래는
 1.6.6이 더 싸다.</figcaption>
 </figure>
 <figure id="fig:groups">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f14_round4_groups_ko.png" />
-<figcaption><b>그림 14.</b> 4차 아이템 종류별, 1.6.6. 왼쪽: AI가 반복 방법 없이 끝낸
+<figcaption><b>그림 16.</b> 4차 아이템 종류별, 1.6.6. 왼쪽: AI가 반복 방법 없이 끝낸
 실행 비율. 오른쪽: 대조하지 못한 모드 줄. PoE1 성단 주얼 8개는 베이스가
 없어 빠졌다.</figcaption>
 </figure>
-<h2 data-number="4.5" id="가진-아이템에서-시작-q4"><span
-class="header-section-number">4.5</span> 가진 아이템에서 시작 (Q4)</h2>
+<h2 data-number="4.6" id="가진-아이템에서-시작-q4"><span
+class="header-section-number">4.6</span> 가진 아이템에서 시작 (Q4)</h2>
 <p>두 경로 모두 추정된 3차 쌍 28개에서 A로 시작하면 빈 베이스 대비 PoE1
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.64</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.64\times</annotation></semantics></math>,
 PoE2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.28</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.28\times</annotation></semantics></math>였다(그림 <a
 href="#fig:ab" data-reference-type="ref"
-data-reference="fig:ab">15</a>). 차이는 아이템 레벨로 가장 잘 설명된다.
+data-reference="fig:ab">17</a>). 차이는 아이템 레벨로 가장 잘 설명된다.
 PoE2에서 A의 아이템 레벨이 목표 이상이면 A가 더
 쌌고(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.74</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.74\times</annotation></semantics></math>),
 낮으면
@@ -482,13 +559,13 @@ PoE2에서 A의 아이템 레벨이 목표 이상이면 A가 더
 <figure id="fig:ab">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f11_ab_ko.png" />
-<figcaption><b>그림 15.</b> 가진 아이템(A)에서 시작한 비용 ÷ 빈 베이스, A와 목표 B의
+<figcaption><b>그림 17.</b> 가진 아이템(A)에서 시작한 비용 ÷ 빈 베이스, A와 목표 B의
 아이템 레벨 차이별(3차 쌍 28개).</figcaption>
 </figure>
-<h2 data-number="4.6" id="추정의-불확실성"><span
-class="header-section-number">4.6</span> 추정의 불확실성</h2>
+<h2 data-number="4.7" id="추정의-불확실성"><span
+class="header-section-number">4.7</span> 추정의 불확실성</h2>
 <p>드문 목표에서는 추정 자체가 불안정하다(그림 <a href="#fig:noise"
-data-reference-type="ref" data-reference="fig:noise">16</a>). 성공이
+data-reference-type="ref" data-reference="fig:noise">18</a>). 성공이
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>번이면
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat p</annotation></semantics></math>,
 곧
@@ -509,7 +586,7 @@ data-reference-type="ref" data-reference="fig:noise">16</a>). 성공이
 <figure id="fig:noise">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f12_noise_ko.png" />
-<figcaption><b>그림 16.</b> 반복 방법 추정의 불확실성. 왼쪽: 가장 싼 반복 방법의 성공
+<figcaption><b>그림 18.</b> 반복 방법 추정의 불확실성. 왼쪽: 가장 싼 반복 방법의 성공
 횟수, 3차. 오른쪽: 포아송 근사
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>h</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{h}</annotation></semantics></math>.</figcaption>
 </figure>
@@ -526,7 +603,13 @@ class="header-section-number">5.1</span> 반복이 이기는 이유, 그리고 �
 나머지를 엑잘티드로 채우는 단계형 방법이 훨씬 싸다는 것을 보였다.
 엑잘티드가 기본 화폐이고 징조로 쪽을 고를 수 있는 PoE2에서 특히 그렇다.
 흔히 쓰이는 플레이어 경로지만 AI는 찾지 못했다. 단계마다 싸지만 이득이
-여러 번의 재시작 뒤에 있어 앞보기 범위를 넘기 때문이다.</p>
+여러 번의 재시작 뒤에 있어 앞보기 범위를 넘기 때문이다. 막힌 아이템을
+다시 시작하지 않고 소멸로 고치자 경로가 또 싸졌다. 지금까지는 합리적인
+분기를 가진 고정 스크립트가 AI의 탐색보다 더 많은 일을 했다.</p>
+<p>방법만큼 목표 기준도 중요하다. 매물 티어 기준이면 무작위 매물은 거의
+언제나 사는 쪽이 싸고, 티어 상관없음이면 PoE1에서는 같은 모드를 만드는
+쪽이 대개 싸다. 그래서 앱은 기준을 플레이어가 고르게 하고, 싸게 끝낸
+아이템이 얼마나 자주 높은 티어까지 맞는지 보여 준다.</p>
 <h2 data-number="5.2" id="고가-매물의-가격"><span
 class="header-section-number">5.2</span> 고가 매물의 가격</h2>
 <p>핵심 모드 3개로는 고가 아이템의 가격을 설명할 수 없다. 모드 6개의
@@ -552,8 +635,10 @@ class="header-section-number">5.3</span> 타당성 위협</h2>
 <li><p>3차는 검색마다 매물 2개를 뽑아 비슷한 쌍이 있고,
 A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>B
 쌍은 28개뿐이다.</p></li>
-<li><p>단계형 방법은 4차를 본 뒤 만들어 같은 매물로 평가했다. 다음
-표본에서 확인해야 한다.</p></li>
+<li><p>단계형 방법과 소멸 수리는 4차를 본 뒤 만들어 같은 매물로
+평가했다. 다음 표본에서 확인해야 한다.</p></li>
+<li><p>소멸 수리와 목표 기준 시험은 반복 방법만 썼고, 목표 기준 시험은
+매물 49개만 썼다.</p></li>
 </ul>
 <h2 data-number="5.4" id="sec:fixes"><span
 class="header-section-number">5.4</span> 검증이 고친 것</h2>
@@ -680,26 +765,54 @@ PoE2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.70</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.70\times</annotation></semantics></math>(PoE1),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.19</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.19\times</annotation></semantics></math>(PoE2)</td>
 </tr>
+<tr class="odd">
+<td style="text-align: left;">1.6.7</td>
+<td style="text-align: left;">PoE1 성단 주얼 없음</td>
+<td style="text-align: left;">베이스, 모드 514개, 인챈트별 풀</td>
+<td style="text-align: left;">4차 성단 주얼 8개 모두 읽힘</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1.6.7</td>
+<td style="text-align: left;">모드 하나가 막으면 단계형 방법이 바로
+재시작</td>
+<td style="text-align: left;">먼저 최대 두 번 소멸</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.51</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.51\times</annotation></semantics></math>(PoE1),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math>(PoE2)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1.6.8</td>
+<td style="text-align: left;">목표가 매물 티어 이상뿐</td>
+<td style="text-align: left;">1·2단계 낮게 또는 상관없음, 티어 보고</td>
+<td style="text-align: left;">티어 상관없음: 비용
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.026</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.026\times</annotation></semantics></math>
+/
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.024</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.024\times</annotation></semantics></math></td>
+</tr>
 </tbody>
 </table>
 </div>
 <h1 data-number="6" id="결론"><span
 class="header-section-number">6</span> 결론</h1>
 <p>시뮬레이터는 게임에서 복사한 텍스트로 일반 장비 모드의 95–97%를
-재현한다. 무작위 매물을 빈 베이스에서 만드는 비용은 가격의 수십에서 수천
-배라, 제작은 주로 고가 아이템에서 구매와 경쟁한다. 고가 아이템의 가격은
-모드 조합 전체와 제작으로 만들 수 없는 특징을 반영한다. 검증으로 결함
-14개를 고쳤고, 가장 큰 개선은 정직한 집계, 가격 상한을 없앤 앞보기,
-그리고 가장 최근 표본의 PoE2 비용을 약 5분의 1로 낮춘 단계형 반복
-방법이었다. AI는 비싼 실수를 피하고 알맞은 때 반복으로 넘기지만, 가장 싼
-반복 방법보다 싼 경로는 드물게 찾는다. 남은 일:</p>
+재현한다. 매물 티어 기준으로는 무작위 매물을 빈 베이스에서 만드는 비용이
+가격의 수십에서 수천 배라, 제작은 주로 고가 아이템에서 구매와 경쟁한다.
+고가 아이템의 가격은 모드 조합 전체와 제작으로 만들 수 없는 특징을
+반영한다. 그 비용의 대부분은 상위 티어 값이라, 티어 상관없음이면 제작이
+약 40배 싸지고 PoE1에서는 대개 가격보다 싸다. 검증으로 결함과 한계
+17개를 고쳤고, 가장 큰 개선은 정직한 집계, 가격 상한을 없앤 앞보기,
+그리고 가장 최근 표본의 PoE2 비용을 약 5분의 1로 낮추고 소멸 수리로 더
+낮춘 단계형 반복 방법이었다. AI는 비싼 실수를 피하고 알맞은 때 반복으로
+넘기지만, 가장 싼 반복 방법보다 싼 경로는 드물게 찾는다. 남은 일:</p>
 <ul>
-<li><p>PoE1 성단 주얼과 PoE2 잊힌 주얼 반경 모드;</p></li>
-<li><p>고정된 반복 방법에 기대지 않고 여러 단계의 반복을 스스로 계획하는
-AI;</p></li>
+<li><p>PoE2 잊힌 주얼 반경 모드, PoE1 성단 주얼의 패시브 개수별 특출
+패시브 제한;</p></li>
+<li><p>시도 하나 안에서 단계형 방법보다 나은 결정을 내리는 AI(지금의
+연속 수는 드물게만 선택됨);</p></li>
 <li><p>모든 모드를 목표로 한 비용 추정, 드문 목표의 확률을 시뮬레이션
 대신 계산;</p></li>
-<li><p>단계형 방법을 확인할 새 표본과 더 많은
+<li><p>단계형 방법과 소멸 수리를 확인할 새 표본, 모든 매물과 AI로 본
+목표 기준 시험, 더 많은
 A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>B
 쌍.</p></li>
 </ul>
@@ -724,7 +837,9 @@ class="header-section-number">8</span> 재현 자료</h1>
 스크립트).</p></li>
 <li><p><code>data/validation/2026-12-08</code>:
 4차(<code>round4.json</code>, 1.4.2·1.6.5·1.6.6 결과,
-<code>summ4.py</code>).</p></li>
+<code>summ4.py</code>, <code>results_167_cluster.json</code>,
+<code>staged_repair_167.json</code>,
+<code>tier_slack_168.json</code>).</p></li>
 <li><p><code>tools/validation/run3.js</code>: 3·4차 실행기.</p></li>
 <li><p><code>docs/paper</code>: 그림 데이터와
 스크립트(<code>data.py</code>, <code>plot.py</code>,
