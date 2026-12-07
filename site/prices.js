@@ -21,7 +21,7 @@ const P1 = { // poe.ninja Covens of Umbra (3.30), 15 Nov 2026 — others marked 
 };
 const P2 = { // timesaver.gg PoE2 price check (Forbidden Rites 0.5.x), 2 Dec 2026 — others marked as estimates
   "Flesh Catalyst": [4.3], "Neural Catalyst": [4.3], "Carapace Catalyst": [4.3], "Uul-Netol's Catalyst": [4.3], "Xoph's Catalyst": [4.3], "Tul's Catalyst": [4.3], "Esh's Catalyst": [4.3], "Chayula's Catalyst": [4.3], "Reaver Catalyst": [4.3], "Sibilant Catalyst": [4.3], "Skittering Catalyst": [4.3], "Adaptive Catalyst": [4.3], "Necrotic Catalyst": [4.3], // poe2db exchange, 5 Dec 2026 (Esh's 4.33 ex; others assumed similar)
-  'Gnawed Rib': [1], 'Preserved Rib': [2.21], 'Ancient Rib': [1339], // poe2db currency exchange, 5 Dec 2026
+  'Gnawed Collarbone': [1.13], 'Gnawed Rib': [1], 'Preserved Rib': [2.21], 'Ancient Rib': [1339], // poe2db currency exchange, 5 Dec 2026
   'Exalted Orb': [1], 'Divine Orb': [374], 'Chaos Orb': [29.24], 'Greater Chaos Orb': [104], 'Orb of Annulment': [92.33], 'Fracturing Orb': [3298], 'Vaal Orb': [6.32],
   'Orb of Alchemy': [3.94], 'Regal Orb': [2.7], 'Orb of Transmutation': [2.58], 'Orb of Augmentation': [0.78], 'Orb of Chance': [8.08], "Artificer's Orb": [13.25], 'Mirror of Kalandra': [2813938],
   'Perfect Chaos Orb': [2700, 1], 'Greater Exalted Orb': [25, 1], 'Perfect Exalted Orb': [1000, 1], 'Greater Regal Orb': [15, 1], 'Perfect Regal Orb': [150, 1],
@@ -36,6 +36,7 @@ const P2 = { // timesaver.gg PoE2 price check (Forbidden Rites 0.5.x), 2 Dec 202
   'Omen of Sanctification': [1500, 1], 'Omen of the Blessed': [20, 1], 'Omen of Corruption': [100, 1],
 };
 const SRC = { poe1: 'poe.ninja (Covens of Umbra, 15 Nov 2026)', poe2: 'timesaver.gg price check (0.5.x, 2 Dec 2026)' };
+{ const S = root.PRICE_SNAPSHOT; if (S) for (const g of ['poe1', 'poe2']) if (S[g]) SRC[g] = `poe.ninja (${S[g].league}, ${S[g].day}, built in)`; }
 const UNIT = { poe1: 'Chaos Orb', poe2: 'Exalted Orb' };
 function patternDefault(game, k) {
   if (game === 'poe1') {
@@ -55,7 +56,9 @@ function patternDefault(game, k) {
 let OVR = { poe1: {}, poe2: {} };
 try { const s = JSON.parse(localStorage.getItem('poecraft.prices') || 'null'); if (s && s.poe1 && s.poe2) OVR = s; } catch (e) {}
 function save() { try { localStorage.setItem('poecraft.prices', JSON.stringify(OVR)); } catch (e) {} }
-function def(game, k) { const T = game === 'poe1' ? P1 : P2; return T[k] || patternDefault(game, k); }
+// built-in prices: the poe.ninja snapshot shipped with the app (prices-snapshot.js), then the hand-kept table, then a pattern guess
+function snap(game, k) { const S = root.PRICE_SNAPSHOT && root.PRICE_SNAPSHOT[game]; const v = S && S.prices[k]; return v != null ? [v] : null; }
+function def(game, k) { const T = game === 'poe1' ? P1 : P2; return snap(game, k) || T[k] || patternDefault(game, k); }
 // price layers: your manual override → tracked market snapshot (selected day) → built-in default
 function mkt(game, k) { const M = root.Market; if (!M) return null; if (k === UNIT[game]) return null; return M.value(game, k); }
 function price(game, k) { const o = OVR[game][k]; if (o != null) return o; const m = mkt(game, k); return m != null ? m : def(game, k)[0]; }

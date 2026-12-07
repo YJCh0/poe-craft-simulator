@@ -1,7 +1,7 @@
 // Mod matcher v2: special-source mods, influence, value multipliers, affix names, fractured mods.
 global.window = global; const store = {}; global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = String(v) }; global.performance = require('perf_hooks').performance;
 const R = process.env.SITE || require('path').resolve(__dirname, '../..', 'site') + '/';
-for (const f of ['market.js', 'prices.js', 'engine.js', 'advisor.js', 'ev.js']) require(R + f);
+for (const f of ['prices-snapshot.js', 'market.js', 'prices.js', 'engine.js', 'advisor.js', 'ev.js']) require(R + f);
 const C = Craft, fs = require('fs');
 const D = JSON.parse(fs.readFileSync(R + 'data.json')); C.prep('poe1', D.poe1); C.prep('poe2', D.poe2);
 Market.importAll(fs.readFileSync(require('path').resolve(__dirname, '../..', 'data/market.json'), 'utf8'));

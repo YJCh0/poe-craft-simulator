@@ -11,7 +11,7 @@ Path of Exile 1 & 2 crafting simulator with an AI that plans crafts and estimate
 | `site/ev.js` | Policy simulation (`window.EV`): `policy(item, targets, opts)` runs the advisor step by step (look-ahead with common random numbers, STOP rule, fallback "repeat method"), `repeat()` estimates a fixed method, `methodOf()` groups moves for the "Crafting methods used" table. |
 | `site/app.js` | UI. Hero AI simulation (`runHeroSim`, `drawSim`), workbench (`apply` → `commit`, `toast`), mod pool with sources (`renderPool`, `renderPoolSpecial`), A→B planner, EV panel (`evGo`), market. `DATA_VER` is the app version string. |
 | `site/i18n.js` | All UI strings `[en, ko]`, plus the Korean→English table for engine messages. |
-| `site/prices.js` | Prices (`window.Prices`): `P1`/`P2` tables in each game's unit (chaos / exalted), `[value]` measured, `[value, 1]` estimate (shown with *). `icon()` uses the bundled sprites (`icons.js` + `icons-poe1.webp`/`icons-poe2.webp`), falls back to drawn SVG. |
+| `site/prices.js` | Prices (`window.Prices`): lookup order manual override → downloaded market day → `prices-snapshot.js` → hand table → pattern guess. `P1`/`P2` tables in each game's unit (chaos / exalted), `[value]` measured, `[value, 1]` estimate (shown with *). `icon()` uses the bundled sprites (`icons.js` + `icons-poe1.webp`/`icons-poe2.webp`), falls back to drawn SVG. |
 | `site/market.js` | poe.ninja import, daily history, `Market.icon` (CDN links, only used if no sprite). |
 | `site/itemtext.js` | Paste parser for in-game item text (Ctrl+C) → item + targets. Picks base variants by implicit. |
 | `site/guide.js` | Per-currency help text. `site/sw.js` service worker: bump `CACHE` (`poecraft-vN`) and list new files in `SHELL` when shipping. |
@@ -38,6 +38,7 @@ Check every change: `node --check` the edited files, run a quick Node check of t
 
 ## Releasing
 
+0. `node scripts/snapshot_prices.mjs` refreshes `site/prices-snapshot.js` (built-in prices) from `data/latest.json`.
 1. Bump `DATA_VER` in `site/app.js` and `version` in `desktop/package.json` (same number; pushing a new desktop version builds the Windows release), and `CACHE` in `site/sw.js`.
 2. Commit with a message that lists the user-visible changes, then `git push origin main`. Pushing `site/**` redeploys GitHub Pages.
 3. The claude.ai artifact copy (slug `a1d19d6c-1591-4a8f-ad07-6989d042f506`) can only be updated from a claude.ai chat, not from Claude Code. External images are blocked there, which is why icons are bundled.
@@ -56,6 +57,6 @@ Commit trailers used so far: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 ## Open work
 
 - AI still can't use: Recombinator and Awakener's Orb (need a second item), Harvest keep-prefix/suffix and "more likely" reforges (unclear whether they exist in 3.30), Essence of the Breach to raise catalyst quality cap.
-- Estimated prices (marked *): Eldritch orbs, Veiled Exalted, conqueror/Shaper/Elder Exalts, beasts, PoE2 bones other than ribs. Ribs, catalysts and the Catalysing omen were set from poe2db on 2026-12-05.
+- Prices: the app uses the daily poe.ninja data it downloads; offline and in the artifact it uses `site/prices-snapshot.js` (generated from `data/latest.json`), then the hand-kept tables in `prices.js`. Still estimated (*) because poe.ninja doesn't list them: low-tier essences (both games), rarely traded PoE2 omens (Homogenising Exaltation/Coronation, Greater Annulment, Sinistral/Dextral Coronation and Alchemy, Corruption), PoE2 alloys, Unpredictable Recombination, The Black Mórrigan, Remnant of Corruption. Preserved Rib: poe.ninja 14.9 ex vs poe2db ~2–4 ex — the app follows poe.ninja.
 - Beasts have no item art (drawn icons). Greater/Perfect/Lesser PoE2 orbs share one picture; a G/P/L badge marks them.
 - Validation (`data/validation/`, `docs/paper/`): three rounds against trade listings; numbers in the paper are from simulator 1.4.x and predate 1.5–1.6 AI changes.
