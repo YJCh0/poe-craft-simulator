@@ -70,6 +70,10 @@ function candidates(it, targets, S) {
   const push = c => c && out.push(c);
   if (g === 'poe1') {
     ['trans', 'alt', 'aug', 'regal', 'alch', 'chaos', 'exalt', 'annul', 'scour', 'f_aug', 'f_regal', 'f_exalt', 'vchaos', 'fracture'].forEach(id => push(actCand(id)));
+    // Recombinator / Awakener's Orb with the item saved in Stash B (it.slotB): used at most once, B is consumed
+    if (it.slotB) for (const id of ['recomb', 'awaken']) { const a = C.A[id]; if (!a) continue;
+      out.push(mk(id + ':B', `${a.en} with the Stash B item`, 8, w => { const B = w.slotB; delete w.slotB; const ctx = { slot: B }; a.run(w, ctx); if (ctx.replace) { const out = ctx.replace; for (const k of Object.keys(w)) delete w[k]; Object.assign(w, out); } },
+        { kind: 'combine', actId: id, consume: [[a.en, 1]], labelEn: `${a.en} with the Stash B item`, labelKo: `${a.ko} (보관함 B 아이템 사용)` })); }
     // Veiled Exalted, Eldritch orbs (side chosen by the dominant eldritch implicit), conqueror/Shaper/Elder Exalts for the item's influences
     ['vexalt', 'eld_chaos', 'eld_exalt', 'eld_annul'].forEach(id => push(actCand(id)));
     if (!(it.infl || []).length) for (const tag of d.infl[it.base.cls] || []) {
@@ -210,7 +214,8 @@ function evaluateOne(item, targets, tmax, before, v0, c, N, opts = {}) {
   }
   const n = N - bad || 1;
   const r = { c, pAll: hitAll / n, pLose: lost / n, gain: gain / n, gv: gv / n, met: sumMet / n, pHidden: hidden / n, pLockJunk: lockJunk / n, pLockT: lockT / n };
-  r.score = r.gv + 2 * r.pAll - 1.6 * r.pLose - costPenalty(item.game, c) - 1.5 * r.pLockJunk + 0.5 * r.pLockT + (r.pHidden ? 0.15 * (targets.length - before.size > 0 ? 1 : 0) : 0);
+  // a Recombinator/Awakener merges A with the Stash B item: dropping some of A's mods for B's is not a loss the way an Annulment is
+  r.score = r.gv + 2 * r.pAll - (c.kind === 'combine' ? 0 : 1.6) * r.pLose - costPenalty(item.game, c) - 1.5 * r.pLockJunk + 0.5 * r.pLockT + (r.pHidden ? 0.15 * (targets.length - before.size > 0 ? 1 : 0) : 0);
   return r;
 }
 function prepare(item, targets, tmax) {

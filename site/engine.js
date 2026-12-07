@@ -98,7 +98,12 @@ function qualityApplies(it, mod) {
   const q = it.quality; if (!q || !q.tag || !mod) return false;
   return q.tag.split('|').some(t => t === 'prefix' ? mod.gen === 'p' : t === 'suffix' ? mod.gen === 's' : (mod.itags || []).includes(t));
 }
-function qualityCap(it) { return 20 + baseFx(it).qMax; }
+// max quality: 20 + base implicit (Breach Ring) + explicit mods such as Essence of the Breach's "+20% to Maximum Quality"
+function qualityCap(it) {
+  let x = 20 + baseFx(it).qMax;
+  for (const m of it.mods || []) { const mod = m.id && DB[it.game].mods[m.id]; const r = mod && mod.text.match(/^\+(\d+)% to Maximum Quality/m); if (r) x += +r[1]; }
+  return x;
+}
 // multiplier on a mod's values from the base and from "increased Explicit <X> Modifier magnitudes" mods on the item
 function magnitudeMul(it, m, mod) {
   if (!mod || mod.dom === 'm' || mod.dom === 'z') return 1;

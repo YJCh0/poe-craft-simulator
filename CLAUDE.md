@@ -56,7 +56,9 @@ Commit trailers used so far: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 
 ## Open work
 
-- AI still can't use: Recombinator and Awakener's Orb (need a second item), Harvest keep-prefix/suffix and "more likely" reforges (unclear whether they exist in 3.30), Essence of the Breach to raise catalyst quality cap.
+- AI combine moves: with an item saved in Stash B, the AI may use the Recombinator or Awakener's Orb once (`kind: 'combine'`, B is consumed; scored without the lose-a-target penalty, since dropping A's mods for B's is the point). Checked in `tools/checks/combine.js`: A(life, armour) + B(fire res, cold res) → recombine is the top first move, finishes ~12% of the time.
+- Harvest "reforge keeping prefixes/suffixes" and "more likely" are removed from the game (wiki: removed; poedb's 3.30 Horticrafting list only has tag reforges) — nothing to add.
+- Essence of the Breach now raises the catalyst quality cap (40%); the AI doesn't plan Breach essence → catalysts → Catalysing Exaltation as one chain (not worth it at current prices for tested goals).
 - Prices: the app uses the daily poe.ninja data it downloads; offline and in the artifact it uses `site/prices-snapshot.js` (generated from `data/latest.json`), then the hand-kept tables in `prices.js`. Still estimated (*) because poe.ninja doesn't list them: low-tier essences (both games), rarely traded PoE2 omens (Homogenising Exaltation/Coronation, Greater Annulment, Sinistral/Dextral Coronation and Alchemy, Corruption), PoE2 alloys, Unpredictable Recombination, The Black Mórrigan, Remnant of Corruption. Preserved Rib: poe.ninja 14.9 ex vs poe2db ~2–4 ex — the app follows poe.ninja.
 - Beasts have no item art (drawn icons). Greater/Perfect/Lesser PoE2 orbs share one picture; a G/P/L badge marks them.
 - Validation (`data/validation/`, `docs/paper/`): three rounds against trade listings; numbers in the paper are from simulator 1.4.x and predate 1.5–1.6 AI changes.

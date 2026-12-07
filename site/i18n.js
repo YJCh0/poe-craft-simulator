@@ -114,6 +114,7 @@ const UI = {
   m_currency: ['Currency orbs', '기본 화폐'], m_omen: ['Orbs with omens', '징조 + 화폐'], m_essence: ['Essences', '정수'], m_fossil: ['Fossils', '화석'], m_harvest: ['Horticrafting', '호티크래프트'],
   m_bench: ['Crafting bench (mod)', '제작대 (모드)'], m_lock: ['Crafting bench (prefix/suffix lock)', '제작대 (접두사/접미사 고정)'], m_beast: ['Beastcrafting', '야수 제작'], m_catalyst: ['Catalysts + Catalysing Exaltation', '촉매 + 촉매화 승격'],
   m_bone: ['Bones (desecration)', '뼈 (신성모독)'], m_eldritch: ['Eldritch orbs', '엘드리치 화폐'], m_veiled: ['Veiled orbs', '베일 화폐'], m_influence: ['Influence Exalts', '영향력 엑잘티드'], m_foulborn: ['Foulborn orbs', '파울본 화폐'],
+  m_combine: ['Recombinator / Awakener (Stash B)', '재조합기 / 각성자 (보관함 B)'],
   m_restart: ['New base', '새 베이스'], m_loop: ['Repeat method to finish', '마무리 반복 방법'],
   noMods: ['No modifiers', '모드 없음'], corrupted: ['Corrupted', '타락'], sanctified: ['Sanctified', '신성화됨'],
   impl: ['Implicit', '고유'], exarch: ['Exarch', '엑자크'], eater: ['Eater', '포식자'], corrImp: ['Corrupted', '타락'],

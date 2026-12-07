@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.6.3';
+const DATA_VER = '1.6.4';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -523,7 +523,7 @@ $('evCmp').onclick = async () => {
         if (id === 'policy') {
           const best = res.filter(x => x.r.ok && x.r.p > 0).sort((a, b) => a.r.total - b.r.total)[0];
           const fallback = best ? { p: best.r.p, consume: Object.entries(best.r.perTry || {}), label: best.label } : null;
-          r = await EV.policy(it, S.targets, { tmax, runs, priceCap: $('evCap').checked, lookahead: $('evLA').checked, fallback, onProgress: p => bar.style.width = ((i + p) / methods.length * 100).toFixed(0) + '%' });
+          r = await EV.policy(it, S.targets, { slotB: S.slot, tmax, runs, priceCap: $('evCap').checked, lookahead: $('evLA').checked, fallback, onProgress: p => bar.style.width = ((i + p) / methods.length * 100).toFixed(0) + '%' });
         } else r = EV.repeat(it, S.targets, fn, { tmax, trials: 3000 });
       } catch (e) { r = { ok: 0 }; }
       res.push({ id, label, r }); bar.style.width = ((i + 1) / methods.length * 100).toFixed(0) + '%'; await new Promise(z => setTimeout(z, 0));
@@ -567,7 +567,7 @@ $('evGo').onclick = async () => {
   const bar = $('evProg').firstElementChild; $('evProg').hidden = false; bar.style.width = '0'; $('evGo').disabled = true;
   const seed = C.getSeed(); let r;
   try {
-    if (method === 'policy') r = await EV.policy(it, S.targets, { tmax, runs, priceCap: $('evCap').checked, lookahead: $('evLA').checked, fallback: $('evLA').checked ? bestFallback(it, tmax) : null, onProgress: p => { bar.style.width = (p * 100).toFixed(0) + '%'; $('evOut').innerHTML = `<p class="note">${esc(t('evBusy', { p: (p * 100).toFixed(0) }))}</p>`; } });
+    if (method === 'policy') r = await EV.policy(it, S.targets, { slotB: S.slot, tmax, runs, priceCap: $('evCap').checked, lookahead: $('evLA').checked, fallback: $('evLA').checked ? bestFallback(it, tmax) : null, onProgress: p => { bar.style.width = (p * 100).toFixed(0) + '%'; $('evOut').innerHTML = `<p class="note">${esc(t('evBusy', { p: (p * 100).toFixed(0) }))}</p>`; } });
     else { const a = attempts().find(x => x[0] === method); await new Promise(res => setTimeout(res, 20)); r = EV.repeat(it, S.targets, a[2], { tmax, trials: Math.max(1000, runs * 50) }); }
   } catch (e) { r = { ok: 0, err: e.message }; }
   finally { $('evProg').hidden = true; $('evGo').disabled = false; C.setSeed(seed ^ 0x1234567); }
@@ -772,7 +772,7 @@ $('routeBtn').onclick = async () => {
     fb = bestFallback(it, tmax);
     // a goal pasted from a higher item level: compare with a new base of that level (higher tiers become possible)
     if (S.goalIlvl && S.goalIlvl > it.ilvl) { const nb = C.newItem(g, it.base.name, S.goalIlvl, it.infl); var fbNew = bestFallback(nb, tmax); }
-    r = await EV.policy(it, S.targets, { tmax, runs: Math.max(10, Math.min(60, +$('evRuns').value || 30)), maxSteps: 60, lookahead: true, priceCap: false, fallback: fb, ownItem: true, trace: true, keepRuns: true, traceLabel: c => candLabel(c), onProgress: p => bar.style.width = (p * 100).toFixed(0) + '%' });
+    r = await EV.policy(it, S.targets, { slotB: S.slot, tmax, runs: Math.max(10, Math.min(60, +$('evRuns').value || 30)), maxSteps: 60, lookahead: true, priceCap: false, fallback: fb, ownItem: true, trace: true, keepRuns: true, traceLabel: c => candLabel(c), onProgress: p => bar.style.width = (p * 100).toFixed(0) + '%' });
   } catch (e) { r = { ok: 0, err: e.message }; }
   finally { $('routeProg').hidden = true; $('routeBtn').disabled = false; C.setSeed(seed ^ 0x2468ace); }
   const done = met.size === S.targets.length;
@@ -873,7 +873,7 @@ async function runHeroSim() {
     await new Promise(z => setTimeout(z, 30));
     SIM.fb = bestFallback(it, tmax);
     $('simMeta').textContent = t('simMetaRun', { n: SIM.N });
-    SIM.res = await EV.policy(it, S.targets, { tmax, runs: SIM.N, maxSteps: 60, lookahead: $('evLA').checked, priceCap: $('evCap').checked, fallback: SIM.fb, trace: true, keepRuns: true, traceLabel: c => candLabel(c),
+    SIM.res = await EV.policy(it, S.targets, { slotB: S.slot, tmax, runs: SIM.N, maxSteps: 60, lookahead: $('evLA').checked, priceCap: $('evCap').checked, fallback: SIM.fb, trace: true, keepRuns: true, traceLabel: c => candLabel(c),
       onRun: (rec, i, n) => {
         // a run handed to the repeat method: draw the actual number of tries from the success chance, so the bars show real spread
         const fbExp = SIM.fb ? SIM.fb.total : 0; rec.ai = rec.viaLoop ? Math.max(0, rec.total - fbExp) : rec.total;

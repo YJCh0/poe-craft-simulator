@@ -4,7 +4,7 @@
 const C = root.Craft, A = root.Advisor;
 // which kind of crafting a move is, for the "methods used" breakdown
 function methodOf(c) {
-  if (c.kind && c.kind !== 'action') return { ess: 'essence', fos: 'fossil', hv: 'harvest', bench: 'bench', lock: 'lock', beast: 'beast', cata: 'catalyst' }[c.kind] || c.kind;
+  if (c.kind && c.kind !== 'action') return { ess: 'essence', fos: 'fossil', hv: 'harvest', bench: 'bench', lock: 'lock', beast: 'beast', cata: 'catalyst', combine: 'combine' }[c.kind] || c.kind;
   const id = c.actId || c.id || '';
   if (/^p2_bone_/.test(id)) return 'bone'; if (/^p2_ess|^p2_.*alloy/i.test(id) || c.essSpec) return 'essence'; if (/^eld_|^conflict/.test(id)) return 'eldritch';
   if (/^v(chaos|exalt)/.test(id)) return 'veiled'; if (/^inf_/.test(id)) return 'influence'; if (/^f_/.test(id)) return 'foulborn'; if (id === 'restart') return 'restart';
@@ -61,7 +61,7 @@ async function policy(item, targets, opts = {}) {
     return costOf(w.game, spent) + (fbCost != null ? fbCost : 50 * root.Prices.divine(w.game));
   };
   for (let r = 0; r < runs; r++) {
-    const w = C.clone(item); w.base = item.base; const spent = {}; const meth = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null; const curve = opts.curve ? [0] : null;
+    const w = C.clone(item); w.base = item.base; if (opts.slotB && opts.slotB.game === item.game) w.slotB = C.clone(opts.slotB); const spent = {}; const meth = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null; const curve = opts.curve ? [0] : null;
     for (; steps < maxSteps; steps++) {
       if (A.metSet(w, targets, tmax).size === targets.length) { ok = true; break; }
       // hidden mods (veiled / desecrated) are revealed by picking the best option for the targets
