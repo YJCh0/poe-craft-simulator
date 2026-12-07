@@ -49,6 +49,7 @@ function itemTags(it) {
   }
   // PoE2 0.5 warping runes: Kolr's Hunt (gloves) adds the marksman tag -> Marksman mods can roll
   if (it.game === 'poe2' && (it.runes || []).includes('kolr') && base.cls === 'Gloves') tags.add('marksman');
+  if (it.cj) tags.add(it.cj);
   return tags;
 }
 // PoE2: public data has only 0/1 weights. Craft of Exile's published weights (sampled from a Bow pool)
@@ -71,6 +72,9 @@ function p2w(m, base) {
 }
 function baseWeight(mod, tags) { for (const [t, w] of mod.sw) if (tags.has(t)) return w; return 0; }
 function isJewel(it) { return /Jewel/.test(it.base.cls); }
+// PoE1 cluster jewels: the enchant (it.cj, a passive tag such as affliction_maximum_life) decides which mods can roll
+function isCluster(it) { return !!(it.base.props && it.base.props.cj); }
+function clusterEnchant(it) { return isCluster(it) ? (it.base.props.cj.find(x => x[0] === it.cj) || it.base.props.cj[0]) : null; }
 
 // ---- base implicit effects and modifier magnitudes ----
 // Some bases change the rules: "+1 Prefix Modifier allowed", "100% increased Explicit Modifier magnitudes" (PoE1 Focused/Simplex Amulet),
@@ -127,7 +131,7 @@ function maxAff(it, side) {
   return n;
 }
 function maxTotal(it) { return maxAff(it, 'p') + maxAff(it, 's'); }
-function runeKey(it) { return (it.runes || []).filter(r => r === 'kolr').join(''); }
+function runeKey(it) { return (it.runes || []).filter(r => r === 'kolr').join('') + (it.cj ? '#' + it.cj : ''); }
 function explicit(it) { return it.mods; }
 function sideCount(it, side) { return it.mods.filter(m => m.side === side).length; }
 function M(it, m) { return DB[it.game].mods[m.id]; }
@@ -166,7 +170,7 @@ function tierOf(it, mod) {
 function pool(it, opts = {}) {
   const d = DB[it.game]; const tags = itemTags(it);
   // PoE1 jewels and abyss jewels draw from their own mod domain
-  const doms = (opts.doms || ['i']).map(x => (x === 'i' && it.game === 'poe1' && isJewel(it)) ? 'J' : (x === 'i' && it.base.cls === 'Trinket') ? 'T' : x);
+  const doms = (opts.doms || ['i']).map(x => (x === 'i' && it.game === 'poe1' && isJewel(it)) ? (isCluster(it) ? 'K' : 'J') : (x === 'i' && it.base.cls === 'Trinket') ? 'T' : x);
   const ilvl = opts.maxLvl != null ? Math.min(opts.maxLvl, it.ilvl) : it.ilvl;
   const minL = opts.minLvl || 0;
   const capIt = opts.asRarity ? { rarity: opts.asRarity, base: it.base, runes: it.runes } : it;
@@ -907,10 +911,11 @@ const OMENS2 = [
 ];
 
 // ---------- create item ----------
-function newItem(game, baseName, ilvl, infl) {
+function newItem(game, baseName, ilvl, infl, cj) {
   const d = DB[game]; const base = d.bases.find(b => b.name === baseName);
   const it = { game, base, ilvl, rarity: 'normal', mods: [], imps: [], infl: infl || [], corrupted: false, sanctified: false, runes: [], br: rnd() };
   if (game === 'poe2' && base.tags.includes('runeforged')) it.sockets = socketCap(it);
+  if (base.props && base.props.cj) { it.cj = base.props.cj.some(x => x[0] === cj) ? cj : base.props.cj[0][0]; it.nsk = base.props.sk[0]; }
   for (const id of base.imps) if (d.mods[id]) it.imps.push({ id, r: rollFracs(d.mods[id]) });
   return it;
 }
@@ -993,6 +998,6 @@ function poolTable(it, opts) {
   return { tot, fam: Object.values(fam).sort((a, b) => b.w - a.w) };
 }
 
-root.Craft = { baseFx, qualityCap, qualityApplies, magnitudeMul, prep, DB, A, newItem, pool, poolTable, modText, modTextAdv, itemProps, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
+root.Craft = { isCluster, clusterEnchant, baseFx, qualityCap, qualityApplies, magnitudeMul, prep, DB, A, newItem, pool, poolTable, modText, modTextAdv, itemProps, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
   revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
 })(typeof window !== 'undefined' ? window : globalThis);

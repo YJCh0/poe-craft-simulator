@@ -59,6 +59,8 @@ def poe1():
     E = json.load(open(f'{D}/repoe/data/essences.json'))
     F = json.load(open(f'{D}/repoe/data/fossils.json'))
     BO = json.load(open(f'{D}/repoe/data/crafting_bench_options.json'))
+    CJ = json.load(open(f'{D}/repoe/data/cluster_jewels.json'))   # from repoe-fork.github.io data/cluster_jewels.json
+    CJK = json.load(open(f'{D}/repoe/data/cluster_jewels_ko.json'))   # data/Korean/cluster_jewels.json
     IC = json.load(open(f'{D}/repoe/data/item_classes.json'))
     classes = ['Amulet','Ring','Belt','Body Armour','Boots','Gloves','Helmet','Shield','Quiver','Bow','Claw','Dagger','Rune Dagger',
                'One Hand Axe','One Hand Mace','One Hand Sword','Thrusting One Hand Sword','Sceptre','Staff','Warstaff',
@@ -66,9 +68,15 @@ def poe1():
     bases = []
     seen = set()
     for k, v in B.items():
-        if v['release_state'] != 'released' or v['item_class'] not in classes or v['domain'] not in ('item', 'abyss_jewel', 'misc', 'jewel', 'heist_trinket'):
+        if v['release_state'] != 'released' or v['item_class'] not in classes or v['domain'] not in ('item', 'abyss_jewel', 'misc', 'jewel', 'heist_trinket', 'affliction_jewel'):
             continue
+        if v['domain'] == 'affliction_jewel' and k not in CJ: continue
         add_base(bases, seen, v, 'poe1')
+        if k in CJ:   # cluster jewel: the enchant ("Added Small Passive Skills grant: X") adds a tag that decides the mod pool
+            c = CJ[k]; p = bases[-1][5]
+            ko = {s['tag']: s for s in CJK[k]['passive_skills']}
+            p['cj'] = [[s['tag'], s['name'], '\n'.join(s['stat_text']), ko[s['tag']]['name'], '\n'.join(ko[s['tag']]['stat_text'])] for s in c['passive_skills']]
+            p['sk'] = [c['min_skills'], c['max_skills']]
     mods = {}
     def add(k, dom):
         v = M[k]
@@ -79,6 +87,8 @@ def poe1():
             add(k, 's' if v['is_essence_only'] else 'i')
         elif d in ('abyss_jewel', 'jewel') and g in ('prefix', 'suffix'):
             add(k, 'J')
+        elif d == 'affliction_jewel' and g in ('prefix', 'suffix'):
+            add(k, 'K')   # cluster jewel mods (notables, "Added Small Passive Skills also grant")
         elif d == 'unveiled' and g in ('prefix', 'suffix'):
             add(k, 'u')
         elif d == 'heist_trinket' and g in ('prefix', 'suffix'):
@@ -151,6 +161,8 @@ def poe2():
             add(k, 'D')
         elif d == 'item' and g == 'corrupted':
             add(k, 'z')
+        elif d == 'misc' and g in ('prefix', 'suffix') and any('jewel' in s['tag'] and s['weight'] for s in v['spawn_weights']):
+            add(k, 'i')   # PoE2 jewel mods (Ruby/Emerald/Sapphire, Time-Lost radius mods) live in the 'misc' domain
     for b in bases:
         for im in b[4]:
             if im in M and im not in mods: add(im, 'm')

@@ -11,6 +11,7 @@ function methodOf(c) {
   return (c.omens && c.omens.length) ? 'omen' : 'currency';
 }
 function addTo(spent, consume, mult = 1) { for (const [k, q] of consume) spent[k] = (spent[k] || 0) + q * mult; }
+function sumCons(cons) { const o = {}; for (const [k, q] of cons) o[k] = (o[k] || 0) + q; return Object.entries(o); }
 function costOf(game, spent) { let v = 0; for (const k in spent) v += spent[k] * root.Prices.price(game, k); return v; }
 function quant(arr, q) { if (!arr.length) return 0; const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
 // coarse state signature so the advisor's decision can be reused across runs
@@ -32,7 +33,7 @@ function baseChoice(w, targets, tmax, opts, capOn, seenK) {
   if (!R.length) R = ev.list;
   return { c: R[seenK > 6 ? (seenK - 6) % R.length : 0].c, ev, R, progress, unit };
 }
-const STOP = { stop: true };
+const STOP = { stop: true }, CONT = { cont: true, labelEn: 'Staged: continue (Regal → Exalt)', label: '단계형 계속 (제왕 → 엑잘티드)' };
 function tryRun(w, c) { const before = C.clone(w); before.base = w.base; try { c.run(w); return true; } catch (e) { if (!(e instanceof C.CraftErr)) throw e; Object.assign(w, before); return false; } }
 function revealHidden(w, targets, tmax = 99) { if (!w.mods.some(m => !m.id)) return false; A.revealBest(w, targets, tmax); return true; }
 
@@ -58,10 +59,17 @@ async function policy(item, targets, opts = {}) {
       const b = baseStep(w); if (!b || !tryRun(w, b)) break; addTo(spent, b.consume || []);
     }
     if (A.metSet(w, targets, tmax).size === targets.length) return costOf(w.game, spent);
-    return costOf(w.game, spent) + (fbCost != null ? fbCost : 50 * root.Prices.divine(w.game));
+    return costOf(w.game, spent) + tail(w);
   };
+  // value of an unfinished item: the repeat method from scratch, or - when the item already holds a target with room for
+  // the rest - the staged method continued from here (and the repeat method if that fails). This lets the look-ahead see
+  // the payoff of keeping a lucky start, which a fixed 60-step horizon of single moves cannot.
+  const useStage = fbCost != null && opts.staged !== false;
+  const contSample = w0 => { const w = C.clone(w0); w.base = w0.base; let r; try { r = stageFrom(w, targets, tmax); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; return fbCost; } return costOf(w.game, Object.fromEntries(sumCons(r.cons))) + (r.done ? 0 : fbCost); };
+  const tail = w => fbCost == null ? 50 * root.Prices.divine(w.game) : useStage && stagePromising(w, targets, tmax) ? contSample(w) : fbCost;
   for (let r = 0; r < runs; r++) {
     const w = C.clone(item); w.base = item.base; if (opts.slotB && opts.slotB.game === item.game) w.slotB = C.clone(opts.slotB); const spent = {}; const meth = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null; const curve = opts.curve ? [0] : null;
+    const runCont = () => { delete w._cont; const r0 = stageFrom(w, targets, tmax); const cs = sumCons(r0.cons); const mm = meth.staged = meth.staged || { n: 0, cost: 0 }; mm.n++; mm.cost += costOf(item.game, Object.fromEntries(cs)); addTo(spent, cs); if (trace) trace.push(opts.traceLabel ? opts.traceLabel(CONT) : CONT.labelEn); if (curve) curve.push(costOf(item.game, spent)); };
     for (; steps < maxSteps; steps++) {
       if (A.metSet(w, targets, tmax).size === targets.length) { ok = true; break; }
       // hidden mods (veiled / desecrated) are revealed by picking the best option for the targets
@@ -69,6 +77,12 @@ async function policy(item, targets, opts = {}) {
       const k = sig(w, targets, tmax); seen[k] = (seen[k] || 0) + 1;
       let c = seen[k] > 6 ? null : cache.get(k), applied = false;
       if (c === STOP) { stopped = true; break; }
+      // staged continuation: compare it with the best single move before anything else
+      if (!c && LA && useStage && seen[k] <= 6 && stagePromising(w, targets, tmax)) {
+        const s0 = C.getSeed(); let tot = 0; for (let i = 0; i < LA.m; i++) { C.setSeed((s0 + (i + 1) * 0x9e3779b9) >>> 0); tot += contSample(w); } C.setSeed((s0 ^ 0x3c6ef372) >>> 0);
+        w._cont = tot / LA.m;
+      } else delete w._cont;
+      if (c === CONT) { runCont(); continue; }
       for (let attempt = 0; attempt < 2 && !applied; attempt++) {
         if (!c || attempt === 1) {
           // with look-ahead the cheap capped pick is only the reference; expensive moves still compete on simulated cost, so nothing is capped
@@ -88,15 +102,17 @@ async function policy(item, targets, opts = {}) {
               C.setSeed((s0 ^ 0x6a09e667) >>> 0);
               await yieldNow((r + steps / maxSteps) / runs);
               // stopping rule: when no candidate is expected to beat switching to the repeat method now, switch now
-              if (fbCost != null && best >= fbCost) { c = STOP; }
-            }
+              if (w._cont != null && w._cont < best && w._cont < fbCost) c = CONT;
+              else if (fbCost != null && best >= fbCost) { c = STOP; }
+            } else if (w._cont != null && w._cont < fbCost) c = CONT;
           }
           if (seen[k] <= 6) cache.set(k, c);
         }
-        if (c === STOP) break;
+        if (c === STOP || c === CONT) break;
         applied = tryRun(w, c);
       }
       if (c === STOP) { stopped = true; break; }
+      if (c === CONT) { runCont(); continue; }
       if (!applied) break;
       { const mk = methodOf(c); const mm = meth[mk] = meth[mk] || { n: 0, cost: 0 }; mm.n++; mm.cost += costOf(item.game, Object.fromEntries((c.consume || []).map(([k, q]) => [k, q]))); }
       addTo(spent, c.consume || []); if (trace) trace.push(opts.traceLabel ? opts.traceLabel(c) : (c.labelEn || c.label)); if (curve) curve.push(costOf(item.game, spent));
@@ -173,23 +189,51 @@ function estimateP(item, targets, attempt, opts = {}) {
 // then Exalt until the item is full (PoE2: with a side omen when only one side still needs a target), restart as soon as
 // the remaining targets no longer fit. One call = one try; returns what it used. Round 4 showed this script beats
 // "new base + Alchemy" by 1.5-15x on PoE2 goals, while the AI had matched the plain loop.
-function stagedTry(w, targets, tmax = 99) {
+function stagedTry(w, targets, tmax = 99, opt = {}) {
+  const g = w.game, p2 = g === 'poe2', cons = [];
+  if (p2) { const n = C.newItem(g, w.base.name, w.ilvl, w.infl, w.cj); const base = w.base, q = w.quality; for (const k of Object.keys(w)) delete w[k]; Object.assign(w, n); w.base = base; if (q) w.quality = q; cons.push(['Base item', 1]); }
+  else if (w.rarity !== 'normal') { C.A.scour.run(w, { omens: new Set() }); cons.push([C.A.scour.en, 1]); }
+  return cons.concat(stageFrom(w, targets, tmax, opt).cons);
+}
+// The staged method continued from the item as it is (no restart): normal -> Transmute + Augment; magic -> stop unless a
+// target is on it, else Regal; rare -> Exalt until done or the remaining targets can't fit. done = all targets met.
+function stageFrom(w, targets, tmax = 99, opt = {}) {
   const g = w.game, p2 = g === 'poe2', cons = []; const use = (id, om = []) => { C.A[id].run(w, { omens: new Set(om) }); cons.push([C.A[id].en, 1]); for (const o of om) { const x = C.OMENS2.find(q => q[0] === o); cons.push(['Omen of ' + x[2], 1]); } };
-  if (p2) { const n = C.newItem(g, w.base.name, w.ilvl, w.infl); const base = w.base, q = w.quality; for (const k of Object.keys(w)) delete w[k]; Object.assign(w, n); w.base = base; if (q) w.quality = q; cons.push(['Base item', 1]); }
-  else if (w.rarity !== 'normal') use('scour');
-  use(p2 ? 'p2_trans' : 'trans'); try { use(p2 ? 'p2_aug' : 'aug'); } catch (e) {}
-  if (!A.metSet(w, targets, tmax).size) return cons;
-  use(p2 ? 'p2_regal' : 'regal');
-  const max = { p: C.maxAff(w, 'p'), s: C.maxAff(w, 's') };
-  for (let k = 0; k < 6; k++) {
+  const all = () => A.metSet(w, targets, tmax).size === targets.length;
+  if (all()) return { cons, done: true };
+  if (w.corrupted || w.mirrored || w.mods.some(m => !m.id)) return { cons, done: false };
+  if (w.rarity === 'normal') { use(p2 ? 'p2_trans' : 'trans'); }
+  if (w.rarity === 'magic') {
+    if (w.mods.length < 2) try { use(p2 ? 'p2_aug' : 'aug'); } catch (e) {}
+    if (!A.metSet(w, targets, tmax).size) return { cons, done: false };
+    use(p2 ? 'p2_regal' : 'regal');
+  }
+  if (w.rarity !== 'rare') return { cons, done: all() };
+  const max = { p: C.maxAff(w, 'p'), s: C.maxAff(w, 's') }; let fixes = 0; const repair = opt.repair == null ? 2 : opt.repair;
+  for (let k = 0; k < 10; k++) {
     const met = A.metSet(w, targets, tmax); if (met.size === targets.length) break;
     const need = { p: 0, s: 0 }; for (const t of targets) if (!met.has(t.key)) need[t.key.split('|')[1]]++;
     const used = { p: w.mods.filter(m => m.side === 'p').length, s: w.mods.filter(m => m.side === 's').length };
-    if (need.p > max.p - used.p || need.s > max.s - used.s) break;               // can't fit any more: restart
+    if (need.p > max.p - used.p || need.s > max.s - used.s) {
+      // repair (up to 2 per try, from 1.6.7): annul a mod on the blocked side instead of restarting (PoE2: the side omen picks the side)
+      const side = need.p > max.p - used.p ? 'p' : 's';
+      if (!repair || fixes >= repair || (need.p > max.p - used.p && need.s > max.s - used.s)) break;
+      fixes++; try { if (p2) use('p2_annul', [side === 'p' ? 'sin_annul' : 'dex_annul']); else use('annul'); } catch (e) { break; }
+      if (!A.metSet(w, targets, tmax).size) break; continue;
+    }
     const om = p2 && (!need.p || !need.s) ? [need.p ? 'sin_exalt' : 'dex_exalt'] : [];
     try { use(p2 ? 'p2_exalt' : 'exalt', om); } catch (e) { break; }
   }
-  return cons;
+  return { cons, done: all() };
 }
-root.EV = { policy, repeat, costOf, estimateP, stagedTry };
+// can the staged continuation still reach every target from here (a target on the item and room for the rest)?
+function stagePromising(w, targets, tmax = 99) {
+  if (w.corrupted || w.mirrored || w.mods.some(m => !m.id || m.crafted)) return false;
+  const met = A.metSet(w, targets, tmax); if (!met.size || w.rarity === 'normal') return false;
+  const fut = w.rarity === 'magic' ? { rarity: 'rare', base: w.base, runes: w.runes } : w;
+  const need = { p: 0, s: 0 }; for (const t of targets) if (!met.has(t.key)) need[t.key.split('|')[1]]++;
+  const used = { p: w.mods.filter(m => m.side === 'p').length, s: w.mods.filter(m => m.side === 's').length };
+  return need.p <= C.maxAff(fut, 'p') - used.p && need.s <= C.maxAff(fut, 's') - used.s;
+}
+root.EV = { policy, repeat, costOf, estimateP, stagedTry, stageFrom, stagePromising };
 })(typeof window !== 'undefined' ? window : globalThis);

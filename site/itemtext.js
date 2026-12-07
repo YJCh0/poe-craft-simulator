@@ -56,7 +56,7 @@ function parse(text) {
         continue;
       }
       if (/^\(.*\)$/.test(l0)) continue;                 // reminder text
-      if (SKIP.test(l0) || /:\s/.test(l0) && !/^Adds|^Gain|^Grants/.test(l0)) { out.skipped.push(l0); continue; }
+      if (SKIP.test(l0) || /:\s/.test(l0) && !/^Adds|^Gain|^Grants|^Added Small Passive Skills also grant/.test(l0)) { out.skipped.push(l0); continue; }
       let l = stripRanges(l0); const tags = [];
       for (;;) { const t = l.match(/\s*\((implicit|enchant|rune|crafted|fractured|desecrated|augmented|unmet|veiled|corrupted)\)$/i); if (!t) break; tags.push(t[1].toLowerCase()); l = l.slice(0, t.index); }
       if (/^Allocates /.test(l) && !pending) { out.skipped.push(l0); continue; }
@@ -68,6 +68,23 @@ function parse(text) {
     pending = null;
   }
   return out;
+}
+
+// cluster jewels: the enchant line names the passive type; without one (trade text often drops enchants) pick the
+// enchant whose mod pool explains the most mod lines
+function clusterEnchant(base, f) {
+  const cj = base.props && base.props.cj; if (!cj) return undefined;
+  const norm = s => s.replace(/\s*\(enchant\)\s*$/i, '').replace(/[\d.+\-%]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const gr = f.skipped.map(l => l.match(/^Added Small Passive Skills grant:\s*(.+)$/i)).filter(Boolean).map(m => norm(m[1]));
+  if (gr.length) { const hit = cj.find(x => x[2].split('\n').some(s => gr.includes(norm(s)))); if (hit) return hit[0]; }
+  let best = null, bestN = -1;
+  for (const x of cj) {
+    const it = C.newItem('poe1', base.name, Math.min(100, f.ilvl || 86), undefined, x[0]);
+    const txt = C.pool(it, { ignoreCap: true, ignoreGroups: true }).map(e => e.m.text);
+    const n = f.lines.filter(L => txt.some(t => t.split('\n').some(s => matchLine(s, L.text, { lo: 1, hi: 1 })))).length;
+    if (n > bestN) { best = x[0]; bestN = n; }
+  }
+  return best;
 }
 
 function findBase(game, f) {
@@ -89,7 +106,8 @@ function build(text, game) {
   if (!base) return { err: 'base', fields: f };
   const d = C.DB[g]; const ilvl = f.ilvl || 86;
   const infl = g === 'poe1' ? f.infl : [];
-  const it = C.newItem(g, base.name, Math.min(100, ilvl), infl.length ? infl : undefined);
+  const it = C.newItem(g, base.name, Math.min(100, ilvl), infl.length ? infl : undefined, clusterEnchant(base, f));
+  const nsk = f.skipped.map(l => l.match(/^Adds (\d+) Passive Skills/i)).find(Boolean); if (nsk && it.cj) it.nsk = +nsk[1];
   const rar = f.rarity && /unique|relic/.test(f.rarity) ? 'unique' : f.rarity && /magic/.test(f.rarity) ? 'magic' : f.rarity && /rare/.test(f.rarity) ? 'rare' : 'normal';
   it.rarity = rar === 'unique' ? 'rare' : rar;
   if (f.quality && f.quality.tag) it.quality = { tag: f.quality.tag, val: f.quality.val };

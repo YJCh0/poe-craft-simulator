@@ -28,12 +28,12 @@ function applyStatic() {
   $('aiAvail').textContent = SAMPLE ? t('aiOk') : t('aiNo');
   $('rolesT').checked = SHOW_ROLES;
 }
-$('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fillPoolSrc(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
+$('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fillPoolSrc(); const cv = $('cls').value; fillClasses(); $('cls').value = cv; renderInfl(); if (!$('cjBox').hidden) fillCj($('cj').value); renderOmens(); renderCats(); render(); renderNotes(); renderGuide(); renderTargets(); renderSlot(); renderPrices(); renderMarket(); fillEvMethods(); };
 
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.6.6';
+const DATA_VER = '1.6.7';
 async function load() {
   applyStatic();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -63,18 +63,28 @@ function fillBases() {
   const list = C.DB[S.game].byCls[$('cls').value] || [];
   $('base').innerHTML = list.map(b => `<option value="${esc(b.name)}">${esc(b.name)} (Lv ${b.lvl})</option>`).join('');
   $('base').value = list.length ? list[list.length - 1].name : '';
+  fillCj();
 }
+// cluster jewels: pick the enchant, which decides the mod pool
+function fillCj(cur) {
+  const b = C.DB[S.game].bases.find(x => x.name === $('base').value); const cj = b && b.props.cj;
+  $('cjBox').hidden = !cj; if (!cj) return;
+  const isKo = ko();
+  $('cj').innerHTML = cj.map(x => `<option value="${esc(x[0])}">${esc(isKo ? x[3] || x[1] : x[1])}</option>`).join('');
+  if (cur && cj.some(x => x[0] === cur)) $('cj').value = cur;
+}
+$('cj').onchange = () => { if (S.edit && S.item) editItem(w => { w.cj = $('cj').value; }, t('cjLbl')); else newItem(); };
 function renderInfl() { const cur = S.inflSel || []; $('infl').innerHTML = Object.keys(C.INFL_NAMES).map(k => `<button class="chip ${cur.includes(k) ? 'on' : ''}" data-k="${k}">${C.INFL_NAMES[k]}</button>`).join(''); }
 $('infl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; S.inflSel = S.inflSel || []; if (S.inflSel.includes(k)) S.inflSel = S.inflSel.filter(x => x !== k); else if (S.inflSel.length < 2) S.inflSel.push(k); renderInfl(); if (S.edit && S.item && S.game === 'poe1') editItem(w => { w.infl = [...S.inflSel]; }, t('editLogInfl')); };
 function newItem() {
   const name = $('base').value; if (!name) return;
-  S.item = C.newItem(S.game, name, Math.max(1, Math.min(100, +$('ilvl').value || 1)), S.game === 'poe1' ? [...(S.inflSel || [])] : []);
+  S.item = C.newItem(S.game, name, Math.max(1, Math.min(100, +$('ilvl').value || 1)), S.game === 'poe1' ? [...(S.inflSel || [])] : [], $('cjBox').hidden ? undefined : $('cj').value);
   S.hist = []; S.lockPreview = null; setMsg(''); $('recOut').innerHTML = ''; $('aiText').hidden = true; $('evOut').innerHTML = '';
   addLog(t('newItemLog', { n: name, l: S.item.ilvl })); render();
 }
 $('g1').onclick = () => setGame('poe1'); $('g2').onclick = () => setGame('poe2');
 $('cls').onchange = () => { fillBases(); newItem(); renderCats(); };
-$('base').addEventListener('change', () => renderCats()); $('base').onchange = newItem; $('ilvl').onchange = () => { if (S.edit && S.item) editItem(w => { w.ilvl = Math.max(1, Math.min(100, +$('ilvl').value || 1)); }, t('editLogIlvl')); else newItem(); }; $('newBtn').onclick = newItem;
+$('base').addEventListener('change', () => renderCats()); $('base').onchange = () => { fillCj(); newItem(); }; $('ilvl').onchange = () => { if (S.edit && S.item) editItem(w => { w.ilvl = Math.max(1, Math.min(100, +$('ilvl').value || 1)); }, t('editLogIlvl')); else newItem(); }; $('newBtn').onclick = newItem;
 
 // ---------- item tooltip ----------
 function tierTag(it, m) { const mod = C.DB[it.game].mods[m.id]; if (!mod) return ''; const tt = C.tierOf(it, mod); return (mod.name ? `<span class="afx">${esc(mod.name)}</span>` : '') + (tt ? `<span class="tierT ${tt.t === 1 ? 't1' : ''}" title="${esc(t('tierOf', { t: tt.t, n: tt.n, l: mod.req }))}">T${tt.t}</span>` : ''); }
@@ -129,6 +139,8 @@ function tipHTML(it, opts = {}) {
   blocks.push(`<div class="pl">${meta.join('<br>')}</div>`);
   const txt = m => esc(adv ? C.modTextAdv(it, m) : C.modText(it, m));
   const impLbl = m => m.eld === 'X' ? t('exarch') : m.eld === 'E' ? t('eater') : m.corr ? t('corrImp') : t('impl');
+  const ce = C.clusterEnchant(it);
+  if (ce) blocks.push(`<div class="ml row imp ench"><span class="tg i">${esc(t('enchLbl'))}</span><span class="mt">${esc(t('cjAdds', { n: it.nsk }))}<br>${esc(t('cjGrant', { x: (ko ? ce[4] || ce[2] : ce[2]).replace(/\n/g, ', ') }))}</span><span class="tr"></span></div>`);
   if (it.imps.length) blocks.push(it.imps.map(m => adv ? `<div class="adv">{ ${esc(m.eld || m.corr ? impLbl(m) : (ko ? '고유 속성' : 'Implicit Modifier'))} }</div><div class="ml imp ${m.corr ? 'corrimp' : ''}">${txt(m)}</div>` : `<div class="ml row imp ${m.corr ? 'corrimp' : ''}"><span class="tg i">${esc(impLbl(m))}</span><span class="mt">${txt(m)}</span><span class="tr"></span></div>`).join(''));
   const order = it.mods.map((m, i) => ({ m, i })).sort((a, b) => (a.m.side > b.m.side ? 1 : -1) || ((b.m.frac ? 1 : 0) - (a.m.frac ? 1 : 0)));
   blocks.push(order.length ? order.map(({ m, i }) => {
@@ -196,7 +208,7 @@ function apply(label, fn, opts = {}) {
 }
 function commit(label, work, ctx, before, consume) {
   S.hist.push(before); if (S.hist.length > 80) S.hist.shift();
-  if (ctx.destroy) work = C.newItem(S.game, S.item.base.name, S.item.ilvl, S.item.infl);
+  if (ctx.destroy) work = C.newItem(S.game, S.item.base.name, S.item.ilvl, S.item.infl, S.item.cj);
   if (ctx.consumeSlot) S.slot = null;
   S.item = work; if (ctx.setImprint) S.imprint = ctx.setImprint; if (ctx.twin) S.slot = ctx.twin;
   const om = (ctx.used || []); om.forEach(o => S.omens.delete(o));
@@ -223,6 +235,7 @@ function itemText(it) {
   if (pr.req) { L.push('--------', 'Requirements:', `Level: ${pr.req.lvl}`); for (const [k, n] of [['str', 'Str'], ['dex', 'Dex'], ['int', 'Int']]) if (pr.req[k]) L.push(`${n}: ${pr.req[k]}`); }
   if (it.sockets) L.push('--------', 'Sockets: ' + Array(it.sockets).fill('S').join(' '));
   L.push('--------', `Item Level: ${it.ilvl}`);
+  const ce = C.clusterEnchant(it); if (ce) L.push('--------', `Adds ${it.nsk} Passive Skills (enchant)`, ...ce[2].split('\n').map(x => `Added Small Passive Skills grant: ${x} (enchant)`));
   if (it.imps.length) L.push('--------', ...it.imps.map(m => C.modText(it, m) + ' (implicit)'));
   if (it.mods.length) L.push('--------', ...it.mods.map(m => m.id ? C.modText(it, m) + (m.crafted ? ' (crafted)' : m.frac ? ' (fractured)' : m.desec ? ' (desecrated)' : '') : '(unrevealed modifier)'));
   if (it.corrupted) L.push('--------', 'Corrupted');
@@ -387,7 +400,7 @@ function specialMods(src) {
   if (src === 'infl') {
     const nat = new Set(C.pool(it, { ignoreCap: true, ignoreGroups: true }).map(e => e.m.id));
     for (const k of Object.keys(C.INFL_NAMES)) {
-      const p = C.pool(C.newItem(g, it.base.name, it.ilvl, [k]), { ignoreCap: true, ignoreGroups: true }); const tot = side(p);
+      const p = C.pool(C.newItem(g, it.base.name, it.ilvl, [k], it.cj), { ignoreCap: true, ignoreGroups: true }); const tot = side(p);
       for (const e of p) if (!nat.has(e.m.id)) out.push({ m: e.m, w: e.w, pct: tot[e.m.gen] ? e.w / tot[e.m.gen] * 100 : null, src: C.INFL_NAMES[k] });
     }
   } else if (src === 'ess') {
@@ -454,13 +467,14 @@ $('targets').onclick = untarget; $('targets2').onclick = untarget; $('targets3')
 function attempts() {
   const L = []; const g = S.game; const A = C.A;
   const run = (id, w, o) => { A[id].run(w, { omens: new Set(o || []) }); return [[A[id].en, 1], ...(o || []).map(x => [omenKey(x), 1])]; };
-  const fresh = w => { const n = C.newItem(g, w.base.name, w.ilvl, w.infl); Object.assign(w, n); return [['Base item', 1]]; };
+  const fresh = w => { const n = C.newItem(g, w.base.name, w.ilvl, w.infl, w.cj); Object.assign(w, n); return [['Base item', 1]]; };
   const L2 = (id, lab, f) => L.push([id, lab, f]);
   if (g === 'poe1') {
     L2('alt', ko() ? '변화의 오브 (+빈 자리면 확장)' : 'Alteration (+ Augment if a slot is free)', w => { const c = run('alt', w); if (w.mods.length < 2) try { c.push(...run('aug', w)); } catch (e) {} return c; });
     L2('alt1', ko() ? '변화의 오브만' : 'Alteration only', w => run('alt', w));
     L2('chaos', ko() ? '카오스 오브' : 'Chaos Orb', w => run('chaos', w));
-    L2('st', ko() ? '정제 → 변환·확장 → 제왕 → 엑잘티드' : 'Scour → Transmute, Augment → Regal → Exalt', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
+    L2('st', ko() ? '정제 → 변환·확장 → 제왕 → 엑잘티드 (막히면 소멸)' : 'Scour → Transmute, Augment → Regal → Exalt (annul when blocked)', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
+    L2('st0', ko() ? '정제 → 변환·확장 → 제왕 → 엑잘티드' : 'Scour → Transmute, Augment → Regal → Exalt', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99, { repair: 0 }));
     L2('alch', ko() ? '정제 + 연금술' : 'Scour + Alchemy', w => [...run('scour', w), ...run('alch', w)]);
     if (S.lastEss && S.lastEss.startsWith('p1:')) { const e = C.DB.poe1.ess.find(x => x[0] === S.lastEss.slice(3)); if (e) L2('ess', (ko() ? '선택한 정수: ' : 'Selected essence: ') + e[0], w => { C.applyPoe1Essence(w, e); return [[e[0], 1]]; }); }
     if (S.fossils.length) { const fs = C.DB.poe1.fos.filter(f => S.fossils.includes(f.n)); const cons = fossilConsume(); L2('fos', (ko() ? '선택한 화석: ' : 'Selected fossils: ') + fossilLabel(), w => { C.applyFossils(w, fs); return cons; }); }
@@ -473,7 +487,8 @@ function attempts() {
     L2('p2cp', ko() ? '완벽한 카오스 오브' : 'Perfect Chaos Orb', w => run('p2_chaosp', w));
     L2('p2ta', ko() ? '새 베이스 → 변환 + 확장' : 'Fresh base → Transmute + Augment', w => [...fresh(w), ...run('p2_trans', w), ...run('p2_aug', w)]);
     L2('p2al', ko() ? '새 베이스 → 연금술' : 'Fresh base → Alchemy', w => [...fresh(w), ...run('p2_alch', w)]);
-    L2('p2st', ko() ? '새 베이스 → 변환·확장 → 제왕 → 엑잘티드 (징조)' : 'Fresh base → Transmute, Augment → Regal → Exalt (omens)', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
+    L2('p2st', ko() ? '새 베이스 → 변환·확장 → 제왕 → 엑잘티드 (징조, 막히면 소멸)' : 'Fresh base → Transmute, Augment → Regal → Exalt (omens, annul when blocked)', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
+    L2('p2st0', ko() ? '새 베이스 → 변환·확장 → 제왕 → 엑잘티드 (징조)' : 'Fresh base → Transmute, Augment → Regal → Exalt (omens)', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99, { repair: 0 }));
     L2('p2ex', ko() ? '현재 상태 + 엑잘티드 1회' : 'Current item + one Exalted Orb', w => run('p2_exalt', w));
     L2('p2exp', ko() ? '현재 상태 + 완벽한 엑잘티드 1회' : 'Current item + one Perfect Exalted Orb', w => run('p2_exaltp', w));
     const ea = S.lastEss && C.A[S.lastEss];
@@ -745,7 +760,7 @@ function pasteReport(res) {
 }
 $('impA').onclick = () => pasteDlg(t('impA'), t('impAHelp'), { fn: res => {
   if (res.game !== S.game) setGame(res.game);
-  const b = res.item.base; $('cls').value = b.cls; fillBases(); $('base').value = b.name; $('ilvl').value = res.item.ilvl; S.inflSel = [...(res.item.infl || [])]; renderInfl(); renderCats();
+  const b = res.item.base; $('cls').value = b.cls; fillBases(); $('base').value = b.name; fillCj(res.item.cj); $('ilvl').value = res.item.ilvl; S.inflSel = [...(res.item.infl || [])]; renderInfl(); renderCats();
   S.item = res.item; S.hist = []; S.lockPreview = null; $('recOut').innerHTML = ''; $('routeOut').innerHTML = ''; $('evOut').innerHTML = '';
   const msg = pasteReport(res); setMsg(t('impALog') + ' — ' + msg, res.unmatched.length || res.warn.length ? '' : 'ok'); addLog(t('impALog') + ': ' + b.name + ' — ' + msg); render(); $('dlg').close();
 } });
@@ -773,7 +788,7 @@ $('routeBtn').onclick = async () => {
     await new Promise(z => setTimeout(z, 20));
     fb = bestFallback(it, tmax);
     // a goal pasted from a higher item level: compare with a new base of that level (higher tiers become possible)
-    if (S.goalIlvl && S.goalIlvl > it.ilvl) { const nb = C.newItem(g, it.base.name, S.goalIlvl, it.infl); var fbNew = bestFallback(nb, tmax); }
+    if (S.goalIlvl && S.goalIlvl > it.ilvl) { const nb = C.newItem(g, it.base.name, S.goalIlvl, it.infl, it.cj); var fbNew = bestFallback(nb, tmax); }
     r = await EV.policy(it, S.targets, { slotB: S.slot, tmax, runs: Math.max(10, Math.min(60, +$('evRuns').value || 30)), maxSteps: 60, lookahead: true, priceCap: false, fallback: fb, ownItem: true, trace: true, keepRuns: true, traceLabel: c => candLabel(c), onProgress: p => bar.style.width = (p * 100).toFixed(0) + '%' });
   } catch (e) { r = { ok: 0, err: e.message }; }
   finally { $('routeProg').hidden = true; $('routeBtn').disabled = false; C.setSeed(seed ^ 0x2468ace); }

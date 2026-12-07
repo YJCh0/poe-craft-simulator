@@ -142,7 +142,7 @@ function candidates(it, targets, S) {
     for (const s of ['', 'g', 'p']) { push(actCand('p2_trans' + s)); push(actCand('p2_aug' + s)); push(actCand('p2_regal' + s)); push(actCand('p2_chaos' + s)); push(actCand('p2_exalt' + s)); }
     push(actCand('p2_alch'));
     // PoE2 has no Scour: when an item is full of junk, buying a fresh base and alching it again is often far cheaper than omens
-    if (it.mods.length) out.push(mk('restart', 'New base + Orb of Alchemy', 1, w => { const nb = C.newItem(w.game, w.base.name, w.ilvl, w.infl); for (const k of Object.keys(w)) delete w[k]; Object.assign(w, nb); C.A.p2_alch.run(w, { omens: new Set() }); },
+    if (it.mods.length) out.push(mk('restart', 'New base + Orb of Alchemy', 1, w => { const nb = C.newItem(w.game, w.base.name, w.ilvl, w.infl, w.cj); for (const k of Object.keys(w)) delete w[k]; Object.assign(w, nb); C.A.p2_alch.run(w, { omens: new Set() }); },
       { kind: 'restart', consume: [['Base item', 1], ['Orb of Alchemy', 1]], labelEn: 'New base + Orb of Alchemy', labelKo: '새 베이스 + 연금술' }));
     // omen variants aimed at the missing side
     for (const s of ['', 'g', 'p']) {
