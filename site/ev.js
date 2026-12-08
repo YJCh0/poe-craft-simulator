@@ -237,7 +237,7 @@ function stageFrom(w, targets, tmax = 99, opt = {}) {
 function stagePromising(w, targets, tmax = 99) {
   if (w.corrupted || w.mirrored || w.mods.some(m => !m.id || m.crafted)) return false;
   const met = A.metSet(w, targets, tmax); if (!met.size || w.rarity === 'normal') return false;
-  const fut = w.rarity === 'magic' ? { rarity: 'rare', base: w.base, runes: w.runes } : w;
+  const fut = w.rarity === 'magic' ? Object.assign({}, w, { rarity: 'rare' }) : w;
   const need = { p: 0, s: 0 }; for (const t of targets) if (!met.has(t.key)) need[t.key.split('|')[1]]++;
   const used = { p: w.mods.filter(m => m.side === 'p').length, s: w.mods.filter(m => m.side === 's').length };
   return need.p <= C.maxAff(fut, 'p') - used.p && need.s <= C.maxAff(fut, 's') - used.s;

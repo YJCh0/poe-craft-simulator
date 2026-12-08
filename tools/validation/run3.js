@@ -23,7 +23,7 @@ function coreOf(res) {
     if (B.err) { row.err = 'base not in data: ' + s.base; row.reasons = [row.err]; outRows.push(row); fs.writeFileSync(outF, JSON.stringify(outRows)); continue; }
     row.lines = B.fields.lines.length; row.unmatched = B.unmatched; row.warn = B.warn;
     row.mods = B.rows.map(r => ({ line: r.text, id: r.id, side: r.gen, tier: r.tier, tiers: r.tiers, special: r.special, bench: r.bench, frac: r.frac }));
-    const core = coreOf(B); row.targets = core.map(t => `${t.label} (T${t.tmax}+)`);
+    const SL = process.env.SLACK || '0'; const core = coreOf(B).map(x => Object.assign({}, x, { tmax: SL === 'any' ? 99 : x.tmax + +SL })); row.slack = SL; row.targets = core.map(t => `${t.label} (T${t.tmax}+)`);
     const reasons = [];
     if (s.corrupted) reasons.push('Corrupted listing'); if (s.mirrored) reasons.push('Mirrored copy');
     if (B.rows.some(r => r.frac)) reasons.push('Fractured mods'); if (B.rows.some(r => r.bench)) reasons.push('Bench-crafted line');
@@ -53,7 +53,7 @@ function coreOf(res) {
       const s1 = C.clone(start); s1.base = start.base;
       // a blank PoE1 base is alched once, so every loop try pays for Scour + Alchemy (as a real loop does)
       if (g === 'poe1' && s1.rarity === 'normal') run('alch', s1);
-      let est; try { est = EV.estimateP(s1, core, fn, { trials: NREP, maxTrials: 200000, minHits: 30 }); } catch (e) { continue; }
+      let est; try { est = EV.estimateP(s1, core, fn, { trials: +(process.env.NREP || NREP), maxTrials: +(process.env.MAXT || 200000), minHits: 30 }); } catch (e) { continue; }
       const per = EV.costOf(g, Object.fromEntries(est.consume)) / div;
       const b = { name, p: est.p, pMethod: est.method, hits: est.hits, trials: est.trials, costPerTryDiv: per, expectedDiv: est.p > 0 ? per / est.p : null };
       row.baselines.push(b); if (b.expectedDiv && (!best || b.expectedDiv < best.b.expectedDiv)) best = { b, est };
