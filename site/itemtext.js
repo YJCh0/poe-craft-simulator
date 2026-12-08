@@ -63,6 +63,8 @@ function parse(text) {
       const p = pending || {};
       if (tags.includes('implicit') || tags.includes('enchant') || tags.includes('rune') || p.implicit) { out.skipped.push(l0); continue; }
       if (sec === secs[secs.length - 1] && !/\d/.test(l) && !p.side && secs.length > 3 && l.length > 60) { out.skipped.push(l0); continue; } // flavour text
+      // PoE2 Time-Lost jewels: the game words radius mods as "Small/Notable Passive Skills in Radius also grant X"; the data has X
+      const rad = l.match(/^(Small|Notable) Passive Skills in Radius also grant (.+)$/i); if (rad) l = rad[2];
       out.lines.push({ text: l, crafted: tags.includes('crafted') || !!p.crafted, fractured: tags.includes('fractured') || !!p.fractured, side: p.side || null, name: p.name || null, tier: p.tier || null, veiled: tags.includes('veiled') || /^Veiled /.test(l), desecrated: tags.includes('desecrated') });
     }
     pending = null;

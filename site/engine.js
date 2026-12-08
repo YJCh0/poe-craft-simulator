@@ -74,6 +74,7 @@ function baseWeight(mod, tags) { for (const [t, w] of mod.sw) if (tags.has(t)) r
 function isJewel(it) { return /Jewel/.test(it.base.cls); }
 // PoE1 cluster jewels: the enchant (it.cj, a passive tag such as affliction_maximum_life) decides which mods can roll
 function isCluster(it) { return !!(it.base.props && it.base.props.cj); }
+function isNotable(m) { return m.dom === 'K' && /^1 Added Passive Skill is /.test(m.text); }
 function clusterEnchant(it) { return isCluster(it) ? (it.base.props.cj.find(x => x[0] === it.cj) || it.base.props.cj[0]) : null; }
 
 // ---- base implicit effects and modifier magnitudes ----
@@ -177,6 +178,8 @@ function pool(it, opts = {}) {
   const sides = (opts.sides || ['p', 's']).filter(s => opts.ignoreCap || sideCount(it, s) < maxAff(capIt, s));
   const used = opts.ignoreGroups ? new Set() : groupsOn(it);
   const noAtk = it.game === 'poe1' && hasMeta(it, META.noAtk), noCast = it.game === 'poe1' && hasMeta(it, META.noCast);
+  // cluster jewels hold at most 3 / 2 / 1 notables (Large / Medium / Small)
+  const noNotable = isCluster(it) && !opts.ignoreCap && it.mods.filter(x => x.id && isNotable(d.mods[x.id])).length >= (/Large/.test(it.base.name) ? 3 : /Medium/.test(it.base.name) ? 2 : 1);
   const out = [];
   // per-base cache of mods that can spawn at all (big speed-up for simulations)
   const ck = it.base.name + runeKey(it) + '|' + [...(it.infl || [])].sort().join(',');
@@ -188,6 +191,7 @@ function pool(it, opts = {}) {
     if (m.req > ilvl) continue;
     if (minL && m.req < minL) continue;
     if (m.groups.some(g => used.has(g))) continue;
+    if (noNotable && isNotable(m)) continue;
     if (noAtk && m.itags.includes('attack')) continue;
     if (noCast && m.itags.includes('caster')) continue;
     if (opts.filter && !opts.filter(m)) continue;

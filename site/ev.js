@@ -91,7 +91,7 @@ async function policy(item, targets, opts = {}) {
             // candidates: top-k forward moves by score (no cap), the base pick, the cheapest forward move
             const fwd = b.ev.list.filter(b.progress); const pool = new Set(fwd.slice(0, LA.k).map(x => x.c)); pool.add(b.c);
             if (fwd.length) pool.add(fwd.reduce((a, x) => b.unit(x) < b.unit(a) ? x : a).c);
-            if (pool.size > 1) {
+            if (pool.size > 1 || fbCost != null) {
               laStates++;
               // common random numbers: every candidate is rolled out on the same seeds, so differences are not luck
               const s0 = C.getSeed(); const seeds = Array.from({ length: LA.m }, (_, i) => (s0 + (i + 1) * 0x9e3779b9) >>> 0);
@@ -103,8 +103,10 @@ async function policy(item, targets, opts = {}) {
               await yieldNow((r + steps / maxSteps) / runs);
               // stopping rule: when no candidate is expected to beat switching to the repeat method now, switch now
               if (w._cont != null && w._cont < best && w._cont < fbCost) c = CONT;
-              else if (fbCost != null && best >= fbCost) { c = STOP; }
-            } else if (w._cont != null && w._cont < fbCost) c = CONT;
+              // keep crafting only for a clear saving over the repeat method (the best of several noisy estimates looks
+              // cheaper than it is; without this margin the advisor overspent on easy goals, 1.6.11)
+              else if (fbCost != null && best >= fbCost * (opts.stopMargin || 0.85)) { c = STOP; }
+            }
           }
           if (seen[k] <= 6) cache.set(k, c);
         }
@@ -156,9 +158,12 @@ function repeat(item, targets, attempt, opts = {}) {
   let p = hit / n, pMethod = 'simulated';
   if (!hit) { if (perT.some(h => h === 0)) return { mode: 'repeat', p: 0, trials: n, ok: 0, unusable: errs === n, perTry: per }; p = perT.reduce((a, h) => a * h / n, 1); pMethod = 'product'; }
   const exp = 1 / p; const rows = Object.keys(per).map(k => ({ k, avg: per[k] * exp, unit: root.Prices.price(game, k), est: root.Prices.isEst(game, k) }));
+  // a PoE1 loop reuses one base: charge it once, as the advisor's runs do (1.6.11)
+  const baseOnce = game === 'poe1' && !opts.ownItem && !per['Base item'] ? root.Prices.price(game, 'Base item') : 0;
+  if (baseOnce) rows.push({ k: 'Base item', avg: 1, unit: baseOnce, est: root.Prices.isEst(game, 'Base item') });
   rows.forEach(r => r.sub = r.avg * r.unit); rows.sort((a, b) => b.sub - a.sub);
   const att = q => Math.max(1, Math.ceil(Math.log(1 - q) / Math.log(1 - p)));
-  return { mode: 'repeat', p, pMethod, hits: hit, trials: n, ok: 1, tiers: hit ? tiers : null, rows, costPer, perTry: per, total: costPer * exp, median: att(0.5) * costPer, p90: att(0.9) * costPer, attempts: exp };
+  return { mode: 'repeat', p, pMethod, hits: hit, trials: n, ok: 1, tiers: hit ? tiers : null, rows, costPer, perTry: per, total: costPer * exp + baseOnce, median: att(0.5) * costPer + baseOnce, p90: att(0.9) * costPer + baseOnce, attempts: exp };
 }
 function summarize(game, out, mode, extra) {
   const ok = out.filter(o => o.ok); const okRate = ok.length / out.length;

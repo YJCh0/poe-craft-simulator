@@ -55,7 +55,9 @@ function coreOf(res) {
       if (g === 'poe1' && s1.rarity === 'normal') run('alch', s1);
       let est; try { est = EV.estimateP(s1, core, fn, { trials: +(process.env.NREP || NREP), maxTrials: +(process.env.MAXT || 200000), minHits: 30 }); } catch (e) { continue; }
       const per = EV.costOf(g, Object.fromEntries(est.consume)) / div;
-      const b = { name, p: est.p, pMethod: est.method, hits: est.hits, trials: est.trials, costPerTryDiv: per, expectedDiv: est.p > 0 ? per / est.p : null };
+      // a PoE1 loop reuses one base, which the advisor's runs pay for too (from 1.6.11; before, only the advisor paid it)
+      const baseDiv = g === 'poe1' && MODE !== 'AB' ? EV.costOf(g, { 'Base item': 1 }) / div : 0;
+      const b = { name, p: est.p, pMethod: est.method, hits: est.hits, trials: est.trials, costPerTryDiv: per, baseDiv, expectedDiv: est.p > 0 ? per / est.p + baseDiv : null };
       row.baselines.push(b); if (b.expectedDiv && (!best || b.expectedDiv < best.b.expectedDiv)) best = { b, est };
     }
     const fallback = best ? { p: best.est.p, consume: best.est.consume, label: best.b.name } : null;
