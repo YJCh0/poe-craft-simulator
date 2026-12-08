@@ -96,18 +96,20 @@ for ax,g in zip(axs,('poe1','poe2')):
     ax.set_title(f'{GN[g]} (n={len(pts)}) · '+T(f'기하평균 {gm:.2f}×',f'geometric mean {gm:.2f}×'),loc='left',fontsize=10.5,fontweight='bold')
     ax.set_xlabel(T('막혀도 소멸 없이 다시 시작 (디바인)','Restart when blocked (Divine Orbs)')); ax.set_ylabel(T('막히면 소멸 최대 2번 (디바인)','Annul up to twice when blocked (Divine Orbs)'))
 save(fig,'f17_staged_repair','')
-# F18: expected cost / price by goal tier rule (round 4 subset, cheapest repeat method, 1.6.8)
-sl=json.load(open(os.path.join(V,'tier_slack_168.json'))); P={i:r.get('priceDiv') for i,r in new.items()}
+# F18: expected cost / price by goal tier rule (100 round-4 listings, advisor with 10 runs, 1.6.10)
+tr=json.load(open(os.path.join(V,'tier_rule_ai_1610.json')))
+E={S:{r['id']:r for r in tr[S]} for S in tr}
+ev=lambda r:((r or {}).get('policy') or {}).get('expectedDiv')
 keys=[('0',T('같은 티어 이상','Same tier\nor better')),('1',T('1단계\n낮은 것까지','Up to 1\ntier lower')),('2',T('2단계\n낮은 것까지','Up to 2\ntiers lower')),('any',T('티어\n상관없음','Any tier'))]
 fig,axs=plt.subplots(1,2,figsize=(10.4,4.4),sharey=True)
 rng=np.random.default_rng(3)
 for ax,g in zip(axs,('poe1','poe2')):
-    xs=[r for r in sl if r['g']==g and all(r.get('s'+k) for k,_ in keys) and P.get(r['id'])]
+    ids=[i for i,r in E['0'].items() if r['game']==g and r.get('priceDiv') and all(ev(E[k].get(i)) for k,_ in keys)]
     for j,(k,lab) in enumerate(keys):
-        v=np.array([r['s'+k]['e']/P[r['id']] for r in xs]); ax.scatter(j+rng.uniform(-0.18,0.18,len(v)),v,s=18,color=GC[g],alpha=0.7,edgecolor='white',linewidth=0.6)
+        v=np.array([ev(E[k][i])/E['0'][i]['priceDiv'] for i in ids]); ax.scatter(j+rng.uniform(-0.18,0.18,len(v)),v,s=16,color=GC[g],alpha=0.65,edgecolor='white',linewidth=0.6)
         m=np.median(v); ax.plot([j-0.28,j+0.28],[m,m],color='#222222',lw=2.2); ax.text(j+0.31,m,f'{m:.1f}×' if m>=1 else f'{m:.2f}×',va='center',fontsize=8.5)
         ax.text(j,2e-4,T(f'{(v<1).sum()}/{len(v)} 쌈',f'{(v<1).sum()}/{len(v)} cheaper'),ha='center',fontsize=8,color='#555555')
-    ax.axhline(1,color=GR,ls='--',lw=1.2); ax.set_yscale('log'); ax.set_ylim(1e-4,1e4); ax.set_xticks(range(4),[b for a,b in keys],fontsize=8.5); ax.grid(axis='x',visible=False)
-    ax.set_title(f'{GN[g]} (n={len(xs)})',loc='left',fontsize=10.5,fontweight='bold')
-axs[0].set_ylabel(T('제작 기댓값 ÷ 매물 가격 (로그)','Expected cost ÷ listing price (log)'))
+    ax.axhline(1,color=GR,ls='--',lw=1.2); ax.set_yscale('log'); ax.set_ylim(1e-4,1e5); ax.set_xticks(range(4),[b for a,b in keys],fontsize=8.5); ax.grid(axis='x',visible=False)
+    ax.set_title(f'{GN[g]} (n={len(ids)})',loc='left',fontsize=10.5,fontweight='bold')
+axs[0].set_ylabel(T('AI 제작 기댓값 ÷ 매물 가격 (로그)','Advisor expected cost ÷ listing price (log)'))
 save(fig,'f18_tier_rule','')

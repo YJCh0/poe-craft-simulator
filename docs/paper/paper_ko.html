@@ -37,7 +37,7 @@ figure{margin:14pt 0;text-align:center} figure img{max-width:100%} figcaption{fo
 <p class="author">Youngjun<br />
 <a href="https://github.com/YJCh0/poe-craft-simulator"
 class="uri">https://github.com/YJCh0/poe-craft-simulator</a></p>
-<p class="date">2026년 12월 8일 시뮬레이터 1.2.4–1.6.8</p>
+<p class="date">2026년 12월 8일 시뮬레이터 1.2.4–1.6.10</p>
 <div class="abstract">
 <div class="abstract-title"></div>
 <p>패스 오브 엑자일 1·2용 제작 시뮬레이터가 실제 아이템을 얼마나 정확히
@@ -50,12 +50,13 @@ class="uri">https://github.com/YJCh0/poe-craft-simulator</a></p>
 무작위 매물을 빈 베이스에서 만드는 비용은 가격의 수십에서 수천 배이고,
 제작이 구매보다 싼 경우는 거의 고가 아이템뿐이다. 고가 아이템의 가격은
 모드 조합 전체와 제작으로 만들 수 없는 특징에서 나온다. 비용의 대부분은
-상위 티어 값이다. 같은 모드를 티어 상관없이 인정하면 비용이 약 40분의
-1로 줄고, 제작이 가격보다 싼 매물은 PoE1 26개 중 19개(매물 티어 기준
-6개)로 늘지만, 가격이 매우 싼 PoE2는 23개 중 8개에 그친다. 검증에서
-결함과 한계 17개를 찾아 모두 고치고 같은 매물로 다시 쟀다. 가장 큰
-개선은 정직한 비용 집계(1.3.0), 가격 상한이 필요 없어진 앞보기(1.3.1),
-그리고 마법 아이템
+상위 티어 값이다. 매물 97개에서 같은 모드를 티어 상관없이 인정하면 AI
+비용이
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.03</mn><annotation encoding="application/x-tex">0.03</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.05\times</annotation></semantics></math>로
+줄고, 제작이 가격보다 싼 매물은 PoE1 50개 중 19개, PoE2 47개 중 22개로
+늘었다(매물 티어 기준 6개, 9개). 검증에서 결함과 한계 18개를 찾아 모두
+고치고 같은 매물로 다시 쟀다. 가장 큰 개선은 정직한 비용 집계(1.3.0),
+가격 상한이 필요 없어진 앞보기(1.3.1), 그리고 마법 아이템
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
 제왕
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
@@ -68,8 +69,10 @@ PoE2
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math>로
 더 내려갔다(1.6.7). AI 조언 자체는 가장 싼 반복 방법을 거의 이기지
 못한다. PoE1에서는 61개 중 19개에서 더 쌌고 분명히 비싼 경우는 없었으며,
-PoE2에서는 62개 모두 같았다. 가장 최근 표본은 데이터 빈틈 두 가지, PoE2
-주얼 모드와 PoE1 성단 주얼도 찾았고 둘 다 데이터에 넣었다.</p>
+PoE2에서는 62개 모두 같았다. 쉬운(티어 상관없음) 목표에서는 PoE1 매물 약
+4분의 1, PoE2 약 3분의 1에서 오히려 비쌌다. 가장 최근 표본은 데이터 빈틈
+두 가지, PoE2 주얼 모드와 PoE1 성단 주얼도 찾았고 둘 다 데이터에
+넣었다.</p>
 </div>
 </header>
 <h1 data-number="1" id="서론"><span
@@ -94,7 +97,7 @@ class="header-section-number">1</span> 서론</h1>
 data-reference-type="ref" data-reference="sec:fixes">5.4</a>절).</p>
 <h1 data-number="2" id="시스템"><span
 class="header-section-number">2</span> 시스템</h1>
-<p>이 절은 1.6.8 기준이며, 이전 버전은 결과에 필요할 때 설명한다.</p>
+<p>이 절은 1.6.10 기준이며, 이전 버전은 결과에 필요할 때 설명한다.</p>
 <h2 data-number="2.1" id="모드-풀과-확률"><span
 class="header-section-number">2.1</span> 모드 풀과 확률</h2>
 <p>모드를 하나 붙일 때 시뮬레이터는 베이스의 태그와 각 모드의 태그
@@ -351,33 +354,46 @@ class="header-section-number">4.3</span> 목표를 얼마나 엄격하게
 잡는가</h2>
 <p>목표마다 매물 티어 이상을 요구하는 것은 엄격하다. 플레이어는 보통
 한두 단계 낮은 티어도 받아들이고, 매물의 티어는 판매자의 운인 경우가
-많다. 4차 매물 49개(PoE1 26, PoE2 23)를 1.6.8의 가장 싼 반복 방법으로 네
-가지 기준에서 다시 계산했다(그림 <a href="#fig:tierrule"
-data-reference-type="ref" data-reference="fig:tierrule">7</a>). 엄격한
-기준 대비 1단계 낮은 것까지는
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.30\times</annotation></semantics></math>(PoE1),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.24</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.24\times</annotation></semantics></math>(PoE2),
+많다. 4차 매물 100개(게임마다 50개)를 1.6.10 AI로 네 가지 기준에서 다시
+계산했다. 매물 티어 이상, 1단계·2단계 낮은 것까지, 티어
+상관없음이다(그림 <a href="#fig:tierrule" data-reference-type="ref"
+data-reference="fig:tierrule">7</a>). 1시간 반 안에 끝내려고 AI는
+매물마다 30번 대신 10번만 돌렸고, 모든 기준에서 추정이 나온 매물은
+97개(PoE1 50, PoE2 47)였다. 엄격한 기준 대비 1단계 낮은 것까지는
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.26</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.26\times</annotation></semantics></math>(PoE1),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.30\times</annotation></semantics></math>(PoE2),
 2단계는
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.09</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.09\times</annotation></semantics></math>와
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.11</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.11\times</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.12</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.12\times</annotation></semantics></math>와
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.14</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.14\times</annotation></semantics></math>,
 티어 상관없음은
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.026</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.026\times</annotation></semantics></math>와
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.024</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.024\times</annotation></semantics></math>였다.
-제작이 가격보다 싼 매물은 PoE1 26개 중 6, 11, 13, 19개, PoE2 23개 중 4,
-5, 5, 8개였다. 기댓값 ÷ 가격 중앙값은 PoE1
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">11\times</annotation></semantics></math>에서
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.16</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.16\times</annotation></semantics></math>로,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.032</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.032\times</annotation></semantics></math>와
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.052</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.052\times</annotation></semantics></math>였다.
+제작이 가격보다 싼 매물은 PoE1 50개 중 6, 10, 11, 19개, PoE2 47개 중 9,
+12, 15, 22개였다. 기댓값 ÷ 가격 중앙값은 PoE1
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>108</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">108\times</annotation></semantics></math>에서
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.1</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.1\times</annotation></semantics></math>로,
 PoE2
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>62</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">62\times</annotation></semantics></math>에서
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.1</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.1\times</annotation></semantics></math>로
-내려갔다. 이 PoE2 매물의 가격 중앙값은 0.08 디바인에 불과했다. 엄격한
-기준의 비용은 대부분 상위 티어 값이며, 티어가 중요하지 않은 목표라면
-대개 직접 만드는 쪽이 싸다.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>21</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">21\times</annotation></semantics></math>에서
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.0</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.0\times</annotation></semantics></math>로
+내려갔다. 다른 4차 매물 49개를 반복 방법만으로 계산한 앞선 시험도 같은
+결과였다(티어 상관없음:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.026</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.026\times</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.024</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.024\times</annotation></semantics></math>).
+엄격한 기준의 비용은 대부분 상위 티어 값이며, 티어 상관없음이면 매물
+다섯 개 중 두 개꼴로 같은 모드를 만드는 쪽이 사는 것보다 싸다.</p>
+<p>완화한 기준은 AI의 약점도 드러냈다. 엄격한 목표에서는 대부분 가장 싼
+반복 방법과 같았지만(PoE1 9개 쌈, 40개 같음, 1개 비쌈, PoE2 0, 46, 1),
+티어 상관없음에서는 PoE1 50개 중 11개, PoE2 47개 중 17개에서 더 비쌌다.
+쉬운 목표는 몇 단계 만에 끝나는데, 그때 AI가 쓰는 정수, 징조 같은 단일
+수가 단순 반복보다 비싸다. 매물당 10번이라 비교마다 오차가 크지만 방향은
+분명하다. 이 실행은 목표 모드가 있는 마법 아이템에서 AI의 단계형 계속
+확인이 멈추는 버그도 찾았다. 엄격한 목표에서는 드물게 생기는 상태다.
+1.6.10에서 고치고 해당 매물을 다시 돌렸다.</p>
 <figure id="fig:tierrule">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f18_tier_rule_ko.png" />
-<figcaption><b>그림 7.</b> 목표 기준 네 가지에서 기댓값 ÷ 가격, 4차 매물 49개, 가장 싼
-반복 방법(1.6.8). 검은 막대는 중앙값, 점선 아래는 제작이 더
+<figcaption><b>그림 7.</b> 목표 기준 네 가지에서 AI 기댓값 ÷ 가격, 4차 매물 97개,
+매물당 10번(1.6.10). 검은 막대는 중앙값, 점선 아래는 제작이 더
 싸다.</figcaption>
 </figure>
 <h2 data-number="4.4" id="고가-매물"><span
@@ -607,9 +623,9 @@ class="header-section-number">5.1</span> 반복이 이기는 이유, 그리고 �
 다시 시작하지 않고 소멸로 고치자 경로가 또 싸졌다. 지금까지는 합리적인
 분기를 가진 고정 스크립트가 AI의 탐색보다 더 많은 일을 했다.</p>
 <p>방법만큼 목표 기준도 중요하다. 매물 티어 기준이면 무작위 매물은 거의
-언제나 사는 쪽이 싸고, 티어 상관없음이면 PoE1에서는 같은 모드를 만드는
-쪽이 대개 싸다. 그래서 앱은 기준을 플레이어가 고르게 하고, 싸게 끝낸
-아이템이 얼마나 자주 높은 티어까지 맞는지 보여 준다.</p>
+언제나 사는 쪽이 싸고, 티어 상관없음이면 매물 다섯 개 중 두 개꼴로 같은
+모드를 만드는 쪽이 싸다. 그래서 앱은 기준을 플레이어가 고르게 하고, 싸게
+끝낸 아이템이 얼마나 자주 높은 티어까지 맞는지 보여 준다.</p>
 <h2 data-number="5.2" id="고가-매물의-가격"><span
 class="header-section-number">5.2</span> 고가 매물의 가격</h2>
 <p>핵심 모드 3개로는 고가 아이템의 가격을 설명할 수 없다. 모드 6개의
@@ -637,8 +653,8 @@ A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><m
 쌍은 28개뿐이다.</p></li>
 <li><p>단계형 방법과 소멸 수리는 4차를 본 뒤 만들어 같은 매물로
 평가했다. 다음 표본에서 확인해야 한다.</p></li>
-<li><p>소멸 수리와 목표 기준 시험은 반복 방법만 썼고, 목표 기준 시험은
-매물 49개만 썼다.</p></li>
+<li><p>소멸 수리 시험은 반복 방법만 썼고, 목표 기준 시험은 138개 중
+100개에서 AI를 매물당 10번만 돌렸다.</p></li>
 </ul>
 <h2 data-number="5.4" id="sec:fixes"><span
 class="header-section-number">5.4</span> 검증이 고친 것</h2>
@@ -785,9 +801,16 @@ style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/M
 <td style="text-align: left;">목표가 매물 티어 이상뿐</td>
 <td style="text-align: left;">1·2단계 낮게 또는 상관없음, 티어 보고</td>
 <td style="text-align: left;">티어 상관없음: 비용
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.026</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.026\times</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.032</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.032\times</annotation></semantics></math>
 /
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.024</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.024\times</annotation></semantics></math></td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.052</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.052\times</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1.6.10</td>
+<td style="text-align: left;">목표 모드가 있는 마법 아이템에서 AI가
+멈춤</td>
+<td style="text-align: left;">단계형 계속 확인 수정</td>
+<td style="text-align: left;">완화 기준 실행에서 발견</td>
 </tr>
 </tbody>
 </table>
@@ -799,16 +822,16 @@ class="header-section-number">6</span> 결론</h1>
 가격의 수십에서 수천 배라, 제작은 주로 고가 아이템에서 구매와 경쟁한다.
 고가 아이템의 가격은 모드 조합 전체와 제작으로 만들 수 없는 특징을
 반영한다. 그 비용의 대부분은 상위 티어 값이라, 티어 상관없음이면 제작이
-약 40배 싸지고 PoE1에서는 대개 가격보다 싸다. 검증으로 결함과 한계
-17개를 고쳤고, 가장 큰 개선은 정직한 집계, 가격 상한을 없앤 앞보기,
+20–30배 싸지고 매물 다섯 개 중 두 개꼴로 가격보다 싸다. 검증으로 결함과
+한계 18개를 고쳤고, 가장 큰 개선은 정직한 집계, 가격 상한을 없앤 앞보기,
 그리고 가장 최근 표본의 PoE2 비용을 약 5분의 1로 낮추고 소멸 수리로 더
 낮춘 단계형 반복 방법이었다. AI는 비싼 실수를 피하고 알맞은 때 반복으로
 넘기지만, 가장 싼 반복 방법보다 싼 경로는 드물게 찾는다. 남은 일:</p>
 <ul>
 <li><p>PoE2 잊힌 주얼 반경 모드, PoE1 성단 주얼의 패시브 개수별 특출
 패시브 제한;</p></li>
-<li><p>시도 하나 안에서 단계형 방법보다 나은 결정을 내리는 AI(지금의
-연속 수는 드물게만 선택됨);</p></li>
+<li><p>시도 하나 안에서 단계형 방법보다 나은 결정을 내리고, 쉬운 목표는
+단순 반복에 넘기는 AI(지금의 연속 수는 드물게만 선택됨);</p></li>
 <li><p>모든 모드를 목표로 한 비용 추정, 드문 목표의 확률을 시뮬레이션
 대신 계산;</p></li>
 <li><p>단계형 방법과 소멸 수리를 확인할 새 표본, 모든 매물과 AI로 본
@@ -838,8 +861,8 @@ class="header-section-number">8</span> 재현 자료</h1>
 <li><p><code>data/validation/2026-12-08</code>:
 4차(<code>round4.json</code>, 1.4.2·1.6.5·1.6.6 결과,
 <code>summ4.py</code>, <code>results_167_cluster.json</code>,
-<code>staged_repair_167.json</code>,
-<code>tier_slack_168.json</code>).</p></li>
+<code>staged_repair_167.json</code>, <code>tier_slack_168.json</code>,
+<code>tier_rule_ai_1610.json</code>).</p></li>
 <li><p><code>tools/validation/run3.js</code>: 3·4차 실행기.</p></li>
 <li><p><code>docs/paper</code>: 그림 데이터와
 스크립트(<code>data.py</code>, <code>plot.py</code>,
