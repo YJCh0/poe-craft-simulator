@@ -217,6 +217,9 @@ function stageFrom(w, targets, tmax = 99, opt = {}) {
   if (w.rarity === 'normal') { use(p2 ? 'p2_trans' : 'trans'); }
   if (w.rarity === 'magic') {
     if (w.mods.length < 2) try { use(p2 ? 'p2_aug' : 'aug'); } catch (e) {}
+    // PoE1 (opt.alt, from 1.6.12): reroll the magic item with Alteration (+ Augment) until a target shows, instead of
+    // starting over with Scour + Transmute
+    if (!p2 && opt.alt !== false) for (let k = 0; k < 400 && !A.metSet(w, targets, tmax).size; k++) { use('alt'); if (w.mods.length < 2) try { use('aug'); } catch (e) {} }
     if (!A.metSet(w, targets, tmax).size) return { cons, done: false };
     use(p2 ? 'p2_regal' : 'regal');
   }
@@ -233,10 +236,22 @@ function stageFrom(w, targets, tmax = 99, opt = {}) {
       fixes++; try { if (p2) use('p2_annul', [side === 'p' ? 'sin_annul' : 'dex_annul']); else use('annul'); } catch (e) { break; }
       if (!A.metSet(w, targets, tmax).size) break; continue;
     }
+    // PoE1 (opt.bench, from 1.6.12): the last missing target comes from the crafting bench when it can reach the tier
+    if (!p2 && opt.bench !== false && need.p + need.s === 1 && !w.mods.some(m => m.crafted)) {
+      const tg = targets.find(t => !met.has(t.key)); const o = benchFor(w, tg, tmax);
+      if (o) { try { C.benchCraft(w, o.mod.id); for (const c of root.Prices.parseCost(o.cost)) cons.push(c); } catch (e) {} if (A.metSet(w, targets, tmax).size === targets.length) break; }
+    }
     const om = p2 && (!need.p || !need.s) ? [need.p ? 'sin_exalt' : 'dex_exalt'] : [];
     try { use(p2 ? 'p2_exalt' : 'exalt', om); } catch (e) { break; }
   }
   return { cons, done: all() };
+}
+// the best bench craft for a target that can reach its tier (null if none)
+function benchFor(w, tg, tmax) {
+  const lim = tg.tmax != null ? tg.tmax : tmax;
+  const os = C.benchOptions(w).filter(o => o.mod.type + '|' + o.mod.gen === tg.key && o.mod.req <= w.ilvl).sort((a, b) => b.mod.req - a.mod.req);
+  for (const o of os) { const eq = A.equivTier(w, o.mod, { r: [1] }); if (!eq || eq.t <= lim) return o; }
+  return null;
 }
 // can the staged continuation still reach every target from here (a target on the item and room for the rest)?
 function stagePromising(w, targets, tmax = 99) {

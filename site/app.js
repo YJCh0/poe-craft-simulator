@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.6.11';
+const DATA_VER = '1.6.12';
 async function load() {
   applyStatic(); syncSlack();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -481,7 +481,7 @@ function attempts() {
     L2('alt', ko() ? '변화의 오브 (+빈 자리면 확장)' : 'Alteration (+ Augment if a slot is free)', w => { const c = run('alt', w); if (w.mods.length < 2) try { c.push(...run('aug', w)); } catch (e) {} return c; });
     L2('alt1', ko() ? '변화의 오브만' : 'Alteration only', w => run('alt', w));
     L2('chaos', ko() ? '카오스 오브' : 'Chaos Orb', w => run('chaos', w));
-    L2('st', ko() ? '정제 → 변환·확장 → 제왕 → 엑잘티드 (막히면 소멸)' : 'Scour → Transmute, Augment → Regal → Exalt (annul when blocked)', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
+    L2('st', ko() ? '변환·확장, 변경 반복 → 제왕 → 엑잘티드, 마지막은 제작대 (막히면 소멸)' : 'Transmute, Augment, Alteration spam → Regal → Exalt, bench the last one (annul when blocked)', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99));
     L2('st0', ko() ? '정제 → 변환·확장 → 제왕 → 엑잘티드' : 'Scour → Transmute, Augment → Regal → Exalt', w => EV.stagedTry(w, S.targets, +$('autoTier').value || 99, { repair: 0 }));
     L2('alch', ko() ? '정제 + 연금술' : 'Scour + Alchemy', w => [...run('scour', w), ...run('alch', w)]);
     if (S.lastEss && S.lastEss.startsWith('p1:')) { const e = C.DB.poe1.ess.find(x => x[0] === S.lastEss.slice(3)); if (e) L2('ess', (ko() ? '선택한 정수: ' : 'Selected essence: ') + e[0], w => { C.applyPoe1Essence(w, e); return [[e[0], 1]]; }); }
