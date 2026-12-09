@@ -1,0 +1,926 @@
+0 accessory 32422a52aa 12-09T06:46 25 chaos 4300
+Moonstone Ring
+--------
+Item Level: 59
+--------
+9% increased Cast Speed (implicit)
+--------
+{ Prefix Modifier "Burnished" (Tier: 5) }
+Adds 3 to 4 Physical Damage to Attacks
+{ Suffix Modifier "of Expertise" (Tier: 1) }
+15% increased Cast Speed
+{ Prefix Modifier "Stalwart" (Tier: 5) }
++50 to maximum Life
+{ Suffix Modifier "of Success" (Tier: 6) }
+Gain 10 Life per Enemy Killed
+{ Suffix Modifier "of Diffusion" (Tier: 3) }
+Gain 22 Mana per Enemy Killed
+{ Master Crafted Prefix Modifier "Upgraded" }
+Non-Channelling Skills have -6 to Total Mana Cost (crafted)
+#####
+1 jewel 7f4f4295a7 12-09T03:57 1 divine 10000
+Large Cluster Jewel
+--------
+Item Level: 79
+--------
+Adds 11 Passive Skills (enchant)
+2 Added Passive Skills are Jewel Sockets (enchant)
+Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+--------
+{ Prefix Modifier "Studded" (Tier: 2) }
+Added Small Passive Skills also grant: +22 to Armour
+{ Suffix Modifier "of the Pupil" (Tier: 3) }
+Added Small Passive Skills also grant: +3 to Intelligence
+{ Suffix Modifier "of Ravaging" (Tier: 2) }
+Added Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed
+{ Prefix Modifier "Potent" (Tier: 2) }
+Added Small Passive Skills have 25% increased Effect
+#####
+2 accessory ed48402eb0 12-09T06:47 10 chaos 10000
+Two-Stone Ring
+--------
+Item Level: 81
+--------
++13% to Cold and Lightning Resistances (implicit)
+--------
+{ Prefix Modifier "Burnished" (Tier: 5) }
+Adds 3 to 4 Physical Damage to Attacks
+{ Prefix Modifier "Cremating" (Tier: 1) }
+Adds 23 to 43 Fire Damage to Attacks
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++43% to Cold Resistance
+{ Suffix Modifier "of the Order" (Tier: 1) }
++19% to Lightning and Chaos Resistances
+#####
+3 armour 8c101fdeb2 12-09T06:52 30 chaos 10000
+Zealot Boots
+--------
+Item Level: 72
+--------
+7% increased Life Regeneration rate (implicit)
++13% to Lightning Resistance (implicit)
+--------
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++115 to maximum Life
+{ Suffix Modifier "of the Flatworm" (Tier: 6) }
+Regenerate 9.8 Life per second
+{ Prefix Modifier "Cerulean" (Tier: 8) }
++36 to maximum Mana
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++43% to Lightning Resistance
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
++20% to Fire and Cold Resistances (crafted)
+#####
+4 armour c4fd2263fc 12-09T06:52 1 chaos 10000
+Conjurer Gloves
+--------
+Item Level: 75
+--------
+{ Prefix Modifier "Honed" (Tier: 1) }
+Adds 6 to 10 Physical Damage to Attacks
+{ Prefix Modifier "Monk's" (Tier: 2) }
++9 to maximum Energy Shield
+{ Prefix Modifier "Monk's" (Tier: 2) }
++18 to maximum Life
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++34% to Fire Resistance
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++41% to Cold Resistance
+{ Suffix Modifier "of Conquest" (Tier: 3) }
+Gain 38 Life per Enemy Killed
++70 to maximum Life (crafted)
+#####
+5 armour 29777795a9 12-09T06:54 1 divine 10000
+Spike-Point Arrow Quiver
+--------
+Item Level: 85
+--------
+30% increased Critical Strike Chance with Bows (implicit)
+--------
+{ Prefix Modifier "Cremating" (Tier: 1) }
+Adds 43 to 85 Fire Damage to Attacks
+{ Suffix Modifier "of Ferocity" (Tier: 2) }
++33% to Critical Strike Multiplier with Bows
+{ Suffix Modifier "of Permeation" (Tier: 2) }
+Gain 28 Mana per Enemy Killed
+{ Suffix Modifier "of the Gale" (Tier: 1) }
+45% increased Projectile Speed
+26% increased Elemental Damage with Attack Skills (crafted)
+#####
+6 accessory a580cfec37 12-09T06:55 40 chaos 10000
+Amethyst Ring
+--------
+Item Level: 78
+--------
+Bleeding cannot be inflicted on you (implicit)
+--------
+{ Prefix Modifier "Crackling" (Tier: 6) }
+Adds 1 to 27 Lightning Damage to Attacks
+{ Suffix Modifier "of Precision" (Tier: 4) }
++134 to Accuracy Rating
+{ Suffix Modifier "of the Volcano" (Tier: 3) }
++40% to Fire Resistance
+{ Suffix Modifier "of the Storm" (Tier: 6) }
++19% to Lightning Resistance
++44 to maximum Life (crafted)
+--------
+Corrupted
+#####
+7 weapon 574ebba7f0 12-09T05:19 20 chaos 2359
+Crystal Wand
+--------
+Item Level: 57
+--------
+Adds 4 to 12 Cold Damage to Spells and Attacks (implicit)
+--------
+{ Suffix Modifier "of Seeping" (Tier: 5) }
++18% to Physical Damage over Time Multiplier
+{ Prefix Modifier "Smoking" (Tier: 8) }
+Adds 15 to 29 Fire Damage
+{ Prefix Modifier "Bitter" (Tier: 8) }
+18% increased Cold Damage
+{ Prefix Modifier "Frigid" (Tier: 6) }
+Adds 17 to 28 Cold Damage to Spells
+{ Suffix Modifier "of Prestidigitation" (Tier: 3) }
+21% increased Cast Speed
+#####
+8 armour 8ca43bab47 12-09T06:54 10 divine 10000
+Titan Gauntlets
+--------
+Quality: +20% (augmented)
+--------
+Item Level: 85
+--------
+Projectiles Pierce an additional Target (implicit)
+Shocks you inflict spread to other Enemies within 1.2 metres (implicit)
+--------
+{ Fractured Prefix Modifier "Chosen" (Tier: 1) }
+35% of Physical Damage Converted to Cold Damage (fractured)
+{ Suffix Modifier "of the Jaguar" (Tier: 4) }
++41 to Dexterity
+{ Prefix Modifier "Pirate's" (Tier: 1) }
++29% to Item Rarity
+{ Suffix Modifier "of Ephij" (Tier: 1) }
++47% to Lightning Resistance
+{ Master Crafted Prefix Modifier "Upgraded" }
+25% of Physical Damage Converted to Lightning Damage (crafted)
+#####
+9 jewel ab48e3e246 12-09T03:58 2 divine 10000
+Large Cluster Jewel
+--------
+Item Level: 83
+--------
+Adds 8 Passive Skills (enchant)
+2 Added Passive Skills are Jewel Sockets (enchant)
+Added Small Passive Skills grant: Axe Attacks deal 12% increased Damage with Hits and Ailments (enchant)
+Added Small Passive Skills grant: Sword Attacks deal 12% increased Damage with Hits and Ailments (enchant)
+--------
+{ Suffix Modifier "of the Seal" (Tier: 2) }
+Added Small Passive Skills also grant: +5% to Cold Resistance
+{ Prefix Modifier "Notable" (Tier: 1) }
+1 Added Passive Skill is Bloodscent
+{ Suffix Modifier "of Significance" (Tier: 1) }
+1 Added Passive Skill is Martial Prowess
+{ Prefix Modifier "Notable" (Tier: 1) }
+1 Added Passive Skill is Wound Aggravation
+#####
+10 armour 9d0fddcf98 12-09T06:53 99 chaos 10000
+Heat-attuned Tower Shield
+--------
+Item Level: 85
+--------
+Scorch Enemies when you Block their Damage (implicit)
+--------
+{ Prefix Modifier "Encased" (Tier: 4) }
++162 to Armour
+{ Prefix Modifier "Urchin's" (Tier: 2) }
++144 to maximum Life
+{ Suffix Modifier "of Recuperation" (Tier: 2) }
+Regenerate 107.2 Life per second
+{ Suffix Modifier "of the Magma" (Tier: 2) }
++45% to Fire Resistance
+#####
+11 weapon 123ac6d259 12-09T06:38 5 chaos 2358
+Sundering Axe
+--------
+Quality: +20% (augmented)
+--------
+Item Level: 61
+--------
++20% to Damage over Time Multiplier for Bleeding (implicit)
+--------
+{ Prefix Modifier "Frosted" (Tier: 10) }
+Adds 3 to 7 Cold Damage
+{ Prefix Modifier "Crackling" (Tier: 7) }
+Adds 6 to 120 Lightning Damage
+{ Suffix Modifier "of Infamy" (Tier: 2) }
+23% increased Attack Speed
+{ Suffix Modifier "of Anger" (Tier: 5) }
++15% to Global Critical Strike Multiplier
+{ Suffix Modifier "of Regenesis" (Tier: 4) }
+Grants 18 Life per Enemy Hit
+81% increased Physical Damage (crafted)
+#####
+12 jewel f276c631fa 12-09T04:09 150 divine 10000
+Viridian Jewel
+--------
+Item Level: 85
+--------
+{ Suffix Modifier "of Athletics" (Tier: 1) }
++10 to Strength and Dexterity
+{ Prefix Modifier "Bandit's" (Tier: 1) }
+5% increased Attack Speed with One Handed Melee Weapons
+{ Prefix Modifier "Vivid" (Tier: 1) }
+7% increased maximum Life
+{ Suffix Modifier "of the Phoenix" (Tier: 1) }
++2% to maximum Fire Resistance
+#####
+13 accessory 2ef409c337 12-09T07:17 1 chaos 10000
+Onyx Amulet
+--------
+Item Level: 70
+--------
++14 to all Attributes (implicit)
+--------
+{ Prefix Modifier "Chanter's" (Tier: 5) }
+3% increased Spell Damage
+{ Suffix Modifier "of Acrimony" (Tier: 5) }
++8% to Damage over Time Multiplier
+{ Suffix Modifier "of Coals" (Tier: 4) }
+15% increased Fire Damage
+{ Suffix Modifier "of the Storm" (Tier: 6) }
++23% to Lightning Resistance
+#####
+14 accessory 65dd04294c 12-09T07:28 3 divine 10000
+Bone Ring
+--------
+Item Level: 85
+--------
+Minions have +10% to all Elemental Resistances (implicit)
+--------
+{ Fractured Suffix Modifier "of the Order" (Tier: 1) }
++33 to Strength and Intelligence (fractured)
+{ Prefix Modifier "Blazing" (Tier: 4) }
++30 to maximum Energy Shield
+{ Prefix Modifier "Sanguine" (Tier: 6) }
++34 to maximum Life
+{ Suffix Modifier "of the Rainbow" (Tier: 1) }
++16% to all Elemental Resistances
+{ Suffix Modifier "of Exile" (Tier: 2) }
++30% to Chaos Resistance
+{ Prefix Modifier "Marchioness's" (Tier: 3) }
+Minions deal 28% increased Damage
+#####
+15 accessory 550dd38c4a 12-09T07:29 50 chaos 10000
+Two-Stone Ring
+--------
+Item Level: 83
+--------
++15% to Fire and Cold Resistances (implicit)
+--------
+{ Prefix Modifier "Robust" (Tier: 3) }
++83 to maximum Life
+{ Prefix Modifier "Pirate's" (Tier: 3) }
++31% to Item Rarity
+{ Suffix Modifier "of the Inuit" (Tier: 8) }
++9% to Cold Resistance
+{ Suffix Modifier "of the Underground" }
+Curse Enemies with Despair on Hit
+#####
+16 accessory f973a03dad 12-09T07:27 40 chaos 10000
+Onyx Amulet
+--------
+Item Level: 81
+--------
++15 to all Attributes (implicit)
+--------
+{ Prefix Modifier "Rotund" (Tier: 3) }
++86 to maximum Life
+{ Suffix Modifier "of Elation" (Tier: 4) }
+33% increased Mana Regeneration Rate
+{ Suffix Modifier "of Archaeology" (Tier: 2) }
++18% to Item Rarity
+{ Suffix Modifier "of the Underground" }
+Minions deal 29% increased Damage
++29 to maximum Energy Shield (crafted)
+#####
+17 weapon d455110edc 12-09T07:29 40 chaos 10000
+Void Sceptre
+--------
+Item Level: 85
+--------
+40% increased Elemental Damage (implicit)
+--------
+{ Prefix Modifier "Incanter's" (Tier: 3) }
+73% increased Spell Damage
+{ Suffix Modifier "of the Order" (Tier: 1) }
++24% to Fire Damage over Time Multiplier
+{ Suffix Modifier "of Precision" (Tier: 4) }
++136 to Accuracy Rating
+{ Prefix Modifier "Chosen" (Tier: 1) }
+Attacks with this Weapon Penetrate 14% Elemental Resistances
+#####
+18 armour a75ddbdabf 12-09T07:27 80 chaos 10000
+Shagreen Boots
+--------
+Quality: +20% (augmented)
+--------
+Item Level: 76
+--------
+38% chance to Avoid being Poisoned (implicit)
+4% increased Action Speed (implicit)
+--------
+{ Prefix Modifier "Rotund" (Tier: 3) }
++85 to maximum Life
+{ Suffix Modifier "of the Magma" (Tier: 2) }
++42% to Fire Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++43% to Cold Resistance
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
++31% to Lightning Resistance (crafted)
+#####
+19 jewel e25b3ef566 12-09T05:29 80 divine 10000
+Large Cluster Jewel
+--------
+Item Level: 84
+--------
+Adds 12 Passive Skills (enchant)
+2 Added Passive Skills are Jewel Sockets (enchant)
+Added Small Passive Skills grant: Minions deal 10% increased Damage (enchant)
+--------
+{ Suffix Modifier "of the Seal" (Tier: 2) }
+Added Small Passive Skills also grant: +5% to Cold Resistance
+{ Prefix Modifier "Sanguine" (Tier: 1) }
+Added Small Passive Skills also grant: +10 to Maximum Life
+{ Suffix Modifier "of Razing" (Tier: 1) }
+Added Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed
+{ Prefix Modifier "Powerful" (Tier: 1) }
+Added Small Passive Skills have 35% increased Effect
+#####
+20 weapon bf02f338f6 12-09T07:08 48 alch 6488
+Imperial Staff
+--------
+Item Level: 75
+--------
++25% Chance to Block Spell Damage (implicit)
+--------
+{ Suffix Modifier "of the Titan" (Tier: 2) }
++46 to Strength
+{ Suffix Modifier "of Sortilege" (Tier: 2) }
+42% increased Cast Speed
+{ Suffix Modifier "of Calamity" (Tier: 3) }
+117% increased Spell Critical Strike Chance
+{ Prefix Modifier "Blue" (Tier: 2) }
++194 to maximum Mana
+{ Prefix Modifier "Winter Beckoner's" (Tier: 2) }
++3 to Level of all Cold Spell Skill Gems
+60% increased Physical Damage (crafted)
+--------
+Corrupted
+#####
+21 armour 8a47a8c5d0 12-09T07:28 1 divine 10000
+Two-Toned Boots
+--------
+Quality: +27% (augmented)
+--------
+Item Level: 85
+--------
++20% to Cold and Lightning Resistances (implicit)
+--------
+{ Suffix Modifier "of the Wind" (Tier: 1) }
++51 to Dexterity
+{ Suffix Modifier "of the Genius" (Tier: 1) }
++55 to Intelligence
+{ Prefix Modifier "Unreal" (Tier: 2) }
+91% increased Evasion and Energy Shield
+{ Prefix Modifier "Zaffre" (Tier: 1) }
++70 to maximum Mana
+{ Suffix Modifier "of Ephij" (Tier: 1) }
++48% to Lightning Resistance
+24% increased Movement Speed (crafted)
+#####
+22 weapon 81e5f058cf 12-09T05:54 10 divine 2344
+Royal Staff
+--------
+Quality: +20% (augmented)
+--------
+Item Level: 29
+--------
++20% Chance to Block Spell Damage (implicit)
+--------
+{ Suffix Modifier "of Menace" (Tier: 6) }
+66% increased Spell Critical Strike Chance
+{ Suffix Modifier "of Stinging" (Tier: 5) }
+17% increased Critical Strike Chance
+{ Prefix Modifier "Magister's" (Tier: 2) }
++1 to Level of all Spell Skill Gems
+{ Prefix Modifier "Lithomancer's" (Tier: 3) }
++2 to Level of all Physical Spell Skill Gems
+{ Suffix Modifier "of Success" (Tier: 6) }
+Gain 10 Life per Enemy Killed
+76% increased Spell Damage (crafted)
+#####
+23 jewel ddb601a35a 12-09T03:54 1 divine 10000
+Large Cluster Jewel
+--------
+Item Level: 83
+--------
+Adds 8 Passive Skills (enchant)
+2 Added Passive Skills are Jewel Sockets (enchant)
+Added Small Passive Skills grant: 12% increased Lightning Damage (enchant)
+--------
+{ Suffix Modifier "of the Cloud" (Tier: 3) }
+Added Small Passive Skills also grant: +2 to All Attributes
+{ Prefix Modifier "Harmful" (Tier: 3) }
+Added Small Passive Skills also grant: 2% increased Damage
+{ Suffix Modifier "of Significance" (Tier: 1) }
+1 Added Passive Skill is Doryani's Lesson
+{ Prefix Modifier "Notable" (Tier: 1) }
+1 Added Passive Skill is Prismatic Heart
+#####
+24 weapon bd3ecb5850 12-09T06:28 50 chaos 2345
+Karui Sceptre
+--------
+Item Level: 66
+--------
+26% increased Elemental Damage (implicit)
+--------
+{ Prefix Modifier "Smiting" (Tier: 3) }
+80% increased Lightning Damage
+{ Prefix Modifier "Discharging" (Tier: 3) }
+Adds 14 to 227 Lightning Damage
+{ Suffix Modifier "of Rage" (Tier: 4) }
++23% to Global Critical Strike Multiplier
+{ Suffix Modifier "of Zapping" (Tier: 2) }
+29% chance to Shock
+17% increased Cast Speed (crafted)
+#####
+25 jewel 81e07896b6 12-09T03:33 80 chaos 10000
+Hypnotic Eye Jewel
+--------
+Item Level: 83
+--------
+{ Prefix Modifier "Seething" (Tier: 3) }
++27 to maximum Energy Shield
+{ Prefix Modifier "Breathtaking" (Tier: 1) }
+Regenerate 19 Energy Shield per second
+{ Suffix Modifier "of Maneuvering" (Tier: 1) }
+32% increased Evasion Rating while moving
+#####
+26 armour bf2f7b5536 12-09T07:20 10 chaos 10000
+Ursine Pelt
+--------
+Item Level: 71
+--------
+{ Suffix Modifier "of the Philosopher" (Tier: 6) }
++30 to Intelligence
+{ Prefix Modifier "Dragonfly's" (Tier: 2) }
+34% increased Evasion Rating
+{ Prefix Modifier "Athlete's" (Tier: 2) }
++127 to maximum Life
+{ Suffix Modifier "of the Kiln" (Tier: 5) }
++26% to Fire Resistance
+{ Prefix Modifier "Dragonfly's" (Tier: 2) }
+14% increased Stun and Block Recovery
+{ Master Crafted Suffix Modifier "of Craft" }
++13% to Cold and Chaos Resistances (crafted)
+#####
+27 armour c5880a283f 12-09T07:23 20 chaos 10000
+Necromancer Circlet
+--------
+Quality: +20% (augmented)
+--------
+Item Level: 72
+--------
+{ Suffix Modifier "of Radiance" (Tier: 1) }
+18% increased Global Accuracy Rating
+{ Prefix Modifier "Indomitable" (Tier: 2) }
+86% increased Energy Shield
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++45% to Cold Resistance
+{ Suffix Modifier "of Exile" (Tier: 2) }
++27% to Chaos Resistance
+{ Suffix Modifier "of Radiance" (Tier: 1) }
+28% increased Light Radius
++44 to maximum Energy Shield (crafted)
+#####
+28 weapon 51870379dc 12-09T07:33 3 chaos 10000
+Tornado Wand
+--------
+Item Level: 85
+--------
+36% increased Spell Damage (implicit)
+--------
+{ Prefix Modifier "Professor's" (Tier: 5) }
+47% increased Spell Damage
+{ Suffix Modifier "of Sortilege" (Tier: 2) }
+25% increased Cast Speed
+{ Suffix Modifier "of Penetrating" (Tier: 2) }
+34% increased Critical Strike Chance
+{ Prefix Modifier "Zaffre" (Tier: 1) }
++154 to maximum Mana
+{ Suffix Modifier "of Restoration" (Tier: 7) }
+Grants 6 Life per Enemy Hit
+#####
+29 armour 376b1a08cf 12-09T07:30 10 chaos 10000
+Warlock Boots
+--------
+Item Level: 85
+--------
+{ Prefix Modifier "Athlete's" (Tier: 1) }
++116 to maximum Life
+{ Prefix Modifier "Zaffre" (Tier: 1) }
++71 to maximum Mana
+{ Suffix Modifier "of Haast" (Tier: 1) }
++48% to Cold Resistance
+{ Prefix Modifier "Cheetah's" (Tier: 2) }
+30% increased Movement Speed
+#####
+30 accessory b819272f1b 12-09T07:31 1 divine 10000
+Amethyst Ring
+--------
+Item Level: 71
+--------
++18% to Chaos Resistance (implicit)
+--------
+{ Prefix Modifier "Snapping" (Tier: 7) }
+Adds 2 to 22 Lightning Damage to Attacks
+{ Suffix Modifier "of Expertise" (Tier: 1) }
+16% increased Cast Speed
+{ Suffix Modifier "of the Lizard" (Tier: 6) }
+Regenerate 6.2 Life per second
+{ Prefix Modifier "Sapphire" (Tier: 10) }
++30 to maximum Mana
+{ Prefix Modifier "Dragon's" (Tier: 2) }
++20% to Item Rarity
+#####
+31 jewel 0cf8b9ccf8 12-09T07:34 150 chaos 10000
+Searching Eye Jewel
+--------
+Item Level: 85
+--------
+{ Fractured Prefix Modifier "Encased" (Tier: 1) }
++246 to Armour (fractured)
+{ Prefix Modifier "Beryl" (Tier: 4) }
++23 to maximum Mana
+{ Suffix Modifier "of Opportunity" (Tier: 1) }
+7% increased Attack Speed if you've dealt a Critical Strike Recently
+{ Suffix Modifier "of Readiness" (Tier: 2) }
++2% Chance to Block Spell Damage if you were Damaged by a Hit Recently
+#####
+32 jewel a4034b0f5d 12-09T07:32 25 chaos 10000
+Hypnotic Eye Jewel
+--------
+Item Level: 83
+--------
+{ Prefix Modifier "Carapaced" (Tier: 2) }
++104 to Armour
+{ Prefix Modifier "Tainted" (Tier: 6) }
+1 to 6 Added Spell Chaos Damage while Dual Wielding
+{ Suffix Modifier "of Opportunity" (Tier: 1) }
+6% increased Attack Speed if you've dealt a Critical Strike Recently
+#####
+33 accessory dd76cc02a0 12-09T07:31 1 divine 10000
+Jade Amulet
+--------
+Item Level: 79
+--------
++26 to Dexterity (implicit)
+--------
+{ Suffix Modifier "of the Titan" (Tier: 2) }
++44 to Strength
+{ Suffix Modifier "of Piercing" (Tier: 4) }
+23% increased Global Critical Strike Chance
+{ Suffix Modifier "of Destruction" (Tier: 1) }
++38% to Global Critical Strike Multiplier
+{ Prefix Modifier "Lobstered" (Tier: 5) }
+16% increased Armour
+#####
+34 jewel 3b2f47406f 12-09T06:45 10 chaos 10000
+Cobalt Jewel
+--------
+Item Level: 83
+--------
+{ Prefix Modifier "Pyromantic" (Tier: 1) }
+4% increased Cast Speed with Fire Skills
+{ Suffix Modifier "of Unmaking" (Tier: 1) }
++13% to Critical Strike Multiplier for Spell Damage
+{ Suffix Modifier "of Resistance" (Tier: 1) }
++9% to all Elemental Resistances
+#####
+35 jewel 7f17b91f20 12-09T04:15 8 divine 10000
+Medium Cluster Jewel
+--------
+Item Level: 77
+--------
+Adds 4 Passive Skills (enchant)
+1 Added Passive Skill is a Jewel Socket (enchant)
+Added Small Passive Skills grant: 12% increased Totem Damage (enchant)
+--------
+{ Suffix Modifier "of Banishment" (Tier: 2) }
+Added Small Passive Skills also grant: +4% to Chaos Resistance
+{ Suffix Modifier "of the Salamander" (Tier: 2) }
+Added Small Passive Skills also grant: +5% to Fire Resistance
+{ Prefix Modifier "Notable" (Tier: 1) }
+1 Added Passive Skill is Ancestral Echo
+{ Prefix Modifier "Notable" (Tier: 1) }
+1 Added Passive Skill is Snaring Spirits
+#####
+36 weapon 5d8533ebdc 12-09T05:22 1 chaos 2345
+Assassin Bow
+--------
+Item Level: 66
+--------
++21% to Global Critical Strike Multiplier (implicit)
+--------
+{ Prefix Modifier "Paragon's" (Tier: 1) }
++1 to Level of Socketed Gems
+{ Suffix Modifier "of Darting" (Tier: 5) }
+15% increased Projectile Speed
+{ Suffix Modifier "of Impact" (Tier: 5) }
+14% increased Stun Duration on Enemies
+{ Prefix Modifier "Unleashed" (Tier: 3) }
+66% increased Elemental Damage with Attack Skills
+#####
+37 weapon ef4c3aba20 12-09T07:19 60 chaos 6483
+Eclipse Staff
+--------
+Item Level: 77
+--------
+100% increased Global Critical Strike Chance (implicit)
+--------
+{ Prefix Modifier "Occultist's" (Tier: 4) }
+120% increased Spell Damage
+{ Suffix Modifier "of the Fervid" (Tier: 4) }
++37% to Fire Damage over Time Multiplier
+{ Prefix Modifier "Flaming" (Tier: 5) }
+Adds 37 to 81 Fire Damage to Spells
+{ Suffix Modifier "of Incision" (Tier: 1) }
+37% increased Critical Strike Chance
+#####
+38 accessory 6eeb2cf6e4 12-09T07:06 1 alch 4274
+Paua Ring
+--------
+Item Level: 55
+--------
++21 to maximum Mana (implicit)
+--------
+{ Suffix Modifier "of the Goliath" (Tier: 4) }
++34 to Strength
+{ Prefix Modifier "Burnished" (Tier: 5) }
+Adds 2 to 5 Physical Damage to Attacks
+{ Suffix Modifier "of Skill" (Tier: 1) }
+7% increased Attack Speed
+{ Suffix Modifier "of Expertise" (Tier: 1) }
+14% increased Cast Speed
+{ Prefix Modifier "Glittering" (Tier: 9) }
++11 to maximum Energy Shield
+#####
+39 jewel 4cdd338959 12-09T06:43 8 chaos 10000
+Viridian Jewel
+--------
+Item Level: 85
+--------
+{ Suffix Modifier "of Potency" (Tier: 1) }
++10% to Global Critical Strike Multiplier
+{ Prefix Modifier "Enlightened" (Tier: 1) }
+8% increased maximum Mana
+{ Prefix Modifier "Carved" (Tier: 1) }
+8% increased Totem Life
+{ Suffix Modifier "of Efficiency" (Tier: 1) }
+10% increased Mana Cost Efficiency
+#####
+40 accessory 878b359697 12-09T07:31 1 divine 10000
+Two-Stone Ring
+--------
+Item Level: 80
+--------
++13% to Cold and Lightning Resistances (implicit)
+--------
+{ Suffix Modifier "of the Leopard" (Tier: 4) }
++34 to Dexterity
+{ Prefix Modifier "Polished" (Tier: 4) }
+Adds 3 to 7 Physical Damage to Attacks
+{ Prefix Modifier "Smouldering" (Tier: 8) }
+Adds 3 to 8 Fire Damage to Attacks
+{ Suffix Modifier "of Radiance" (Tier: 1) }
+16% increased Global Accuracy Rating
+{ Prefix Modifier "Chalybeous" (Tier: 5) }
++58 to maximum Mana
+{ Suffix Modifier "of Radiance" (Tier: 1) }
+29% increased Light Radius
+#####
+41 jewel ea8a443745 12-09T03:39 180 chaos 10000
+Medium Cluster Jewel
+--------
+Item Level: 69
+--------
+Adds 4 Passive Skills (enchant)
+1 Added Passive Skill is a Jewel Socket (enchant)
+Added Small Passive Skills grant: 15% increased Critical Strike Chance (enchant)
+--------
+{ Suffix Modifier "of the Seal" (Tier: 2) }
+Added Small Passive Skills also grant: +4% to Cold Resistance
+{ Suffix Modifier "of the Squall" (Tier: 2) }
+Added Small Passive Skills also grant: +5% to Lightning Resistance
+{ Prefix Modifier "Notable" (Tier: 1) }
+1 Added Passive Skill is Overwhelming Malice
+{ Prefix Modifier "Notable" (Tier: 1) }
+1 Added Passive Skill is Quick Getaway
+#####
+42 weapon 12c13378ac 12-09T07:25 30 chaos 6481
+Lathi
+--------
+Quality: +20% (augmented)
+--------
+Item Level: 71
+--------
++25% Chance to Block Spell Damage (implicit)
+--------
+{ Prefix Modifier "Incanter's" (Tier: 3) }
+147% increased Spell Damage
+{ Prefix Modifier "Glaciated" (Tier: 3) }
+Adds 62 to 125 Cold Damage to Spells
+{ Suffix Modifier "of Bliss" (Tier: 3) }
+72% increased Mana Regeneration Rate
+{ Prefix Modifier "Tempest Master's" (Tier: 2) }
++3 to Level of all Lightning Spell Skill Gems
+{ Suffix Modifier "of Zapping" (Tier: 2) }
+42% chance to Shock
+19% increased Cast Speed (crafted)
+#####
+43 armour cc64c5208a 12-09T07:34 10 chaos 10000
+Hydrascale Gauntlets
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Urchin's" (Tier: 1) }
++37 to Armour
+{ Prefix Modifier "Rotund" (Tier: 3) }
++121 to maximum Life
+{ Suffix Modifier "of Ryslatha" (Tier: 2) }
+Regenerate 58.4 Life per second
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++44% to Cold Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) }
++44% to Lightning Resistance
+#####
+44 jewel 3db03ca381 12-09T03:41 49 chaos 10000
+Cobalt Jewel
+--------
+Item Level: 83
+--------
+23% reduced Effect of Curses on you (implicit)
+--------
+{ Suffix Modifier "of Cunning" (Tier: 1) }
++9 to Dexterity and Intelligence
+{ Prefix Modifier "Pyromantic" (Tier: 1) }
+5% increased Cast Speed with Fire Skills
+{ Prefix Modifier "Electromantic" (Tier: 1) }
+4% increased Cast Speed with Lightning Skills
+{ Suffix Modifier "of Resistance" (Tier: 1) }
++10% to all Elemental Resistances
+--------
+Corrupted
+#####
+45 armour 0bd8c420a6 12-09T07:29 2 chaos 3429
+Blunt Arrow Quiver
+--------
+Item Level: 49
+--------
+Adds 8 to 15 Physical Damage to Attacks (implicit)
+--------
+{ Prefix Modifier "Flaming" (Tier: 5) }
+Adds 18 to 30 Fire Damage to Attacks
+{ Suffix Modifier "of Stinging" (Tier: 6) }
+16% increased Critical Strike Chance with Bows
+{ Prefix Modifier "Rotund" (Tier: 4) }
++97 to maximum Life
+{ Suffix Modifier "of the Furnace" (Tier: 4) }
++31% to Fire Resistance
+18% increased Elemental Damage with Attack Skills (crafted)
+#####
+46 accessory 19f81f7c1b 12-09T07:33 1 divine 10000
+Ruby Ring
+--------
+Quality (Attack Modifiers): +20% (augmented)
+--------
+Item Level: 71
+--------
++24% to Fire Resistance (implicit)
+--------
+{ Suffix Modifier "of the Elder" (Tier: 1) }
+Grants Level 22 Herald of Ash
+{ Prefix Modifier "Humming" (Tier: 9) }
+Adds 1 to 6 Lightning Damage to Attacks
+{ Suffix Modifier "of Radiance" (Tier: 1) }
+20% increased Global Accuracy Rating
+{ Prefix Modifier "Hale" (Tier: 8) }
++4 to maximum Life
+{ Suffix Modifier "of the Order" (Tier: 1) }
++1 to Minimum Frenzy Charges
+{ Suffix Modifier "of Radiance" (Tier: 1) }
+32% increased Light Radius
+{ Suffix Modifier "of the Order" (Tier: 1) }
+4% chance to gain a Frenzy Charge on Kill
+{ Master Crafted Prefix Modifier "Upgraded" }
+Non-Channelling Skills have -7 to Total Mana Cost (crafted)
+--------
+Elder Item
+Corrupted
+#####
+47 weapon 3bbea29644 12-09T07:37 10 divine 10000
+Profane Wand
+--------
+Quality: +26% (augmented)
+--------
+Item Level: 85
+--------
+14% increased Cast Speed (implicit)
+--------
+{ Prefix Modifier "Reaver's" (Tier: 6) }
+33% increased Physical Damage
+{ Prefix Modifier "Cryomancer's" (Tier: 2) }
+91% increased Cold Damage
+{ Prefix Modifier "Frozen" (Tier: 4) }
+Adds 30 to 54 Cold Damage to Spells
+{ Suffix Modifier "of Finesse" (Tier: 1) }
+32% increased Cast Speed
+{ Suffix Modifier "of Unmaking" (Tier: 1) }
+104% increased Spell Critical Strike Chance
+{ Suffix Modifier "of the Zephyr" (Tier: 2) }
+38% increased Projectile Speed
+{ Prefix Modifier "Reaver's" (Tier: 6) }
++58 to Accuracy Rating
+#####
+48 accessory 87acee456c 12-09T06:44 2 chaos 4281
+Moonstone Ring
+--------
+Item Level: 49
+--------
+9% increased Cast Speed (implicit)
+--------
+{ Suffix Modifier "of Nimbleness" (Tier: 2) }
+12% increased Cast Speed
+{ Suffix Modifier "of Joy" (Tier: 5) }
+27% increased Mana Regeneration Rate
+{ Prefix Modifier "Pirate's" (Tier: 3) }
++17% to Item Rarity
+{ Suffix Modifier "of Variegation" (Tier: 2) }
++13% to all Elemental Resistances
+#####
+49 weapon 1c4b2659cd 12-09T07:20 1 divine 6480
+Ambusher
+--------
+Item Level: 80
+--------
+42% increased Global Critical Strike Chance (implicit)
+--------
+{ Prefix Modifier "Winterbringer's" (Tier: 1) }
++2 to Level of Socketed Cold Gems
+{ Suffix Modifier "of the Savant" (Tier: 3) }
++41 to Intelligence
+{ Prefix Modifier "Electrocuting" (Tier: 2) }
+Adds 14 to 272 Lightning Damage
+{ Suffix Modifier "of Infamy" (Tier: 2) }
+23% increased Attack Speed
+{ Prefix Modifier "Mazarine" (Tier: 3) }
++123 to maximum Mana
+{ Suffix Modifier "of Recuperation" (Tier: 2) }
+Grants 24 Life per Enemy Hit
+#####
+50 weapon 8c2b947a0e 12-09T07:29 1 chaos 6479
+Tornado Wand
+--------
+Item Level: 80
+--------
+38% increased Spell Damage (implicit)
+--------
+{ Prefix Modifier "Occultist's" (Tier: 4) }
+57% increased Spell Damage
+{ Suffix Modifier "of Legerdemain" (Tier: 4) }
+19% increased Cast Speed
+{ Suffix Modifier "of Ferocity" (Tier: 2) }
++30% to Global Critical Strike Multiplier
+{ Suffix Modifier "of the Zephyr" (Tier: 2) }
+37% increased Projectile Speed
+#####
+51 armour cb0597ce21 12-09T07:28 13 divine 10000
+Warlock Gloves
+--------
+Item Level: 85
+--------
+{ Prefix Modifier "Scorching" (Tier: 1) }
+Adds 14 to 24 Fire Damage to Attacks
+{ Suffix Modifier "of Grandmastery" (Tier: 1) }
+16% increased Attack Speed
+{ Prefix Modifier "Unassailable" (Tier: 1) }
+96% increased Energy Shield
+{ Suffix Modifier "of the Magma" (Tier: 2) }
++42% to Fire Resistance
+{ Suffix Modifier "of the Ice" (Tier: 2) }
++43% to Cold Resistance
+{ Master Crafted Prefix Modifier "Upgraded" }
++21 to maximum Energy Shield (crafted)

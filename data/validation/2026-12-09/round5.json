@@ -1,0 +1,942 @@
+{
+"taken": "2026-12-09 15:55-17:25 KST",
+"how": "round 5: PoE1 Covens only (PoE2 Forbidden Rites no longer on the trade site); rare, priced, indexed in the last 24 h, newest first, random among the 100 newest; 13 each of weapon/armour/accessory/jewel; random ilvl band (jewels any); dedup against rounds 1-4",
+"items": [
+{
+"id": "r5-0",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "32422a52aa",
+"indexed": "2026-12-09T06:46",
+"price": {
+"a": 25.0,
+"c": "chaos"
+},
+"base": "Moonstone Ring",
+"ilvl": 59,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 4300,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nMoonstone Ring\n--------\nItem Level: 59\n--------\n9% increased Cast Speed (implicit)\n--------\n{ Prefix Modifier \"Burnished\" (Tier: 5) }\nAdds 3 to 4 Physical Damage to Attacks\n{ Suffix Modifier \"of Expertise\" (Tier: 1) }\n15% increased Cast Speed\n{ Prefix Modifier \"Stalwart\" (Tier: 5) }\n+50 to maximum Life\n{ Suffix Modifier \"of Success\" (Tier: 6) }\nGain 10 Life per Enemy Killed\n{ Suffix Modifier \"of Diffusion\" (Tier: 3) }\nGain 22 Mana per Enemy Killed\n{ Master Crafted Prefix Modifier \"Upgraded\" }\nNon-Channelling Skills have -6 to Total Mana Cost (crafted)"
+},
+{
+"id": "r5-1",
+"game": "poe1",
+"group": "jewel",
+"listingId": "7f4f4295a7",
+"indexed": "2026-12-09T03:57",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Large Cluster Jewel",
+"ilvl": 79,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nLarge Cluster Jewel\n--------\nItem Level: 79\n--------\nAdds 11 Passive Skills (enchant)\n2 Added Passive Skills are Jewel Sockets (enchant)\nAdded Small Passive Skills grant: Minions deal 10% increased Damage (enchant)\n--------\n{ Prefix Modifier \"Studded\" (Tier: 2) }\nAdded Small Passive Skills also grant: +22 to Armour\n{ Suffix Modifier \"of the Pupil\" (Tier: 3) }\nAdded Small Passive Skills also grant: +3 to Intelligence\n{ Suffix Modifier \"of Ravaging\" (Tier: 2) }\nAdded Small Passive Skills also grant: Minions have 2% increased Attack and Cast Speed\n{ Prefix Modifier \"Potent\" (Tier: 2) }\nAdded Small Passive Skills have 25% increased Effect"
+},
+{
+"id": "r5-2",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "ed48402eb0",
+"indexed": "2026-12-09T06:47",
+"price": {
+"a": 10.0,
+"c": "chaos"
+},
+"base": "Two-Stone Ring",
+"ilvl": 81,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nTwo-Stone Ring\n--------\nItem Level: 81\n--------\n+13% to Cold and Lightning Resistances (implicit)\n--------\n{ Prefix Modifier \"Burnished\" (Tier: 5) }\nAdds 3 to 4 Physical Damage to Attacks\n{ Prefix Modifier \"Cremating\" (Tier: 1) }\nAdds 23 to 43 Fire Damage to Attacks\n{ Suffix Modifier \"of the Ice\" (Tier: 2) }\n+43% to Cold Resistance\n{ Suffix Modifier \"of the Order\" (Tier: 1) }\n+19% to Lightning and Chaos Resistances"
+},
+{
+"id": "r5-3",
+"game": "poe1",
+"group": "armour",
+"listingId": "8c101fdeb2",
+"indexed": "2026-12-09T06:52",
+"price": {
+"a": 30.0,
+"c": "chaos"
+},
+"base": "Zealot Boots",
+"ilvl": 72,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nZealot Boots\n--------\nItem Level: 72\n--------\n7% increased Life Regeneration rate (implicit)\n+13% to Lightning Resistance (implicit)\n--------\n{ Prefix Modifier \"Athlete's\" (Tier: 1) }\n+115 to maximum Life\n{ Suffix Modifier \"of the Flatworm\" (Tier: 6) }\nRegenerate 9.8 Life per second\n{ Prefix Modifier \"Cerulean\" (Tier: 8) }\n+36 to maximum Mana\n{ Suffix Modifier \"of the Lightning\" (Tier: 2) }\n+43% to Lightning Resistance\n{ Prefix Modifier \"Cheetah's\" (Tier: 2) }\n30% increased Movement Speed\n+20% to Fire and Cold Resistances (crafted)"
+},
+{
+"id": "r5-4",
+"game": "poe1",
+"group": "armour",
+"listingId": "c4fd2263fc",
+"indexed": "2026-12-09T06:52",
+"price": {
+"a": 1.0,
+"c": "chaos"
+},
+"base": "Conjurer Gloves",
+"ilvl": 75,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nConjurer Gloves\n--------\nItem Level: 75\n--------\n{ Prefix Modifier \"Honed\" (Tier: 1) }\nAdds 6 to 10 Physical Damage to Attacks\n{ Prefix Modifier \"Monk's\" (Tier: 2) }\n+9 to maximum Energy Shield\n{ Prefix Modifier \"Monk's\" (Tier: 2) }\n+18 to maximum Life\n{ Suffix Modifier \"of the Furnace\" (Tier: 4) }\n+34% to Fire Resistance\n{ Suffix Modifier \"of the Polar Bear\" (Tier: 3) }\n+41% to Cold Resistance\n{ Suffix Modifier \"of Conquest\" (Tier: 3) }\nGain 38 Life per Enemy Killed\n+70 to maximum Life (crafted)"
+},
+{
+"id": "r5-5",
+"game": "poe1",
+"group": "armour",
+"listingId": "29777795a9",
+"indexed": "2026-12-09T06:54",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Spike-Point Arrow Quiver",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nSpike-Point Arrow Quiver\n--------\nItem Level: 85\n--------\n30% increased Critical Strike Chance with Bows (implicit)\n--------\n{ Prefix Modifier \"Cremating\" (Tier: 1) }\nAdds 43 to 85 Fire Damage to Attacks\n{ Suffix Modifier \"of Ferocity\" (Tier: 2) }\n+33% to Critical Strike Multiplier with Bows\n{ Suffix Modifier \"of Permeation\" (Tier: 2) }\nGain 28 Mana per Enemy Killed\n{ Suffix Modifier \"of the Gale\" (Tier: 1) }\n45% increased Projectile Speed\n26% increased Elemental Damage with Attack Skills (crafted)"
+},
+{
+"id": "r5-6",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "a580cfec37",
+"indexed": "2026-12-09T06:55",
+"price": {
+"a": 40.0,
+"c": "chaos"
+},
+"base": "Amethyst Ring",
+"ilvl": 78,
+"rarity": "Rare",
+"corrupted": true,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nAmethyst Ring\n--------\nItem Level: 78\n--------\nBleeding cannot be inflicted on you (implicit)\n--------\n{ Prefix Modifier \"Crackling\" (Tier: 6) }\nAdds 1 to 27 Lightning Damage to Attacks\n{ Suffix Modifier \"of Precision\" (Tier: 4) }\n+134 to Accuracy Rating\n{ Suffix Modifier \"of the Volcano\" (Tier: 3) }\n+40% to Fire Resistance\n{ Suffix Modifier \"of the Storm\" (Tier: 6) }\n+19% to Lightning Resistance\n+44 to maximum Life (crafted)\n--------\nCorrupted"
+},
+{
+"id": "r5-7",
+"game": "poe1",
+"group": "weapon",
+"listingId": "574ebba7f0",
+"indexed": "2026-12-09T05:19",
+"price": {
+"a": 20.0,
+"c": "chaos"
+},
+"base": "Crystal Wand",
+"ilvl": 57,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 2359,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nCrystal Wand\n--------\nItem Level: 57\n--------\nAdds 4 to 12 Cold Damage to Spells and Attacks (implicit)\n--------\n{ Suffix Modifier \"of Seeping\" (Tier: 5) }\n+18% to Physical Damage over Time Multiplier\n{ Prefix Modifier \"Smoking\" (Tier: 8) }\nAdds 15 to 29 Fire Damage\n{ Prefix Modifier \"Bitter\" (Tier: 8) }\n18% increased Cold Damage\n{ Prefix Modifier \"Frigid\" (Tier: 6) }\nAdds 17 to 28 Cold Damage to Spells\n{ Suffix Modifier \"of Prestidigitation\" (Tier: 3) }\n21% increased Cast Speed"
+},
+{
+"id": "r5-8",
+"game": "poe1",
+"group": "armour",
+"listingId": "8ca43bab47",
+"indexed": "2026-12-09T06:54",
+"price": {
+"a": 10.0,
+"c": "divine"
+},
+"base": "Titan Gauntlets",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nTitan Gauntlets\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 85\n--------\nProjectiles Pierce an additional Target (implicit)\nShocks you inflict spread to other Enemies within 1.2 metres (implicit)\n--------\n{ Fractured Prefix Modifier \"Chosen\" (Tier: 1) }\n35% of Physical Damage Converted to Cold Damage (fractured)\n{ Suffix Modifier \"of the Jaguar\" (Tier: 4) }\n+41 to Dexterity\n{ Prefix Modifier \"Pirate's\" (Tier: 1) }\n+29% to Item Rarity\n{ Suffix Modifier \"of Ephij\" (Tier: 1) }\n+47% to Lightning Resistance\n{ Master Crafted Prefix Modifier \"Upgraded\" }\n25% of Physical Damage Converted to Lightning Damage (crafted)"
+},
+{
+"id": "r5-9",
+"game": "poe1",
+"group": "jewel",
+"listingId": "ab48e3e246",
+"indexed": "2026-12-09T03:58",
+"price": {
+"a": 2.0,
+"c": "divine"
+},
+"base": "Large Cluster Jewel",
+"ilvl": 83,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nLarge Cluster Jewel\n--------\nItem Level: 83\n--------\nAdds 8 Passive Skills (enchant)\n2 Added Passive Skills are Jewel Sockets (enchant)\nAdded Small Passive Skills grant: Axe Attacks deal 12% increased Damage with Hits and Ailments (enchant)\nAdded Small Passive Skills grant: Sword Attacks deal 12% increased Damage with Hits and Ailments (enchant)\n--------\n{ Suffix Modifier \"of the Seal\" (Tier: 2) }\nAdded Small Passive Skills also grant: +5% to Cold Resistance\n{ Prefix Modifier \"Notable\" (Tier: 1) }\n1 Added Passive Skill is Bloodscent\n{ Suffix Modifier \"of Significance\" (Tier: 1) }\n1 Added Passive Skill is Martial Prowess\n{ Prefix Modifier \"Notable\" (Tier: 1) }\n1 Added Passive Skill is Wound Aggravation"
+},
+{
+"id": "r5-10",
+"game": "poe1",
+"group": "armour",
+"listingId": "9d0fddcf98",
+"indexed": "2026-12-09T06:53",
+"price": {
+"a": 99.0,
+"c": "chaos"
+},
+"base": "Heat-attuned Tower Shield",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nHeat-attuned Tower Shield\n--------\nItem Level: 85\n--------\nScorch Enemies when you Block their Damage (implicit)\n--------\n{ Prefix Modifier \"Encased\" (Tier: 4) }\n+162 to Armour\n{ Prefix Modifier \"Urchin's\" (Tier: 2) }\n+144 to maximum Life\n{ Suffix Modifier \"of Recuperation\" (Tier: 2) }\nRegenerate 107.2 Life per second\n{ Suffix Modifier \"of the Magma\" (Tier: 2) }\n+45% to Fire Resistance"
+},
+{
+"id": "r5-11",
+"game": "poe1",
+"group": "weapon",
+"listingId": "123ac6d259",
+"indexed": "2026-12-09T06:38",
+"price": {
+"a": 5.0,
+"c": "chaos"
+},
+"base": "Sundering Axe",
+"ilvl": 61,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 2358,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nSundering Axe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 61\n--------\n+20% to Damage over Time Multiplier for Bleeding (implicit)\n--------\n{ Prefix Modifier \"Frosted\" (Tier: 10) }\nAdds 3 to 7 Cold Damage\n{ Prefix Modifier \"Crackling\" (Tier: 7) }\nAdds 6 to 120 Lightning Damage\n{ Suffix Modifier \"of Infamy\" (Tier: 2) }\n23% increased Attack Speed\n{ Suffix Modifier \"of Anger\" (Tier: 5) }\n+15% to Global Critical Strike Multiplier\n{ Suffix Modifier \"of Regenesis\" (Tier: 4) }\nGrants 18 Life per Enemy Hit\n81% increased Physical Damage (crafted)"
+},
+{
+"id": "r5-12",
+"game": "poe1",
+"group": "jewel",
+"listingId": "f276c631fa",
+"indexed": "2026-12-09T04:09",
+"price": {
+"a": 150.0,
+"c": "divine"
+},
+"base": "Viridian Jewel",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nViridian Jewel\n--------\nItem Level: 85\n--------\n{ Suffix Modifier \"of Athletics\" (Tier: 1) }\n+10 to Strength and Dexterity\n{ Prefix Modifier \"Bandit's\" (Tier: 1) }\n5% increased Attack Speed with One Handed Melee Weapons\n{ Prefix Modifier \"Vivid\" (Tier: 1) }\n7% increased maximum Life\n{ Suffix Modifier \"of the Phoenix\" (Tier: 1) }\n+2% to maximum Fire Resistance"
+},
+{
+"id": "r5-13",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "2ef409c337",
+"indexed": "2026-12-09T07:17",
+"price": {
+"a": 1.0,
+"c": "chaos"
+},
+"base": "Onyx Amulet",
+"ilvl": 70,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nOnyx Amulet\n--------\nItem Level: 70\n--------\n+14 to all Attributes (implicit)\n--------\n{ Prefix Modifier \"Chanter's\" (Tier: 5) }\n3% increased Spell Damage\n{ Suffix Modifier \"of Acrimony\" (Tier: 5) }\n+8% to Damage over Time Multiplier\n{ Suffix Modifier \"of Coals\" (Tier: 4) }\n15% increased Fire Damage\n{ Suffix Modifier \"of the Storm\" (Tier: 6) }\n+23% to Lightning Resistance"
+},
+{
+"id": "r5-14",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "65dd04294c",
+"indexed": "2026-12-09T07:28",
+"price": {
+"a": 3.0,
+"c": "divine"
+},
+"base": "Bone Ring",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nBone Ring\n--------\nItem Level: 85\n--------\nMinions have +10% to all Elemental Resistances (implicit)\n--------\n{ Fractured Suffix Modifier \"of the Order\" (Tier: 1) }\n+33 to Strength and Intelligence (fractured)\n{ Prefix Modifier \"Blazing\" (Tier: 4) }\n+30 to maximum Energy Shield\n{ Prefix Modifier \"Sanguine\" (Tier: 6) }\n+34 to maximum Life\n{ Suffix Modifier \"of the Rainbow\" (Tier: 1) }\n+16% to all Elemental Resistances\n{ Suffix Modifier \"of Exile\" (Tier: 2) }\n+30% to Chaos Resistance\n{ Prefix Modifier \"Marchioness's\" (Tier: 3) }\nMinions deal 28% increased Damage"
+},
+{
+"id": "r5-15",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "550dd38c4a",
+"indexed": "2026-12-09T07:29",
+"price": {
+"a": 50.0,
+"c": "chaos"
+},
+"base": "Two-Stone Ring",
+"ilvl": 83,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nTwo-Stone Ring\n--------\nItem Level: 83\n--------\n+15% to Fire and Cold Resistances (implicit)\n--------\n{ Prefix Modifier \"Robust\" (Tier: 3) }\n+83 to maximum Life\n{ Prefix Modifier \"Pirate's\" (Tier: 3) }\n+31% to Item Rarity\n{ Suffix Modifier \"of the Inuit\" (Tier: 8) }\n+9% to Cold Resistance\n{ Suffix Modifier \"of the Underground\" }\nCurse Enemies with Despair on Hit"
+},
+{
+"id": "r5-16",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "f973a03dad",
+"indexed": "2026-12-09T07:27",
+"price": {
+"a": 40.0,
+"c": "chaos"
+},
+"base": "Onyx Amulet",
+"ilvl": 81,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nOnyx Amulet\n--------\nItem Level: 81\n--------\n+15 to all Attributes (implicit)\n--------\n{ Prefix Modifier \"Rotund\" (Tier: 3) }\n+86 to maximum Life\n{ Suffix Modifier \"of Elation\" (Tier: 4) }\n33% increased Mana Regeneration Rate\n{ Suffix Modifier \"of Archaeology\" (Tier: 2) }\n+18% to Item Rarity\n{ Suffix Modifier \"of the Underground\" }\nMinions deal 29% increased Damage\n+29 to maximum Energy Shield (crafted)"
+},
+{
+"id": "r5-17",
+"game": "poe1",
+"group": "weapon",
+"listingId": "d455110edc",
+"indexed": "2026-12-09T07:29",
+"price": {
+"a": 40.0,
+"c": "chaos"
+},
+"base": "Void Sceptre",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nVoid Sceptre\n--------\nItem Level: 85\n--------\n40% increased Elemental Damage (implicit)\n--------\n{ Prefix Modifier \"Incanter's\" (Tier: 3) }\n73% increased Spell Damage\n{ Suffix Modifier \"of the Order\" (Tier: 1) }\n+24% to Fire Damage over Time Multiplier\n{ Suffix Modifier \"of Precision\" (Tier: 4) }\n+136 to Accuracy Rating\n{ Prefix Modifier \"Chosen\" (Tier: 1) }\nAttacks with this Weapon Penetrate 14% Elemental Resistances"
+},
+{
+"id": "r5-18",
+"game": "poe1",
+"group": "armour",
+"listingId": "a75ddbdabf",
+"indexed": "2026-12-09T07:27",
+"price": {
+"a": 80.0,
+"c": "chaos"
+},
+"base": "Shagreen Boots",
+"ilvl": 76,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nShagreen Boots\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 76\n--------\n38% chance to Avoid being Poisoned (implicit)\n4% increased Action Speed (implicit)\n--------\n{ Prefix Modifier \"Rotund\" (Tier: 3) }\n+85 to maximum Life\n{ Suffix Modifier \"of the Magma\" (Tier: 2) }\n+42% to Fire Resistance\n{ Suffix Modifier \"of the Ice\" (Tier: 2) }\n+43% to Cold Resistance\n{ Prefix Modifier \"Cheetah's\" (Tier: 2) }\n30% increased Movement Speed\n+31% to Lightning Resistance (crafted)"
+},
+{
+"id": "r5-19",
+"game": "poe1",
+"group": "jewel",
+"listingId": "e25b3ef566",
+"indexed": "2026-12-09T05:29",
+"price": {
+"a": 80.0,
+"c": "divine"
+},
+"base": "Large Cluster Jewel",
+"ilvl": 84,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nLarge Cluster Jewel\n--------\nItem Level: 84\n--------\nAdds 12 Passive Skills (enchant)\n2 Added Passive Skills are Jewel Sockets (enchant)\nAdded Small Passive Skills grant: Minions deal 10% increased Damage (enchant)\n--------\n{ Suffix Modifier \"of the Seal\" (Tier: 2) }\nAdded Small Passive Skills also grant: +5% to Cold Resistance\n{ Prefix Modifier \"Sanguine\" (Tier: 1) }\nAdded Small Passive Skills also grant: +10 to Maximum Life\n{ Suffix Modifier \"of Razing\" (Tier: 1) }\nAdded Small Passive Skills also grant: Minions have 3% increased Attack and Cast Speed\n{ Prefix Modifier \"Powerful\" (Tier: 1) }\nAdded Small Passive Skills have 35% increased Effect"
+},
+{
+"id": "r5-20",
+"game": "poe1",
+"group": "weapon",
+"listingId": "bf02f338f6",
+"indexed": "2026-12-09T07:08",
+"price": {
+"a": 48.0,
+"c": "alch"
+},
+"base": "Imperial Staff",
+"ilvl": 75,
+"rarity": "Rare",
+"corrupted": true,
+"mirrored": false,
+"nResults": 6488,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nImperial Staff\n--------\nItem Level: 75\n--------\n+25% Chance to Block Spell Damage (implicit)\n--------\n{ Suffix Modifier \"of the Titan\" (Tier: 2) }\n+46 to Strength\n{ Suffix Modifier \"of Sortilege\" (Tier: 2) }\n42% increased Cast Speed\n{ Suffix Modifier \"of Calamity\" (Tier: 3) }\n117% increased Spell Critical Strike Chance\n{ Prefix Modifier \"Blue\" (Tier: 2) }\n+194 to maximum Mana\n{ Prefix Modifier \"Winter Beckoner's\" (Tier: 2) }\n+3 to Level of all Cold Spell Skill Gems\n60% increased Physical Damage (crafted)\n--------\nCorrupted"
+},
+{
+"id": "r5-21",
+"game": "poe1",
+"group": "armour",
+"listingId": "8a47a8c5d0",
+"indexed": "2026-12-09T07:28",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Two-Toned Boots",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nTwo-Toned Boots\n--------\nQuality: +27% (augmented)\n--------\nItem Level: 85\n--------\n+20% to Cold and Lightning Resistances (implicit)\n--------\n{ Suffix Modifier \"of the Wind\" (Tier: 1) }\n+51 to Dexterity\n{ Suffix Modifier \"of the Genius\" (Tier: 1) }\n+55 to Intelligence\n{ Prefix Modifier \"Unreal\" (Tier: 2) }\n91% increased Evasion and Energy Shield\n{ Prefix Modifier \"Zaffre\" (Tier: 1) }\n+70 to maximum Mana\n{ Suffix Modifier \"of Ephij\" (Tier: 1) }\n+48% to Lightning Resistance\n24% increased Movement Speed (crafted)"
+},
+{
+"id": "r5-22",
+"game": "poe1",
+"group": "weapon",
+"listingId": "81e5f058cf",
+"indexed": "2026-12-09T05:54",
+"price": {
+"a": 10.0,
+"c": "divine"
+},
+"base": "Royal Staff",
+"ilvl": 29,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 2344,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nRoyal Staff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 29\n--------\n+20% Chance to Block Spell Damage (implicit)\n--------\n{ Suffix Modifier \"of Menace\" (Tier: 6) }\n66% increased Spell Critical Strike Chance\n{ Suffix Modifier \"of Stinging\" (Tier: 5) }\n17% increased Critical Strike Chance\n{ Prefix Modifier \"Magister's\" (Tier: 2) }\n+1 to Level of all Spell Skill Gems\n{ Prefix Modifier \"Lithomancer's\" (Tier: 3) }\n+2 to Level of all Physical Spell Skill Gems\n{ Suffix Modifier \"of Success\" (Tier: 6) }\nGain 10 Life per Enemy Killed\n76% increased Spell Damage (crafted)"
+},
+{
+"id": "r5-23",
+"game": "poe1",
+"group": "jewel",
+"listingId": "ddb601a35a",
+"indexed": "2026-12-09T03:54",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Large Cluster Jewel",
+"ilvl": 83,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nLarge Cluster Jewel\n--------\nItem Level: 83\n--------\nAdds 8 Passive Skills (enchant)\n2 Added Passive Skills are Jewel Sockets (enchant)\nAdded Small Passive Skills grant: 12% increased Lightning Damage (enchant)\n--------\n{ Suffix Modifier \"of the Cloud\" (Tier: 3) }\nAdded Small Passive Skills also grant: +2 to All Attributes\n{ Prefix Modifier \"Harmful\" (Tier: 3) }\nAdded Small Passive Skills also grant: 2% increased Damage\n{ Suffix Modifier \"of Significance\" (Tier: 1) }\n1 Added Passive Skill is Doryani's Lesson\n{ Prefix Modifier \"Notable\" (Tier: 1) }\n1 Added Passive Skill is Prismatic Heart"
+},
+{
+"id": "r5-24",
+"game": "poe1",
+"group": "weapon",
+"listingId": "bd3ecb5850",
+"indexed": "2026-12-09T06:28",
+"price": {
+"a": 50.0,
+"c": "chaos"
+},
+"base": "Karui Sceptre",
+"ilvl": 66,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 2345,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nKarui Sceptre\n--------\nItem Level: 66\n--------\n26% increased Elemental Damage (implicit)\n--------\n{ Prefix Modifier \"Smiting\" (Tier: 3) }\n80% increased Lightning Damage\n{ Prefix Modifier \"Discharging\" (Tier: 3) }\nAdds 14 to 227 Lightning Damage\n{ Suffix Modifier \"of Rage\" (Tier: 4) }\n+23% to Global Critical Strike Multiplier\n{ Suffix Modifier \"of Zapping\" (Tier: 2) }\n29% chance to Shock\n17% increased Cast Speed (crafted)"
+},
+{
+"id": "r5-25",
+"game": "poe1",
+"group": "jewel",
+"listingId": "81e07896b6",
+"indexed": "2026-12-09T03:33",
+"price": {
+"a": 80.0,
+"c": "chaos"
+},
+"base": "Hypnotic Eye Jewel",
+"ilvl": 83,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nHypnotic Eye Jewel\n--------\nItem Level: 83\n--------\n{ Prefix Modifier \"Seething\" (Tier: 3) }\n+27 to maximum Energy Shield\n{ Prefix Modifier \"Breathtaking\" (Tier: 1) }\nRegenerate 19 Energy Shield per second\n{ Suffix Modifier \"of Maneuvering\" (Tier: 1) }\n32% increased Evasion Rating while moving"
+},
+{
+"id": "r5-26",
+"game": "poe1",
+"group": "armour",
+"listingId": "bf2f7b5536",
+"indexed": "2026-12-09T07:20",
+"price": {
+"a": 10.0,
+"c": "chaos"
+},
+"base": "Ursine Pelt",
+"ilvl": 71,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nUrsine Pelt\n--------\nItem Level: 71\n--------\n{ Suffix Modifier \"of the Philosopher\" (Tier: 6) }\n+30 to Intelligence\n{ Prefix Modifier \"Dragonfly's\" (Tier: 2) }\n34% increased Evasion Rating\n{ Prefix Modifier \"Athlete's\" (Tier: 2) }\n+127 to maximum Life\n{ Suffix Modifier \"of the Kiln\" (Tier: 5) }\n+26% to Fire Resistance\n{ Prefix Modifier \"Dragonfly's\" (Tier: 2) }\n14% increased Stun and Block Recovery\n{ Master Crafted Suffix Modifier \"of Craft\" }\n+13% to Cold and Chaos Resistances (crafted)"
+},
+{
+"id": "r5-27",
+"game": "poe1",
+"group": "armour",
+"listingId": "c5880a283f",
+"indexed": "2026-12-09T07:23",
+"price": {
+"a": 20.0,
+"c": "chaos"
+},
+"base": "Necromancer Circlet",
+"ilvl": 72,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nNecromancer Circlet\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 72\n--------\n{ Suffix Modifier \"of Radiance\" (Tier: 1) }\n18% increased Global Accuracy Rating\n{ Prefix Modifier \"Indomitable\" (Tier: 2) }\n86% increased Energy Shield\n{ Suffix Modifier \"of the Ice\" (Tier: 2) }\n+45% to Cold Resistance\n{ Suffix Modifier \"of Exile\" (Tier: 2) }\n+27% to Chaos Resistance\n{ Suffix Modifier \"of Radiance\" (Tier: 1) }\n28% increased Light Radius\n+44 to maximum Energy Shield (crafted)"
+},
+{
+"id": "r5-28",
+"game": "poe1",
+"group": "weapon",
+"listingId": "51870379dc",
+"indexed": "2026-12-09T07:33",
+"price": {
+"a": 3.0,
+"c": "chaos"
+},
+"base": "Tornado Wand",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nTornado Wand\n--------\nItem Level: 85\n--------\n36% increased Spell Damage (implicit)\n--------\n{ Prefix Modifier \"Professor's\" (Tier: 5) }\n47% increased Spell Damage\n{ Suffix Modifier \"of Sortilege\" (Tier: 2) }\n25% increased Cast Speed\n{ Suffix Modifier \"of Penetrating\" (Tier: 2) }\n34% increased Critical Strike Chance\n{ Prefix Modifier \"Zaffre\" (Tier: 1) }\n+154 to maximum Mana\n{ Suffix Modifier \"of Restoration\" (Tier: 7) }\nGrants 6 Life per Enemy Hit"
+},
+{
+"id": "r5-29",
+"game": "poe1",
+"group": "armour",
+"listingId": "376b1a08cf",
+"indexed": "2026-12-09T07:30",
+"price": {
+"a": 10.0,
+"c": "chaos"
+},
+"base": "Warlock Boots",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nWarlock Boots\n--------\nItem Level: 85\n--------\n{ Prefix Modifier \"Athlete's\" (Tier: 1) }\n+116 to maximum Life\n{ Prefix Modifier \"Zaffre\" (Tier: 1) }\n+71 to maximum Mana\n{ Suffix Modifier \"of Haast\" (Tier: 1) }\n+48% to Cold Resistance\n{ Prefix Modifier \"Cheetah's\" (Tier: 2) }\n30% increased Movement Speed"
+},
+{
+"id": "r5-30",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "b819272f1b",
+"indexed": "2026-12-09T07:31",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Amethyst Ring",
+"ilvl": 71,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nAmethyst Ring\n--------\nItem Level: 71\n--------\n+18% to Chaos Resistance (implicit)\n--------\n{ Prefix Modifier \"Snapping\" (Tier: 7) }\nAdds 2 to 22 Lightning Damage to Attacks\n{ Suffix Modifier \"of Expertise\" (Tier: 1) }\n16% increased Cast Speed\n{ Suffix Modifier \"of the Lizard\" (Tier: 6) }\nRegenerate 6.2 Life per second\n{ Prefix Modifier \"Sapphire\" (Tier: 10) }\n+30 to maximum Mana\n{ Prefix Modifier \"Dragon's\" (Tier: 2) }\n+20% to Item Rarity"
+},
+{
+"id": "r5-31",
+"game": "poe1",
+"group": "jewel",
+"listingId": "0cf8b9ccf8",
+"indexed": "2026-12-09T07:34",
+"price": {
+"a": 150.0,
+"c": "chaos"
+},
+"base": "Searching Eye Jewel",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nSearching Eye Jewel\n--------\nItem Level: 85\n--------\n{ Fractured Prefix Modifier \"Encased\" (Tier: 1) }\n+246 to Armour (fractured)\n{ Prefix Modifier \"Beryl\" (Tier: 4) }\n+23 to maximum Mana\n{ Suffix Modifier \"of Opportunity\" (Tier: 1) }\n7% increased Attack Speed if you've dealt a Critical Strike Recently\n{ Suffix Modifier \"of Readiness\" (Tier: 2) }\n+2% Chance to Block Spell Damage if you were Damaged by a Hit Recently"
+},
+{
+"id": "r5-32",
+"game": "poe1",
+"group": "jewel",
+"listingId": "a4034b0f5d",
+"indexed": "2026-12-09T07:32",
+"price": {
+"a": 25.0,
+"c": "chaos"
+},
+"base": "Hypnotic Eye Jewel",
+"ilvl": 83,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nHypnotic Eye Jewel\n--------\nItem Level: 83\n--------\n{ Prefix Modifier \"Carapaced\" (Tier: 2) }\n+104 to Armour\n{ Prefix Modifier \"Tainted\" (Tier: 6) }\n1 to 6 Added Spell Chaos Damage while Dual Wielding\n{ Suffix Modifier \"of Opportunity\" (Tier: 1) }\n6% increased Attack Speed if you've dealt a Critical Strike Recently"
+},
+{
+"id": "r5-33",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "dd76cc02a0",
+"indexed": "2026-12-09T07:31",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Jade Amulet",
+"ilvl": 79,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nJade Amulet\n--------\nItem Level: 79\n--------\n+26 to Dexterity (implicit)\n--------\n{ Suffix Modifier \"of the Titan\" (Tier: 2) }\n+44 to Strength\n{ Suffix Modifier \"of Piercing\" (Tier: 4) }\n23% increased Global Critical Strike Chance\n{ Suffix Modifier \"of Destruction\" (Tier: 1) }\n+38% to Global Critical Strike Multiplier\n{ Prefix Modifier \"Lobstered\" (Tier: 5) }\n16% increased Armour"
+},
+{
+"id": "r5-34",
+"game": "poe1",
+"group": "jewel",
+"listingId": "3b2f47406f",
+"indexed": "2026-12-09T06:45",
+"price": {
+"a": 10.0,
+"c": "chaos"
+},
+"base": "Cobalt Jewel",
+"ilvl": 83,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nCobalt Jewel\n--------\nItem Level: 83\n--------\n{ Prefix Modifier \"Pyromantic\" (Tier: 1) }\n4% increased Cast Speed with Fire Skills\n{ Suffix Modifier \"of Unmaking\" (Tier: 1) }\n+13% to Critical Strike Multiplier for Spell Damage\n{ Suffix Modifier \"of Resistance\" (Tier: 1) }\n+9% to all Elemental Resistances"
+},
+{
+"id": "r5-35",
+"game": "poe1",
+"group": "jewel",
+"listingId": "7f17b91f20",
+"indexed": "2026-12-09T04:15",
+"price": {
+"a": 8.0,
+"c": "divine"
+},
+"base": "Medium Cluster Jewel",
+"ilvl": 77,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nMedium Cluster Jewel\n--------\nItem Level: 77\n--------\nAdds 4 Passive Skills (enchant)\n1 Added Passive Skill is a Jewel Socket (enchant)\nAdded Small Passive Skills grant: 12% increased Totem Damage (enchant)\n--------\n{ Suffix Modifier \"of Banishment\" (Tier: 2) }\nAdded Small Passive Skills also grant: +4% to Chaos Resistance\n{ Suffix Modifier \"of the Salamander\" (Tier: 2) }\nAdded Small Passive Skills also grant: +5% to Fire Resistance\n{ Prefix Modifier \"Notable\" (Tier: 1) }\n1 Added Passive Skill is Ancestral Echo\n{ Prefix Modifier \"Notable\" (Tier: 1) }\n1 Added Passive Skill is Snaring Spirits"
+},
+{
+"id": "r5-36",
+"game": "poe1",
+"group": "weapon",
+"listingId": "5d8533ebdc",
+"indexed": "2026-12-09T05:22",
+"price": {
+"a": 1.0,
+"c": "chaos"
+},
+"base": "Assassin Bow",
+"ilvl": 66,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 2345,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nAssassin Bow\n--------\nItem Level: 66\n--------\n+21% to Global Critical Strike Multiplier (implicit)\n--------\n{ Prefix Modifier \"Paragon's\" (Tier: 1) }\n+1 to Level of Socketed Gems\n{ Suffix Modifier \"of Darting\" (Tier: 5) }\n15% increased Projectile Speed\n{ Suffix Modifier \"of Impact\" (Tier: 5) }\n14% increased Stun Duration on Enemies\n{ Prefix Modifier \"Unleashed\" (Tier: 3) }\n66% increased Elemental Damage with Attack Skills"
+},
+{
+"id": "r5-37",
+"game": "poe1",
+"group": "weapon",
+"listingId": "ef4c3aba20",
+"indexed": "2026-12-09T07:19",
+"price": {
+"a": 60.0,
+"c": "chaos"
+},
+"base": "Eclipse Staff",
+"ilvl": 77,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 6483,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nEclipse Staff\n--------\nItem Level: 77\n--------\n100% increased Global Critical Strike Chance (implicit)\n--------\n{ Prefix Modifier \"Occultist's\" (Tier: 4) }\n120% increased Spell Damage\n{ Suffix Modifier \"of the Fervid\" (Tier: 4) }\n+37% to Fire Damage over Time Multiplier\n{ Prefix Modifier \"Flaming\" (Tier: 5) }\nAdds 37 to 81 Fire Damage to Spells\n{ Suffix Modifier \"of Incision\" (Tier: 1) }\n37% increased Critical Strike Chance"
+},
+{
+"id": "r5-38",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "6eeb2cf6e4",
+"indexed": "2026-12-09T07:06",
+"price": {
+"a": 1.0,
+"c": "alch"
+},
+"base": "Paua Ring",
+"ilvl": 55,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 4274,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nPaua Ring\n--------\nItem Level: 55\n--------\n+21 to maximum Mana (implicit)\n--------\n{ Suffix Modifier \"of the Goliath\" (Tier: 4) }\n+34 to Strength\n{ Prefix Modifier \"Burnished\" (Tier: 5) }\nAdds 2 to 5 Physical Damage to Attacks\n{ Suffix Modifier \"of Skill\" (Tier: 1) }\n7% increased Attack Speed\n{ Suffix Modifier \"of Expertise\" (Tier: 1) }\n14% increased Cast Speed\n{ Prefix Modifier \"Glittering\" (Tier: 9) }\n+11 to maximum Energy Shield"
+},
+{
+"id": "r5-39",
+"game": "poe1",
+"group": "jewel",
+"listingId": "4cdd338959",
+"indexed": "2026-12-09T06:43",
+"price": {
+"a": 8.0,
+"c": "chaos"
+},
+"base": "Viridian Jewel",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nViridian Jewel\n--------\nItem Level: 85\n--------\n{ Suffix Modifier \"of Potency\" (Tier: 1) }\n+10% to Global Critical Strike Multiplier\n{ Prefix Modifier \"Enlightened\" (Tier: 1) }\n8% increased maximum Mana\n{ Prefix Modifier \"Carved\" (Tier: 1) }\n8% increased Totem Life\n{ Suffix Modifier \"of Efficiency\" (Tier: 1) }\n10% increased Mana Cost Efficiency"
+},
+{
+"id": "r5-40",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "878b359697",
+"indexed": "2026-12-09T07:31",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Two-Stone Ring",
+"ilvl": 80,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nTwo-Stone Ring\n--------\nItem Level: 80\n--------\n+13% to Cold and Lightning Resistances (implicit)\n--------\n{ Suffix Modifier \"of the Leopard\" (Tier: 4) }\n+34 to Dexterity\n{ Prefix Modifier \"Polished\" (Tier: 4) }\nAdds 3 to 7 Physical Damage to Attacks\n{ Prefix Modifier \"Smouldering\" (Tier: 8) }\nAdds 3 to 8 Fire Damage to Attacks\n{ Suffix Modifier \"of Radiance\" (Tier: 1) }\n16% increased Global Accuracy Rating\n{ Prefix Modifier \"Chalybeous\" (Tier: 5) }\n+58 to maximum Mana\n{ Suffix Modifier \"of Radiance\" (Tier: 1) }\n29% increased Light Radius"
+},
+{
+"id": "r5-41",
+"game": "poe1",
+"group": "jewel",
+"listingId": "ea8a443745",
+"indexed": "2026-12-09T03:39",
+"price": {
+"a": 180.0,
+"c": "chaos"
+},
+"base": "Medium Cluster Jewel",
+"ilvl": 69,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nMedium Cluster Jewel\n--------\nItem Level: 69\n--------\nAdds 4 Passive Skills (enchant)\n1 Added Passive Skill is a Jewel Socket (enchant)\nAdded Small Passive Skills grant: 15% increased Critical Strike Chance (enchant)\n--------\n{ Suffix Modifier \"of the Seal\" (Tier: 2) }\nAdded Small Passive Skills also grant: +4% to Cold Resistance\n{ Suffix Modifier \"of the Squall\" (Tier: 2) }\nAdded Small Passive Skills also grant: +5% to Lightning Resistance\n{ Prefix Modifier \"Notable\" (Tier: 1) }\n1 Added Passive Skill is Overwhelming Malice\n{ Prefix Modifier \"Notable\" (Tier: 1) }\n1 Added Passive Skill is Quick Getaway"
+},
+{
+"id": "r5-42",
+"game": "poe1",
+"group": "weapon",
+"listingId": "12c13378ac",
+"indexed": "2026-12-09T07:25",
+"price": {
+"a": 30.0,
+"c": "chaos"
+},
+"base": "Lathi",
+"ilvl": 71,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 6481,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nLathi\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 71\n--------\n+25% Chance to Block Spell Damage (implicit)\n--------\n{ Prefix Modifier \"Incanter's\" (Tier: 3) }\n147% increased Spell Damage\n{ Prefix Modifier \"Glaciated\" (Tier: 3) }\nAdds 62 to 125 Cold Damage to Spells\n{ Suffix Modifier \"of Bliss\" (Tier: 3) }\n72% increased Mana Regeneration Rate\n{ Prefix Modifier \"Tempest Master's\" (Tier: 2) }\n+3 to Level of all Lightning Spell Skill Gems\n{ Suffix Modifier \"of Zapping\" (Tier: 2) }\n42% chance to Shock\n19% increased Cast Speed (crafted)"
+},
+{
+"id": "r5-43",
+"game": "poe1",
+"group": "armour",
+"listingId": "cc64c5208a",
+"indexed": "2026-12-09T07:34",
+"price": {
+"a": 10.0,
+"c": "chaos"
+},
+"base": "Hydrascale Gauntlets",
+"ilvl": 80,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nHydrascale Gauntlets\n--------\nItem Level: 80\n--------\n{ Prefix Modifier \"Urchin's\" (Tier: 1) }\n+37 to Armour\n{ Prefix Modifier \"Rotund\" (Tier: 3) }\n+121 to maximum Life\n{ Suffix Modifier \"of Ryslatha\" (Tier: 2) }\nRegenerate 58.4 Life per second\n{ Suffix Modifier \"of the Ice\" (Tier: 2) }\n+44% to Cold Resistance\n{ Suffix Modifier \"of the Lightning\" (Tier: 2) }\n+44% to Lightning Resistance"
+},
+{
+"id": "r5-44",
+"game": "poe1",
+"group": "jewel",
+"listingId": "3db03ca381",
+"indexed": "2026-12-09T03:41",
+"price": {
+"a": 49.0,
+"c": "chaos"
+},
+"base": "Cobalt Jewel",
+"ilvl": 83,
+"rarity": "Rare",
+"corrupted": true,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nCobalt Jewel\n--------\nItem Level: 83\n--------\n23% reduced Effect of Curses on you (implicit)\n--------\n{ Suffix Modifier \"of Cunning\" (Tier: 1) }\n+9 to Dexterity and Intelligence\n{ Prefix Modifier \"Pyromantic\" (Tier: 1) }\n5% increased Cast Speed with Fire Skills\n{ Prefix Modifier \"Electromantic\" (Tier: 1) }\n4% increased Cast Speed with Lightning Skills\n{ Suffix Modifier \"of Resistance\" (Tier: 1) }\n+10% to all Elemental Resistances\n--------\nCorrupted"
+},
+{
+"id": "r5-45",
+"game": "poe1",
+"group": "armour",
+"listingId": "0bd8c420a6",
+"indexed": "2026-12-09T07:29",
+"price": {
+"a": 2.0,
+"c": "chaos"
+},
+"base": "Blunt Arrow Quiver",
+"ilvl": 49,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 3429,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nBlunt Arrow Quiver\n--------\nItem Level: 49\n--------\nAdds 8 to 15 Physical Damage to Attacks (implicit)\n--------\n{ Prefix Modifier \"Flaming\" (Tier: 5) }\nAdds 18 to 30 Fire Damage to Attacks\n{ Suffix Modifier \"of Stinging\" (Tier: 6) }\n16% increased Critical Strike Chance with Bows\n{ Prefix Modifier \"Rotund\" (Tier: 4) }\n+97 to maximum Life\n{ Suffix Modifier \"of the Furnace\" (Tier: 4) }\n+31% to Fire Resistance\n18% increased Elemental Damage with Attack Skills (crafted)"
+},
+{
+"id": "r5-46",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "19f81f7c1b",
+"indexed": "2026-12-09T07:33",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Ruby Ring",
+"ilvl": 71,
+"rarity": "Rare",
+"corrupted": true,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nRuby Ring\n--------\nQuality (Attack Modifiers): +20% (augmented)\n--------\nItem Level: 71\n--------\n+24% to Fire Resistance (implicit)\n--------\n{ Suffix Modifier \"of the Elder\" (Tier: 1) }\nGrants Level 22 Herald of Ash\n{ Prefix Modifier \"Humming\" (Tier: 9) }\nAdds 1 to 6 Lightning Damage to Attacks\n{ Suffix Modifier \"of Radiance\" (Tier: 1) }\n20% increased Global Accuracy Rating\n{ Prefix Modifier \"Hale\" (Tier: 8) }\n+4 to maximum Life\n{ Suffix Modifier \"of the Order\" (Tier: 1) }\n+1 to Minimum Frenzy Charges\n{ Suffix Modifier \"of Radiance\" (Tier: 1) }\n32% increased Light Radius\n{ Suffix Modifier \"of the Order\" (Tier: 1) }\n4% chance to gain a Frenzy Charge on Kill\n{ Master Crafted Prefix Modifier \"Upgraded\" }\nNon-Channelling Skills have -7 to Total Mana Cost (crafted)\n--------\nElder Item\nCorrupted"
+},
+{
+"id": "r5-47",
+"game": "poe1",
+"group": "weapon",
+"listingId": "3bbea29644",
+"indexed": "2026-12-09T07:37",
+"price": {
+"a": 10.0,
+"c": "divine"
+},
+"base": "Profane Wand",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nProfane Wand\n--------\nQuality: +26% (augmented)\n--------\nItem Level: 85\n--------\n14% increased Cast Speed (implicit)\n--------\n{ Prefix Modifier \"Reaver's\" (Tier: 6) }\n33% increased Physical Damage\n{ Prefix Modifier \"Cryomancer's\" (Tier: 2) }\n91% increased Cold Damage\n{ Prefix Modifier \"Frozen\" (Tier: 4) }\nAdds 30 to 54 Cold Damage to Spells\n{ Suffix Modifier \"of Finesse\" (Tier: 1) }\n32% increased Cast Speed\n{ Suffix Modifier \"of Unmaking\" (Tier: 1) }\n104% increased Spell Critical Strike Chance\n{ Suffix Modifier \"of the Zephyr\" (Tier: 2) }\n38% increased Projectile Speed\n{ Prefix Modifier \"Reaver's\" (Tier: 6) }\n+58 to Accuracy Rating"
+},
+{
+"id": "r5-48",
+"game": "poe1",
+"group": "jewellery",
+"listingId": "87acee456c",
+"indexed": "2026-12-09T06:44",
+"price": {
+"a": 2.0,
+"c": "chaos"
+},
+"base": "Moonstone Ring",
+"ilvl": 49,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 4281,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nMoonstone Ring\n--------\nItem Level: 49\n--------\n9% increased Cast Speed (implicit)\n--------\n{ Suffix Modifier \"of Nimbleness\" (Tier: 2) }\n12% increased Cast Speed\n{ Suffix Modifier \"of Joy\" (Tier: 5) }\n27% increased Mana Regeneration Rate\n{ Prefix Modifier \"Pirate's\" (Tier: 3) }\n+17% to Item Rarity\n{ Suffix Modifier \"of Variegation\" (Tier: 2) }\n+13% to all Elemental Resistances"
+},
+{
+"id": "r5-49",
+"game": "poe1",
+"group": "weapon",
+"listingId": "1c4b2659cd",
+"indexed": "2026-12-09T07:20",
+"price": {
+"a": 1.0,
+"c": "divine"
+},
+"base": "Ambusher",
+"ilvl": 80,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 6480,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nAmbusher\n--------\nItem Level: 80\n--------\n42% increased Global Critical Strike Chance (implicit)\n--------\n{ Prefix Modifier \"Winterbringer's\" (Tier: 1) }\n+2 to Level of Socketed Cold Gems\n{ Suffix Modifier \"of the Savant\" (Tier: 3) }\n+41 to Intelligence\n{ Prefix Modifier \"Electrocuting\" (Tier: 2) }\nAdds 14 to 272 Lightning Damage\n{ Suffix Modifier \"of Infamy\" (Tier: 2) }\n23% increased Attack Speed\n{ Prefix Modifier \"Mazarine\" (Tier: 3) }\n+123 to maximum Mana\n{ Suffix Modifier \"of Recuperation\" (Tier: 2) }\nGrants 24 Life per Enemy Hit"
+},
+{
+"id": "r5-50",
+"game": "poe1",
+"group": "weapon",
+"listingId": "8c2b947a0e",
+"indexed": "2026-12-09T07:29",
+"price": {
+"a": 1.0,
+"c": "chaos"
+},
+"base": "Tornado Wand",
+"ilvl": 80,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 6479,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nTornado Wand\n--------\nItem Level: 80\n--------\n38% increased Spell Damage (implicit)\n--------\n{ Prefix Modifier \"Occultist's\" (Tier: 4) }\n57% increased Spell Damage\n{ Suffix Modifier \"of Legerdemain\" (Tier: 4) }\n19% increased Cast Speed\n{ Suffix Modifier \"of Ferocity\" (Tier: 2) }\n+30% to Global Critical Strike Multiplier\n{ Suffix Modifier \"of the Zephyr\" (Tier: 2) }\n37% increased Projectile Speed"
+},
+{
+"id": "r5-51",
+"game": "poe1",
+"group": "armour",
+"listingId": "cb0597ce21",
+"indexed": "2026-12-09T07:28",
+"price": {
+"a": 13.0,
+"c": "divine"
+},
+"base": "Warlock Gloves",
+"ilvl": 85,
+"rarity": "Rare",
+"corrupted": false,
+"mirrored": false,
+"nResults": 10000,
+"text": "Item Class: Unknown\nRarity: Rare\nX Y\nWarlock Gloves\n--------\nItem Level: 85\n--------\n{ Prefix Modifier \"Scorching\" (Tier: 1) }\nAdds 14 to 24 Fire Damage to Attacks\n{ Suffix Modifier \"of Grandmastery\" (Tier: 1) }\n16% increased Attack Speed\n{ Prefix Modifier \"Unassailable\" (Tier: 1) }\n96% increased Energy Shield\n{ Suffix Modifier \"of the Magma\" (Tier: 2) }\n+42% to Fire Resistance\n{ Suffix Modifier \"of the Ice\" (Tier: 2) }\n+43% to Cold Resistance\n{ Master Crafted Prefix Modifier \"Upgraded\" }\n+21 to maximum Energy Shield (crafted)"
+}
+]
+}
