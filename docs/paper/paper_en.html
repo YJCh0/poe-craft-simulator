@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Youngjun https://github.com/YJCh0/poe-craft-simulator" />
-  <title>Validating a Path of Exile Crafting Simulator: Mod reproduction, expected crafting cost and what an AI advisor adds, tested on 668 trade listings in five samples</title>
+  <title>Validating a Path of Exile Crafting Simulator: What it costs to craft real listings, how much of that cost is the tier, and what an AI advisor adds (720 listings, six samples)</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -32,174 +32,159 @@ figure{margin:14pt 0;text-align:center} figure img{max-width:100%} figcaption{fo
 <body>
 <header id="title-block-header">
 <h1 class="title">Validating a Path of Exile Crafting Simulator:<br />
-Mod reproduction, expected crafting cost and what an AI advisor
-adds,<br />
-tested on 668 trade listings in five samples</h1>
+What it costs to craft real listings, how much of that cost is the
+tier,<br />
+and what an AI advisor adds (720 listings, six samples)</h1>
 <p class="author">Youngjun<br />
 <a href="https://github.com/YJCh0/poe-craft-simulator"
 class="uri">https://github.com/YJCh0/poe-craft-simulator</a></p>
-<p class="date">8 December 2026 simulator versions 1.2.4–1.6.10</p>
+<p class="date">9 December 2026 simulator versions 1.2.4–1.6.12</p>
 <div class="abstract">
 <div class="abstract-title">Abstract</div>
-<p>We tested how well a crafting simulator for Path of Exile 1 and 2
-reproduces real items, whether its cost estimates are realistic, and
-whether its AI advisor finds cheaper routes than plain repetition. Five
-samples were drawn from the official trade site between 4 and 8 December
-2026, 668 listings in all, plus 49 items a player might already own. For
-each listing we matched its mod lines to simulator mods, estimated the
-cost of making its top three mods at the same tier or better, and
-compared that cost with the asking price. The current version matches
-95–97% of mod lines on ordinary gear. With every goal mod at the
-listing’s tier or better, crafting a random listing from a blank base
-costs tens to thousands of times its price, and crafting beats buying
-almost only for expensive items, whose price comes from mod combinations
-and features crafting cannot produce. Most of that cost buys the top
-tiers: on 97 listings, accepting any tier of the same mods cut the
-advisor’s cost to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.03</mn><annotation encoding="application/x-tex">0.03</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.05\times</annotation></semantics></math>,
-and crafting then beat the price on 19 of 50 PoE1 and 22 of 47 PoE2
-listings (6 and 9 at the listing’s tier). Validation exposed eighteen
-defects and limitations, all fixed and re-measured on the same listings.
-The largest gains came from honest accounting (1.3.0), a look-ahead that
-removed the need for a price cap (1.3.1) and a staged repeat method,
-magic item
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-Regal
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-Exalt, which cut the median cost of the freshest sample from 178 to 40
-divines in PoE2 and from 112 to 63 in PoE1 (1.6.6); annulling a blocking
-mod before restarting cut the staged method’s cost by a further
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.51</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.51\times</annotation></semantics></math>
-(PoE1) and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math>
-(PoE2; 1.6.7). The advisor itself rarely beats the best repeat method:
-in PoE1 it was cheaper on 19 of 61 listings and never clearly dearer; in
-PoE2 it tied on all 62. With easy (any-tier) goals it was dearer on
-about a quarter of PoE1 and a third of PoE2 listings. The freshest
-sample also found two data gaps, PoE2 jewel mods and PoE1 cluster
-jewels; both are now in the data.</p>
+<p>We tested a crafting simulator for Path of Exile 1 and 2 against 720
+listings from the official trade site, drawn in six samples between 4
+and 9 December 2026, and 49 items a player might already own. For each
+listing we matched its mod lines to simulator mods, rebuilt its three
+best mods from a blank base, and compared the expected cost with the
+asking price. The simulator matches 95–98% of mod lines on ordinary
+gear. Whether crafting beats buying depends mostly on how strictly the
+goal is set. With each goal mod at the listing’s tier or better,
+crafting is cheaper for about one listing in ten (the median cost is 46
+times the price in the latest sample); with any tier of the same mods,
+the cost falls 20–30-fold and crafting is cheaper for 40–50% of
+listings. The largest cost reductions came from better repeat methods
+rather than from the AI advisor: a staged route (magic item, Regal,
+Exalted Orbs), annulling a blocking mod instead of restarting, and, in
+PoE1, Alteration rerolls and a bench craft for the last goal; on a fresh
+sample the current version costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.42</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.42\times</annotation></semantics></math>
+the version of two days earlier. The advisor ties the best repeat method
+on most listings and beats it on some PoE1 goals; an apparent weakness
+on easy goals was mostly an accounting difference and a winner’s-curse
+effect, both fixed. Validation exposed 23 defects and gaps, all fixed
+and re-measured on the same listings.</p>
 </div>
 </header>
 <h1 data-number="1" id="introduction"><span
 class="header-section-number">1</span> Introduction</h1>
-<p>Gear in Path of Exile rolls random modifiers (prefixes and suffixes).
-Players use currency items to reroll, add or remove mods until they
-reach the combination they want. Every currency has a random outcome, so
-the cost of a target item is hard to judge by intuition. The simulator
-studied here reproduces the process from the game’s mod weights,
-estimates the expected cost of a goal and recommends the next currency
-to use.</p>
-<p>For its advice to be useful, three things must hold: the simulator
-must recognise the mods on real items, its cost estimates must be
-realistic, and its advice must beat simple repetition. We ask four
-questions:</p>
+<p>Gear in Path of Exile rolls random modifiers, prefixes and suffixes,
+and players spend currency items to reroll, add or remove them until the
+item has the combination they want. Every currency has a random outcome,
+so the cost of a target item is hard to judge by intuition, and a player
+deciding whether to craft or buy needs an estimate. The simulator
+studied here reproduces crafting from the game’s mod weights, estimates
+the expected cost of a goal and recommends the next currency.</p>
+<p>The estimate is only useful if the simulator recognises the mods on
+real items, its cost is realistic, and its advice beats simple
+repetition. We ask four questions:</p>
 <div class="description">
 <p>What share of a listing’s mod lines does the simulator match?</p>
-<p>How does the expected cost of crafting a listing’s top mods compare
-with its price?</p>
-<p>Is the advisor cheaper than the best repeat method, and how did that
-change across versions?</p>
-<p>How does cost change when crafting starts from an item the player
+<p>How does the expected cost of crafting a listing compare with its
+price, and how much depends on how strictly the goal is set?</p>
+<p>Which changes made crafting cheaper, and what does the AI advisor add
+over the best repeat method?</p>
+<p>How does the cost change when crafting starts from an item the player
 owns?</p>
 </div>
-<p>The paper reports five samples with one set of metrics, and the
-defects they exposed together with their fixes, each re-measured on the
-same listings (Section <a href="#sec:fixes" data-reference-type="ref"
-data-reference="sec:fixes">5.4</a>).</p>
+<p>The work was validation-driven: each sample exposed defects, which
+were fixed and re-measured on the same listings before the next sample
+was drawn. Section <a href="#sec:fixes" data-reference-type="ref"
+data-reference="sec:fixes">5.5</a> lists them.</p>
 <h1 data-number="2" id="system"><span
 class="header-section-number">2</span> System</h1>
-<p>This section describes version 1.6.10; earlier versions are described
+<p>This section describes version 1.6.12. Earlier versions are described
 where they matter for the results.</p>
-<h2 data-number="2.1" id="mod-pool-and-probabilities"><span
-class="header-section-number">2.1</span> Mod pool and probabilities</h2>
+<h2 data-number="2.1" id="mod-pool"><span
+class="header-section-number">2.1</span> Mod pool</h2>
 <p>To add a mod, the simulator compares the base’s tags with each mod’s
-tag weights. It then draws, in proportion to weight, from mods that fit
-the item level, share no group with an existing mod and fit a free slot.
-PoE1 weights come from game data (RePoE); PoE2 weights come from poe2db
-measurements, with a level-based formula only where none exists. A mod’s
-<em>tier</em> is its rank by mod level among mods of the same kind that
-can roll on the same base and item level; bench crafts and other mods
-outside that ladder are ranked by their rolled value. The engine also
-applies base properties (extra prefixes or suffixes, increased explicit
-mod effect, higher maximum quality), quality types and special mod
-sources: essences, fossils, veiled, delve, influence, eldritch and, in
-PoE2, desecrated mods.</p>
+tag weights and draws, in proportion to weight, among mods that fit the
+item level, share no group with an existing mod and fit a free slot.
+PoE1 weights come from the game data (RePoE); PoE2 weights come from
+poe2db measurements, with a level-based formula only where none exists.
+A mod’s <em>tier</em> is its rank by mod level among mods of the same
+kind that can roll on the same base and item level; bench crafts and
+other mods outside that ladder are ranked by their rolled value. The
+engine also models base properties, quality types and special mod
+sources (essences, fossils, veiled, delve, influence, eldritch and, in
+PoE2, desecrated mods), PoE1 cluster jewels, whose enchant decides the
+mod pool and which hold at most three, two or one notable on large,
+medium and small jewels, and PoE2 jewel and Time-Lost radius mods.</p>
 <h2 data-number="2.2" id="repeat-methods"><span
 class="header-section-number">2.2</span> Repeat methods</h2>
-<p>A <em>repeat method</em> is one attempt that is simulated many times
-from the same start to estimate
+<p>A <em>repeat method</em> is one attempt simulated many times from the
+same start to estimate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
-the chance that every goal is met. The expected cost is
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mfrac><mi>c</mi><mi>p</mi></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">E = \frac{c}{p},</annotation></semantics></math>
+the chance that every goal is met; its expected cost is
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mfrac><mi>c</mi><mi>p</mi></mfrac><mo>+</mo><mi>b</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">E = \frac{c}{p} + b,</annotation></semantics></math>
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
-is the mean cost per attempt. Tries continue until 40 hits,
-200<span>,</span>000 tries or the time budget; with no hit,
+is the mean cost per attempt and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+the price of the base item, charged once in PoE1, where a loop reuses
+one base (from 1.6.11; PoE2 methods buy a new base per attempt and
+include it in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>).
+Tries continue until 40 hits, the trial cap or the time budget; with no
+hit,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 is estimated as the product of the per-mod chances. Three kinds of
 attempt are used:</p>
 <ul>
 <li><p><strong>full rerolls</strong>: Scour + Alchemy and Chaos Orb
-(PoE1); a new base + Alchemy and Chaos Orb (PoE2);</p></li>
-<li><p><strong>the staged method</strong> (from 1.6.6): a fresh magic
-item (Transmute + Augment), restart unless it already holds a goal mod,
-Regal, then Exalted Orbs until the item is full, with a Sinistral or
-Dextral Exaltation omen in PoE2 when only one side still needs a goal.
-When the remaining goals no longer fit, the attempt annuls a mod on the
-blocked side up to twice (in PoE2 with a Sinistral or Dextral Annulment
-omen; from 1.6.7) and otherwise stops. The version without annulment is
-kept as a separate method;</p></li>
+(PoE1), a new base + Alchemy and Chaos Orb (PoE2);</p></li>
+<li><p><strong>the staged method</strong>: a magic item (Transmute +
+Augment) that must hold a goal mod, then Regal and Exalted Orbs until
+the item is full; PoE2 uses a Sinistral or Dextral Exaltation omen when
+only one side still needs a goal. When the remaining goals no longer
+fit, the attempt annuls a mod on the blocked side up to twice (PoE2 with
+a side omen) before restarting. In PoE1 the magic item is rerolled with
+Alteration (+ Augment) until a goal shows, and the last missing goal is
+bench-crafted when the bench can reach its tier. Simpler versions
+without these branches are kept as separate methods;</p></li>
 <li><p><strong>chosen materials</strong>: an essence or fossils the
-player selected, Horticrafting reforges and Veiled Chaos Orbs.</p></li>
+player selects, Horticrafting reforges and Veiled Chaos Orbs.</p></li>
 </ul>
 <h2 data-number="2.3" id="ai-advisor"><span
 class="header-section-number">2.3</span> AI advisor</h2>
-<p>At each step the advisor builds the moves it may make: basic, greater
+<p>At each step the advisor lists the moves it may make: basic, greater
 and perfect orbs with omens; essences that guarantee a needed mod and
 fossils that push its tags; Horticrafting reforges; bench crafts that
 reach the goal tier and bench locks followed by a reroll; Eldritch,
 Veiled and influence orbs; beasts and the Beastcraft imprint; catalysts
 with Catalysing Exaltation; bones with omens, scored after the best
-reveal pick; and, with a second item in the stash, the Recombinator or
-the Awakener’s Orb. It rolls each move 40 times and scores goals met,
-the chance of losing a goal, free slots and price.</p>
-<p>A look-ahead (from 1.3.1) then compares the top moves by real cost.
-After each, it plays out 8 runs of up to 60 steps with a cheap reference
-policy, using the same random numbers for every move, and leaves the
-reference pick only for a saving of at least 15%. If no move beats
-switching to the cheapest repeat method now, the advisor switches at
-once (the <em>stopping rule</em>). A run that is not done after 90 steps
-is finished with the remaining expected cost of the cheapest repeat
-method.</p>
-<h2 data-number="2.4" id="starting-from-an-owned-item"><span
-class="header-section-number">2.4</span> Starting from an owned
-item</h2>
-<p>From 1.4 the player can paste an item copied in the game as the start
-item (A) and set the goal (B) by pasting the wanted item or picking
-mods. The route view shows the first currency to use, a typical route
-and the expected use of each currency; it warns when A’s item level
-cannot roll a goal tier and shows a new base at the goal’s item level
-when that is cheaper.</p>
-<h2 data-number="2.5" id="prices"><span
-class="header-section-number">2.5</span> Prices</h2>
-<p>Prices come from poe.ninja. The app downloads the daily history the
-repository collects; offline and in the embedded copy it uses a snapshot
-shipped with the app (from 1.6.3; before, a hand-kept table from
-mid-November). Items poe.ninja does not list keep marked estimates.</p>
-<h1 data-number="3" id="method"><span
-class="header-section-number">3</span> Method</h1>
+reveal pick; with a second item in the stash, the Recombinator or the
+Awakener’s Orb; and, when the item already holds a goal with room for
+the rest, continuing the staged method from there as one move. It rolls
+each move 40 times and scores goals met, the chance of losing a goal,
+free slots and price. A look-ahead then compares the top moves by real
+cost: after each it plays out 8 runs of up to 60 steps with a cheap
+reference policy, using the same random numbers for every move. If the
+best move is not at least 15% cheaper than switching to the cheapest
+repeat method now, the advisor switches (the <em>stopping rule</em>); a
+run not finished after 90 steps is completed at that method’s remaining
+expected cost.</p>
+<h2 data-number="2.4" id="owned-items-and-prices"><span
+class="header-section-number">2.4</span> Owned items and prices</h2>
+<p>The player can paste an item copied in the game as the start and set
+the goal by pasting the wanted item; goals taken from a pasted item can
+require the same tier, one or two tiers lower, or any tier, and the
+results report how often finished items reach each tier. Prices come
+from poe.ninja: the app downloads the daily history the repository
+collects and otherwise uses a snapshot shipped with it.</p>
+<h1 data-number="3" id="data-and-method"><span
+class="header-section-number">3</span> Data and method</h1>
 <h2 data-number="3.1" id="samples"><span
 class="header-section-number">3.1</span> Samples</h2>
-<p>All samples came from the official Path of Exile trade API, leagues
-Covens (PoE1) and Forbidden Rites (PoE2); see Table <a
-href="#tab:samples" data-reference-type="ref"
-data-reference="tab:samples">1</a> and Figure <a href="#fig:samples"
-data-reference-type="ref" data-reference="fig:samples">1</a>. Rounds 1–3
-were drawn on 4 December 2026, round 4 on 8 December. Each round removed
-items already seen in the earlier ones (same game, base and mod lines).
-Prices were converted to Divine Orbs with the repository’s poe.ninja
-prices: 3 December for rounds 1–3 (1 divine = 172 chaos, 416.7 exalted)
-and 7 December for round 4 (198.7 chaos, 399.9 exalted).</p>
+<p>All samples came from the official trade API, leagues Covens (PoE1)
+and Forbidden Rites (PoE2); see Table <a href="#tab:samples"
+data-reference-type="ref" data-reference="tab:samples">1</a> and
+Figure <a href="#fig:samples" data-reference-type="ref"
+data-reference="fig:samples">1</a>. Each sample removed items already
+seen in the earlier ones (same game, base and mod lines). Round 5 is
+PoE1 only: by 9 December the trade site no longer listed Forbidden
+Rites, which ends with the PoE2 1.0 launch on 11 December. Prices were
+converted to Divine Orbs with the repository’s poe.ninja prices of the
+day before each sample.</p>
 <div id="tab:samples">
 <table>
 <caption><b>Table 1.</b> Samples. Sizes give PoE1/PoE2.</caption>
@@ -213,12 +198,11 @@ and 7 December for round 4 (198.7 chaos, 399.9 exalted).</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">1. Random</td>
+<td style="text-align: left;">1. Random (4 Dec)</td>
 <td style="text-align: left;">120 (60/60)</td>
 <td style="text-align: left;">Random category and item-level band,
 random pick among the 100 newest</td>
-<td style="text-align: left;">Reproduction, cost, versions
-1.2.4–1.3.1</td>
+<td style="text-align: left;">Reproduction, versions 1.2.4–1.3.1</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2. Expensive (raw)</td>
@@ -236,11 +220,11 @@ jewellery only</td>
 <td style="text-align: left;">Expensive items, failure causes</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">3. Price bands</td>
+<td style="text-align: left;">3. Price bands (4 Dec)</td>
 <td style="text-align: left;">140 (60/80)</td>
 <td style="text-align: left;">Five price bands, random category and
-rarity, random position in price-sorted results</td>
-<td style="text-align: left;">Paste parser, cost vs price, 1.4.2</td>
+rarity</td>
+<td style="text-align: left;">Paste parser, cost and price, 1.4.2</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">3b.
@@ -252,12 +236,18 @@ of the same base</td>
 <td style="text-align: left;">Starting from an owned item</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">4. Last 24 hours</td>
+<td style="text-align: left;">4. Last 24 h (8 Dec)</td>
 <td style="text-align: left;">138 (70/68)</td>
-<td style="text-align: left;">Rare, priced, indexed in the previous 24
-h; random among the 100 newest; equal shares of weapons, armour,
-jewellery and jewels</td>
-<td style="text-align: left;">Versions 1.4.2, 1.6.5, 1.6.6</td>
+<td style="text-align: left;">Rare, priced, indexed in the last 24 h,
+random among the 100 newest; equal shares of weapons, armour, jewellery
+and jewels</td>
+<td style="text-align: left;">Versions 1.4.2–1.6.12, goal rules</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5. Last 24 h (9 Dec)</td>
+<td style="text-align: left;">52 (52/0)</td>
+<td style="text-align: left;">As round 4, PoE1 only</td>
+<td style="text-align: left;">Fresh check of 1.6.12 against 1.6.10</td>
 </tr>
 </tbody>
 </table>
@@ -268,120 +258,98 @@ src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper
 <figcaption><b>Figure 1.</b> Samples per game. Each round shares no item with the earlier
 ones.</figcaption>
 </figure>
-<h2 data-number="3.2" id="procedure"><span
-class="header-section-number">3.2</span> Procedure</h2>
+<h2 data-number="3.2" id="procedure-and-metrics"><span
+class="header-section-number">3.2</span> Procedure and metrics</h2>
 <p>Figure <a href="#fig:pipeline" data-reference-type="ref"
-data-reference="fig:pipeline">2</a> shows the steps from a listing to a
-cost-versus-price comparison.</p>
-<ol>
-<li><p>Each listing was fetched with its mod text, trade-site tiers and
-price. From round 3 it was converted to the game’s item text and read by
-the app’s paste parser.</p></li>
-<li><p>A blank item of the listing’s base and item level was created,
-and each line was matched to a simulator mod by text and value range
-among the mods that base can roll.</p></li>
-<li><p>The goal was the three highest-ranked mods, each at the listing’s
-tier or better. Bench crafts were left out, as they are added
-last.</p></li>
-<li><p>Cost was estimated with the repeat methods and with the advisor
-(20–40 runs per listing, up to 90 steps each).</p></li>
-<li><p>The same listings were recomputed with several versions at the
-same prices.</p></li>
-</ol>
+data-reference="fig:pipeline">2</a> shows the steps. Each listing was
+converted to the game’s item text and read by the app’s paste parser
+(from round 3). A blank item of the listing’s base and item level was
+created, and the goal was its three highest-ranked mods, each at the
+listing’s tier or better unless a relaxed rule is named; bench crafts
+were left out, as they are added last. Cost was estimated with every
+repeat method and with the advisor (10–40 runs per listing, up to 90
+steps each), and the same listings were recomputed with several versions
+at the same prices.</p>
+<p>The advisor’s expected cost is all spending across runs divided by
+the number of finished items; from 1.3.0, runs it does not finish are
+completed at the cheapest repeat method’s remaining cost. Version
+comparisons use the geometric mean of per-listing ratios. The advisor is
+compared with the best repeat method on the same listing, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm5\%</annotation></semantics></math>
+counted as a tie; from 1.6.11 both are charged the base item (Section <a
+href="#sec:advisor" data-reference-type="ref"
+data-reference="sec:advisor">4.6</a>). Prices are asking prices, not
+sale prices.</p>
 <figure id="fig:pipeline">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f1_pipeline_en.png" />
 <figcaption><b>Figure 2.</b> Validation pipeline.</figcaption>
 </figure>
-<h2 data-number="3.3" id="metrics"><span
-class="header-section-number">3.3</span> Metrics</h2>
-<p>The advisor’s expected cost is all spending across runs divided by
-the number of finished items; from 1.3.0, runs it does not finish are
-completed at the cheapest repeat method’s remaining cost. Comparisons
-between versions use the geometric mean of per-listing ratios. The
-advisor is compared with the best repeat method on the same listing;
-within
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm5\%</annotation></semantics></math>
-counts as a tie. The <em>direct completion rate</em> is the share of
-runs the advisor finished within 90 steps without handing over. The main
-tests require each goal mod at the listing’s tier or better. Section <a
-href="#sec:tierrule" data-reference-type="ref"
-data-reference="sec:tierrule">4.3</a> relaxes this to one or two tiers
-lower, or any tier, as the app allows from 1.6.8; there the app also
-reports, for finished items, the share whose goal mods landed at T1, T2
-or better, and so on. Prices are asking prices, not sale prices.</p>
 <h1 data-number="4" id="results"><span
 class="header-section-number">4</span> Results</h1>
 <h2 data-number="4.1" id="reproducing-mods-q1"><span
 class="header-section-number">4.1</span> Reproducing mods (Q1)</h2>
 <p>On ordinary listings almost all mod lines were matched (Figure <a
 href="#fig:match" data-reference-type="ref"
-data-reference="fig:match">3</a>). Version 1.2.7 matched 258/278 lines
-(PoE1) and 221/231 (PoE2) on round 1; 1.3.0 left 4 and 5 unmatched. Of
-465 lines compared with the trade site’s tiers, 447 agreed. On expensive
-gear the old matcher reached only 50% (PoE1) and 81% (PoE2); 1.3.0,
-which handles the trade site’s markup, influence names, special-source
-mods, fractured starts and quality types, reached 86% and 93%. Read
-through the paste parser, round 3 reached 94.6% and 97.5%, and round 4
-96.7% (289/299) and 94.8% (328/346).</p>
-<p>Round 4, which gave jewels a quarter of the sample, found two gaps
-the earlier rounds had missed. PoE2 jewel mods sit in a separate domain
-of the game data and had never been imported: 62 of the 67 lines on the
-17 PoE2 jewels went unmatched until the 320 missing mods were added in
-1.6.5, leaving 7, all Time-Lost radius lines. PoE1 cluster jewels had no
-base in the data, so 8 of the 18 PoE1 jewels could not be rebuilt. From
-1.6.7 the data has the three cluster jewel bases and their 514 mods,
-whose pool depends on the jewel’s enchant; the paste parser reads the
-enchant line or, when the trade text omits it, picks the enchant whose
-pool explains the most lines. All 8 now parse with no unmatched line,
-and their top three mods cost 1–6 times their price in most cases. Other
-unmatched lines are “Socketed Gems are Supported by” mods, some
-defence-scaling mods and rune-inscribed named mods.</p>
+data-reference="fig:match">3</a>): 99% and 98% on round 1 with 1.3.0,
+95% and 97% on round 3, 97% and 95% on round 4, and 98.4% (249 of 253
+lines) on round 5. Of 465 lines compared with the trade site’s tiers,
+447 agreed. Expensive gear was harder: the first matcher reached 50%
+(PoE1) and 81% (PoE2), and 1.3.0, which handles the trade site’s markup,
+influence names, special-source mods, fractured starts and quality
+types, 86% and 93%.</p>
+<p>Round 4 gave jewels a quarter of the sample and found three gaps the
+earlier rounds had missed, all since filled: PoE2 jewel mods sat in a
+separate domain of the game data (62 of 67 jewel lines unmatched before
+1.6.5, 7 after); PoE2 Time-Lost jewels word their radius mods
+differently from the data (fixed in 1.6.11); and PoE1 cluster jewels had
+no base at all (8 of 18 PoE1 jewels; added in 1.6.7, with notable limits
+in 1.6.11). All 8 round-4 and 6 round-5 cluster jewels now parse without
+an unmatched line. The remaining unmatched lines are rare special mods:
+“Socketed Gems are Supported by”, granted skills, rune-inscribed names
+and “Upgrades Radius to Very Large”.</p>
 <figure id="fig:match">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f3_match_en.png" />
 <figcaption><b>Figure 3.</b> Share of mod lines matched to simulator mods. Expensive
-gear: the second expensive-gear draw (461 lines) read with the old
-matcher and with 1.3.0. Round 4 with the 1.6.5 data.</figcaption>
+gear: 461 lines read with the first matcher and with 1.3.0.</figcaption>
 </figure>
-<h2 data-number="4.2" id="expected-cost-versus-price-q2"><span
-class="header-section-number">4.2</span> Expected cost versus price
-(Q2)</h2>
-<p>For most listings the expected cost of crafting was far above the
-price. On round 3 (1.4.2) the median cost was 72.7 divines (PoE1) and
-154.5 (PoE2) against median prices of 0.29 and 0.24, and crafting was
-cheaper for 12 of 57 and 5 of 76 listings (Figure <a href="#fig:scatter"
-data-reference-type="ref" data-reference="fig:scatter">4</a>). On
-round 4 with 1.6.6 the medians fell to 63 and 40 divines, against median
-prices of 0.20 and 1.0; the median cost-to-price ratio was
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>131</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">131\times</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>73</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">73\times</annotation></semantics></math>,
-and crafting was cheaper for 6 of 61 and 8 of 64 listings (Figure <a
-href="#fig:price4" data-reference-type="ref"
-data-reference="fig:price4">5</a>).</p>
-<p>The price bands of round 3 show where crafting competes (Figure <a
-href="#fig:bands" data-reference-type="ref"
-data-reference="fig:bands">6</a>). The cheapest listings are drops from
-mapping, and crafting the same mods from a blank base costs thousands of
-times their price. The ratio falls as the band rises, and only in the
-top band does the median approach 1
+<h2 data-number="4.2" id="cost-and-price-at-the-listings-tier-q2"><span
+class="header-section-number">4.2</span> Cost and price at the listing’s
+tier (Q2)</h2>
+<p>With each goal at the listing’s tier or better, the expected cost was
+far above the price for most listings. On round 3 (1.4.2) the median
+cost was 73 divines (PoE1) and 155 (PoE2) against median prices of 0.29
+and 0.24, and crafting was cheaper for 12 of 57 and 5 of 76 listings
+(Figure <a href="#fig:scatter" data-reference-type="ref"
+data-reference="fig:scatter">4</a>). On round 4 (1.6.6) the medians were
+63 and 40 divines, and crafting was cheaper for 6 of 61 and 8 of 64
+(Figure <a href="#fig:price4" data-reference-type="ref"
+data-reference="fig:price4">5</a>); on round 5 (1.6.12) the median was
+11 divines against a median price of 0.25, a ratio of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>46</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">46\times</annotation></semantics></math>,
+and crafting was cheaper for 5 of 52.</p>
+<p>Price bands show where crafting competes (Figure <a href="#fig:bands"
+data-reference-type="ref" data-reference="fig:bands">6</a>). The
+cheapest listings are drops from mapping, and rebuilding the same mods
+from a blank base costs thousands of times their price; the ratio falls
+as the band rises and approaches 1 only in the top band
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.4</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.4\times</annotation></semantics></math>
 in PoE1,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">3.2\times</annotation></semantics></math>
 in PoE2). Prices of random listings are set by supply, not by crafting
-cost; crafting is a real alternative mainly for expensive items.</p>
+cost.</p>
 <figure id="fig:scatter">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f4_scatter_en.png" />
-<figcaption><b>Figure 4.</b> Listing price versus expected crafting cost, round 3 (133
+<figcaption><b>Figure 4.</b> Listing price and expected crafting cost, round 3 (133
 listings, 1.4.2). Below the dashed line, crafting is
 cheaper.</figcaption>
 </figure>
 <figure id="fig:price4">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f15_round4_price_en.png" />
-<figcaption><b>Figure 5.</b> Listing price versus expected crafting cost, round 4 (125
+<figcaption><b>Figure 5.</b> Listing price and expected crafting cost, round 4 (125
 listings, 1.6.6).</figcaption>
 </figure>
 <figure id="fig:bands">
@@ -393,16 +361,15 @@ price by price band, round 3. One dot per listing; black bar =
 median.</figcaption>
 </figure>
 <h2 data-number="4.3" id="sec:tierrule"><span
-class="header-section-number">4.3</span> How strict the goal is</h2>
+class="header-section-number">4.3</span> How strict the goal is
+(Q2)</h2>
 <p>Requiring each goal at the listing’s tier or better is strict:
 players usually accept a tier or two lower, and a listing’s tiers are
 often the seller’s luck. We recomputed 100 round-4 listings (50 per
-game) with the 1.6.10 advisor under four rules: the listing’s tier, up
-to one or two tiers lower, and any tier (Figure <a href="#fig:tierrule"
-data-reference-type="ref" data-reference="fig:tierrule">7</a>). To keep
-the run under an hour and a half, the advisor ran 10 times per listing
-instead of 30; 97 listings (50 PoE1, 47 PoE2) had estimates under every
-rule. Relative to the strict rule, allowing one tier lower cost
+game) with the advisor (1.6.10, 10 runs each) under four rules
+(Figure <a href="#fig:tierrule" data-reference-type="ref"
+data-reference="fig:tierrule">7</a>); 97 had estimates under all of
+them. Relative to the strict rule, one tier lower cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.26</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.26\times</annotation></semantics></math>
 (PoE1) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.30</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.30\times</annotation></semantics></math>
@@ -414,34 +381,23 @@ and any tier
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.032</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.032\times</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.052</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.052\times</annotation></semantics></math>.
-Crafting beat the price on 6, 10, 11 and 19 of the 50 PoE1 listings, and
-on 9, 12, 15 and 22 of the 47 PoE2 ones; the median cost-to-price ratio
-fell from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>108</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">108\times</annotation></semantics></math>
+Crafting beat the price on 6, 10, 11 and 19 of 50 PoE1 listings and on
+9, 12, 15 and 22 of 47 PoE2 ones. Round 5 confirmed this on fresh
+listings with 1.6.12: any tier cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.043</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.043\times</annotation></semantics></math>
+the strict rule (a median of 0.18 divines against 11), the median
+cost-to-price ratio fell from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>46</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">46\times</annotation></semantics></math>
 to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.1</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.1\times</annotation></semantics></math>
-in PoE1 and from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>21</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">21\times</annotation></semantics></math>
-to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.0</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2.0\times</annotation></semantics></math>
-in PoE2. An earlier test on 49 other round-4 listings with the repeat
-methods alone gave the same picture (any tier:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.026</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.026\times</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.024</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.024\times</annotation></semantics></math>).
-Most of the cost of the strict rule therefore buys the top tiers; with
-any tier, crafting the same mods is cheaper than buying for about two
-listings in five.</p>
-<p>The relaxed rules also exposed a weakness of the advisor. With strict
-goals it tied the best repeat method on most listings (PoE1 9 cheaper,
-40 tied, 1 dearer; PoE2 0, 46, 1), but with any tier it was dearer on 11
-of 50 PoE1 and 17 of 47 PoE2 listings. Easy goals finish within a few
-steps, and the advisor’s essences, omens and other single moves then
-cost more than a plain loop; ten runs per listing make each comparison
-noisy, but the direction is clear. The run also found a crash in the
-advisor’s staged-continuation check on magic items that already held a
-goal, a state that strict goals rarely reach; it was fixed in 1.6.10 and
-the affected listings were rerun.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.2\times</annotation></semantics></math>,
+and crafting was cheaper for 24 of 52 listings. By group (Figure <a
+href="#fig:round5" data-reference-type="ref"
+data-reference="fig:round5">15</a>, right), any-tier crafting beat the
+price on 9 of 13 armour pieces, 7 of 13 pieces of jewellery and 5 of 13
+weapons, but on only 3 of 13 jewels, whose mods are hard to combine even
+at any tier (median 22 divines). Most of the strict rule’s cost
+therefore buys the top tiers; for goals where the tier hardly matters,
+crafting is often the cheaper way to get the mods.</p>
 <figure id="fig:tierrule">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f18_tier_rule_en.png" />
@@ -453,324 +409,286 @@ cheaper.</figcaption>
 </figure>
 <h2 data-number="4.4" id="expensive-listings"><span
 class="header-section-number">4.4</span> Expensive listings</h2>
-<p>Of the 90 listings drawn by price alone, rare gear made up 27 (PoE1)
-and 40 (PoE2); the rest were contracts, invitations, gems and currency,
-some with prices that mean nothing (a single Orb of Alchemy at 747
-mirrors). The crafting tests therefore used separate draws of rare gear.
-The expected cost of the top three mods was far below the price of
-expensive items (Figure <a href="#fig:tiers" data-reference-type="ref"
-data-reference="fig:tiers">8</a>): in the 1 mirror+ band, 29 against
-3<span>,</span>773 divines in PoE1 and 159 against 313<span>,</span>131
-in PoE2. Their price comes from all six mods being high-tier at once and
-from features crafting cannot produce: fractured and special-source
-mods, corruption and mirrored copies (Figure <a href="#fig:reasons"
-data-reference-type="ref" data-reference="fig:reasons">9</a>). With
-every mod as a goal, the cost of the ten craftable items rose up to
-about
+<p>Of 90 listings drawn by price alone, rare gear made up 27 (PoE1) and
+40 (PoE2); the rest were contracts, invitations, gems and currency, some
+at meaningless prices. For expensive rare gear, the cost of the top
+three mods was far below the price (Figure <a href="#fig:tiers"
+data-reference-type="ref" data-reference="fig:tiers">8</a>): in the
+1-mirror-plus band, 29 against 3<span>,</span>773 divines in PoE1 and
+159 against 313<span>,</span>131 in PoE2. Their price comes from all six
+mods being high-tier at once and from features crafting cannot produce:
+fractured and special-source mods, corruption and mirrored copies
+(Figure <a href="#fig:reasons" data-reference-type="ref"
+data-reference="fig:reasons">9</a>). With every mod as a goal, the cost
+of ten craftable items rose up to about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">50\times</annotation></semantics></math>
-(Necrotic Armour: 12
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-about 590 divines) and still stayed below the price.</p>
+and still stayed below the price.</p>
 <figure id="fig:tiers">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f9_tiers_en.png" />
-<figcaption><b>Figure 8.</b> Expensive gear: median price versus the expected cost of the
-top three mods, per price band (second expensive-gear draw, 90
-items).</figcaption>
+<figcaption><b>Figure 8.</b> Expensive gear: median price and the expected cost of the
+top three mods per price band (90 items).</figcaption>
 </figure>
 <figure id="fig:reasons">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f10_reasons_en.png" />
-<figcaption><b>Figure 9.</b> Why expensive gear could not be reproduced (second
-expensive-gear draw, 1.3.0). One listing can have several
-causes.</figcaption>
+<figcaption><b>Figure 9.</b> Why expensive gear could not be reproduced (1.3.0). One
+listing can have several causes.</figcaption>
 </figure>
-<h2 data-number="4.5" id="the-advisor-across-versions-q3"><span
-class="header-section-number">4.5</span> The advisor across versions
-(Q3)</h2>
+<h2 data-number="4.5" id="what-lowered-the-cost-q3"><span
+class="header-section-number">4.5</span> What lowered the cost (Q3)</h2>
 <h4 data-number="4.5.0.1"
-id="round-1-from-omen-spam-to-honest-accounting."><span
-class="header-section-number">4.5.0.1</span> Round 1: from omen spam to
-honest accounting.</h4>
-<p>The same 120 random listings were recomputed with five versions
-(Figure <a href="#fig:versions" data-reference-type="ref"
-data-reference="fig:versions">11</a>). In 1.2.4 the PoE2 median was
-2<span>,</span>104 divines: when stuck, the advisor kept using omens
-worth 20–32 divines each, and omens took 88% of spending (Figure <a
-href="#fig:mix" data-reference-type="ref"
-data-reference="fig:mix">12</a>). A price cap, a PoE2 new-base option
-and tier checks for bench crafts (1.2.5–1.2.7) brought it to 44 divines.
-PoE1 then rose from 6.1 to 39.6 divines in 1.3.0 because the accounting
-changed: before, runs the advisor could not finish were left out, so
-only lucky cheap runs remained.</p>
+id="honest-accounting-and-a-look-ahead-round-1."><span
+class="header-section-number">4.5.0.1</span> Honest accounting and a
+look-ahead (round 1).</h4>
+<p>On the 120 random listings of round 1 (Figure <a href="#fig:versions"
+data-reference-type="ref" data-reference="fig:versions">10</a>), 1.2.4
+had a PoE2 median of 2<span>,</span>104 divines because, when stuck, the
+advisor kept using omens worth 20–32 divines each (88% of spending;
+Figure <a href="#fig:mix" data-reference-type="ref"
+data-reference="fig:mix">11</a>). A price cap and other fixes brought it
+to 44 divines by 1.2.7. PoE1 then rose from 6 to 40 divines in 1.3.0
+because runs the advisor could not finish, previously left out, were
+charged their remaining cost. Without the cap, a one-step score overused
+expensive omens
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5.2\times</annotation></semantics></math>
+the cost on 50 of 52 PoE2 listings); the 1.3.1 look-ahead made the cap
+unnecessary
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.21</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.21\times</annotation></semantics></math>,
+omen spending 0%; Figure <a href="#fig:ratios" data-reference-type="ref"
+data-reference="fig:ratios">12</a>).</p>
 <h4 data-number="4.5.0.2"
-id="round-1-look-ahead-instead-of-a-price-cap."><span
-class="header-section-number">4.5.0.2</span> Round 1: look-ahead instead
-of a price cap.</h4>
-<p>The cap limited moves to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">20\times</annotation></semantics></math>
-the cheapest one. Without it, PoE2 got dearer on 50 of 52 listings
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5.17</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">5.17\times</annotation></semantics></math>),
-with 32% of spending on omens: a one-step score cannot tell whether an
-expensive omen that nudges the odds is worth its price (Figure <a
-href="#fig:ratios" data-reference-type="ref"
-data-reference="fig:ratios">13</a>). The 1.3.1 look-ahead fixed this
-without a cap:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.21</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.21\times</annotation></semantics></math>
-the cost of 1.3.0 with the cap off, close to 1.3.0 with the cap on, and
-omen spending fell to 0%. The share of runs the advisor finished itself
-fell at the same time, from 25% to 13% (PoE1) and from 24% to 11%
-(PoE2), because the stopping rule hands hopeless attempts to the repeat
-method early.</p>
-<h4 data-number="4.5.0.3"
-id="round-4-new-moves-and-a-better-repeat-method."><span
-class="header-section-number">4.5.0.3</span> Round 4: new moves and a
-better repeat method.</h4>
-<p>Versions 1.5–1.6.5 added the moves listed in Section 2.3. On round 4
-they made 1.6.5 only slightly cheaper than 1.4.2 on the same listings:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.91</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.91\times</annotation></semantics></math>
-(PoE1, 61 listings) and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.96</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.96\times</annotation></semantics></math>
-(PoE2, 48). Of the 18 listings that moved by more than a factor of two,
-15 had been handed to the repeat method by both versions, so those
-differences were estimation noise. In PoE2 the advisor had never beaten
-a new base + Alchemy, while a simple script did: magic item, Regal, then
-Exalted Orbs with side omens was cheaper on all of the first twelve PoE2
-listings we tried, by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.04</mn><annotation encoding="application/x-tex">1.04</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">16\times</annotation></semantics></math>.
-Added as a repeat method in 1.6.6, this staged method became the
-cheapest one for 46 of 61 PoE1 and 56 of 62 PoE2 listings (Figure <a
-href="#fig:repeat" data-reference-type="ref"
-data-reference="fig:repeat">14</a>). Against 1.4.2 on the same listings,
-1.6.6 costs
+id="better-repeat-methods-rounds-4-and-5."><span
+class="header-section-number">4.5.0.2</span> Better repeat methods
+(rounds 4 and 5).</h4>
+<p>New advisor moves in 1.5–1.6.5 made round 4 only slightly cheaper
+than 1.4.2
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.91</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.91\times</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.96</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.96\times</annotation></semantics></math>),
+and 15 of the 18 listings that moved by more than a factor of two were
+estimation noise. What changed the cost was the repeat method. The
+staged method (1.6.6) became the cheapest method on 46 of 61 PoE1 and 56
+of 62 PoE2 listings (Figure <a href="#fig:repeat"
+data-reference-type="ref" data-reference="fig:repeat">16</a>, left) and
+brought round 4 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.64</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.64\times</annotation></semantics></math>
-in PoE1 and
+(PoE1) and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.13</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.13\times</annotation></semantics></math>
-in PoE2 (Figure <a href="#fig:r4v" data-reference-type="ref"
-data-reference="fig:r4v">15</a>).</p>
-<h4 data-number="4.5.0.4" id="what-the-advisor-adds."><span
-class="header-section-number">4.5.0.4</span> What the advisor adds.</h4>
-<p>Against the best repeat method of its own version, the 1.6.6 advisor
-was cheaper on 19 of 61 PoE1 listings, tied on 41 and dearer on one; in
-PoE2 it tied on all 62. It finished itself in 15% (PoE1) and 2% (PoE2)
-of runs. These rates are low by construction: the median goal needs
-about 13<span>,</span>000 (PoE1) and 5<span>,</span>600 (PoE2) attempts
-of the cheapest repeat method, far more than 90 steps. By item group, it
-finished itself in 14–24% of PoE1 weapon, armour and jewellery runs and
-in no jewel run; in PoE2 almost only on weapons (8%; Figure <a
-href="#fig:groups" data-reference-type="ref"
-data-reference="fig:groups">16</a>). Its main value is avoiding costly
-moves and handing over to the right repeat method at the right time. Its
-60-step look-ahead cannot see multi-stage loops such as the staged
-method, which is why that method had to be added as a repeat method
-rather than found by the advisor.</p>
-<h4 data-number="4.5.0.5"
-id="planning-stages-and-repairing-instead-of-restarting."><span
-class="header-section-number">4.5.0.5</span> Planning stages, and
-repairing instead of restarting.</h4>
-<p>Version 1.6.7 lets the advisor value an item that already holds a
-goal with room for the rest by continuing the staged method from it, and
-choose that continuation as one move. On 28 round-4 listings it chose it
-in 8 of 280 PoE1 runs and none of 280 PoE2 runs, and cost did not change
-beyond noise: from a blank base the advisor’s first decision is exactly
-the one the repeat method already prices, so it still hands over at
-once. What did help was changing the staged method itself: annulling a
-blocking mod up to twice before restarting cost
+(PoE2) the cost of 1.4.2 (Figure <a href="#fig:r4v"
+data-reference-type="ref" data-reference="fig:r4v">13</a>). Annulling a
+blocking mod instead of restarting (1.6.7) cut the staged method to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.51</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.51\times</annotation></semantics></math>
-the plain script in PoE1 (66 listings; 46 cheaper, 20 dearer) and
+and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math>
-in PoE2 (61; 54 and 7), with the median falling from 12 to 5 and from 40
-to 12 divines (Figure <a href="#fig:repair" data-reference-type="ref"
-data-reference="fig:repair">10</a>). In PoE1 a random Annulment can
-remove a goal mod, which is why the plain script stays as a second
-method.</p>
-<figure id="fig:repair">
-<img
-src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f17_staged_repair_en.png" />
-<figcaption><b>Figure 10.</b> Round 4: the staged method’s expected cost per listing,
-restarting when blocked against annulling up to twice (1.6.7; log
-scales).</figcaption>
-</figure>
+(Figure <a href="#fig:repair" data-reference-type="ref"
+data-reference="fig:repair">14</a>), and in PoE1 Alteration rerolls and
+a bench craft for the last goal (1.6.12) cut it to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.22</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.22\times</annotation></semantics></math>
+on 59 round-4 listings. On the fresh listings of round 5, 1.6.12 cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.42</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.42\times</annotation></semantics></math>
+the version of two days earlier, 1.6.10, with the median falling from 19
+to 11 divines (35 cheaper, 3 equal, 14 dearer; Figure <a
+href="#fig:round5" data-reference-type="ref"
+data-reference="fig:round5">15</a>, left).</p>
 <figure id="fig:versions">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f6_versions_en.png" />
-<figcaption><b>Figure 11.</b> Median expected cost by version, round 1 (120 random
-listings). From 1.3.0 on, runs the advisor does not finish are charged
-their remaining cost, so PoE1 rises.</figcaption>
+<figcaption><b>Figure 10.</b> Median expected cost by version, round 1. From 1.3.0 runs
+the advisor does not finish are charged their remaining cost, so PoE1
+rises.</figcaption>
 </figure>
 <figure id="fig:mix">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f8_mix_en.png" />
-<figcaption><b>Figure 12.</b> Where the currency goes, round 1: spending per finished item
-by currency group. From 1.3.0, the cost of finishing runs with a repeat
-method is included.</figcaption>
+<figcaption><b>Figure 11.</b> Spending per finished item by currency group, round
+1.</figcaption>
 </figure>
 <figure id="fig:ratios">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f7_ratios_en.png" />
-<figcaption><b>Figure 13.</b> Effect of the price cap and look-ahead, round 1, per
-listing. Black bar and label = geometric mean; above 1 the first setting
-costs more.</figcaption>
-</figure>
-<figure id="fig:repeat">
-<img
-src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f16_round4_repeat_en.png" />
-<figcaption><b>Figure 14.</b> Round 4, 1.6.6. Left: the cheapest repeat method per
-listing. Right: the advisor against that method (tie = within
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm5\%</annotation></semantics></math>).</figcaption>
+<figcaption><b>Figure 12.</b> Effect of the price cap and look-ahead, round 1, per
+listing. Black bar and label = geometric mean.</figcaption>
 </figure>
 <figure id="fig:r4v">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f13_round4_versions_en.png" />
-<figcaption><b>Figure 15.</b> Round 4: expected cost of the same listing with 1.4.2 and
-with 1.6.6 (log scales). Points below the diagonal are cheaper with
-1.6.6.</figcaption>
+<figcaption><b>Figure 13.</b> Round 4: expected cost of the same listing with 1.4.2 and
+1.6.6 (log scales). Below the diagonal, 1.6.6 is cheaper.</figcaption>
+</figure>
+<figure id="fig:repair">
+<img
+src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f17_staged_repair_en.png" />
+<figcaption><b>Figure 14.</b> Round 4: the staged method per listing, restarting when
+blocked against annulling up to twice (1.6.7; log scales).</figcaption>
+</figure>
+<figure id="fig:round5">
+<img
+src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f19_round5_en.png" />
+<figcaption><b>Figure 15.</b> Round 5 (52 PoE1 listings). Left: expected cost with 1.6.10
+and 1.6.12. Right: expected cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>÷</mo><annotation encoding="application/x-tex">\div</annotation></semantics></math>
+price with 1.6.12 by group, same tier and any tier; the numbers count
+listings cheaper to craft.</figcaption>
+</figure>
+<h2 data-number="4.6" id="sec:advisor"><span
+class="header-section-number">4.6</span> What the advisor adds (Q3)</h2>
+<p>Against the best repeat method of its own version, the advisor mostly
+ties. On round 4 with 1.6.6 it was cheaper on 19 of 61 PoE1 listings,
+tied on 41 and dearer on one, and tied on all 62 in PoE2 (Figure <a
+href="#fig:repeat" data-reference-type="ref"
+data-reference="fig:repeat">16</a>, right); it finished by itself in 15%
+(PoE1) and 2% (PoE2) of runs. These rates are low by construction, as
+the median goal needs about 13<span>,</span>000 (PoE1) and
+5<span>,</span>600 (PoE2) attempts of the cheapest repeat method, far
+more than 90 steps. Its value is avoiding costly moves and handing over
+to the right method at the right time; its 60-step look-ahead cannot see
+loops of many restarts, which is why the staged method had to be written
+as a repeat method. A move that continues the staged method from a
+promising item (1.6.7) was chosen in only 8 of 280 PoE1 and none of 280
+PoE2 runs.</p>
+<p>With any-tier goals, the 1.6.10 advisor looked dearer than the best
+repeat method on 11 of 50 PoE1 and 17 of 47 PoE2 listings. Two causes
+explained this. In PoE1 the advisor’s runs paid for the base item and
+the repeat methods did not; charged equally, the count fell to 5. In
+PoE2 the advisor picked the best of several noisy rollout estimates,
+which looks cheaper than it is; requiring a 15% margin before deviating
+from the repeat method (1.6.11) made it tie on all 22 PoE2 listings
+retested, and PoE1 came out 9 cheaper, 15 tied and 2 dearer of 26. On
+round 5 with 1.6.12 the advisor was never dearer: 1 cheaper and 49 tied
+with the strict rule, 3 cheaper and 48 tied with any tier.</p>
+<figure id="fig:repeat">
+<img
+src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f16_round4_repeat_en.png" />
+<figcaption><b>Figure 16.</b> Round 4, 1.6.6. Left: the cheapest repeat method per
+listing. Right: the advisor against that method (tie = within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm5\%</annotation></semantics></math>).</figcaption>
 </figure>
 <figure id="fig:groups">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f14_round4_groups_en.png" />
-<figcaption><b>Figure 16.</b> Round 4 by item group, 1.6.6. Left: share of advisor runs
-finished without the repeat method. Right: mod lines not matched; eight
-PoE1 cluster jewels had no base in the data and are not
-counted.</figcaption>
+<figcaption><b>Figure 17.</b> Round 4 by item group, 1.6.6. Left: advisor runs finished
+without the repeat method. Right: mod lines not matched; eight PoE1
+cluster jewels had no base in the data at the time.</figcaption>
 </figure>
-<h2 data-number="4.6" id="starting-from-an-owned-item-q4"><span
-class="header-section-number">4.6</span> Starting from an owned item
+<h2 data-number="4.7" id="starting-from-an-owned-item-q4"><span
+class="header-section-number">4.7</span> Starting from an owned item
 (Q4)</h2>
-<p>Over the 28 round-3 pairs where both routes had an estimate, starting
-from A cost
+<p>Over 28 round-3 pairs, starting from the owned item cost
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.64</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.64\times</annotation></semantics></math>
 a blank base in PoE1 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.28</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.28\times</annotation></semantics></math>
 in PoE2 (Figure <a href="#fig:ab" data-reference-type="ref"
-data-reference="fig:ab">17</a>). Item level explained the difference
-best: in PoE2, starting from A was cheaper when its item level was at or
-above the goal’s
+data-reference="fig:ab">18</a>). Item level explained the difference: in
+PoE2, starting from the owned item was cheaper when its item level was
+at or above the goal’s
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.74</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.74\times</annotation></semantics></math>)
-and dearer when it was lower
+and dearer when lower
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.84</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1.84\times</annotation></semantics></math>),
-because high tiers are rare or cannot roll at lower item levels. Version
-1.4.2 therefore warns when A’s item level cannot roll a goal tier and
-shows a new base at the goal’s item level when that is at least 10%
-cheaper. Only six pairs started with a goal mod already on A, too few to
-judge that effect.</p>
+because high tiers are rare or impossible at lower item levels. The app
+therefore warns when the start cannot roll a goal tier and shows a new
+base when that is at least 10% cheaper.</p>
 <figure id="fig:ab">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f11_ab_en.png" />
-<figcaption><b>Figure 17.</b> Cost of starting from an owned item (A) relative to a blank
-base, against the item-level difference between A and the goal B (28
-round-3 pairs).</figcaption>
+<figcaption><b>Figure 18.</b> Cost of starting from an owned item relative to a blank
+base, by item-level difference (28 round-3 pairs).</figcaption>
 </figure>
-<h2 data-number="4.7" id="uncertainty-of-the-estimates"><span
-class="header-section-number">4.7</span> Uncertainty of the
+<h2 data-number="4.8" id="uncertainty-of-the-estimates"><span
+class="header-section-number">4.8</span> Uncertainty of the
 estimates</h2>
 <p>For rare goals the estimate itself is unstable (Figure <a
 href="#fig:noise" data-reference-type="ref"
-data-reference="fig:noise">18</a>). With
+data-reference="fig:noise">19</a>). With
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
 hits, the relative error of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>p</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat p</annotation></semantics></math>,
 and so of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>,
 is roughly
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>σ</mi><mi>E</mi></msub><mi>E</mi></mfrac><mo>≈</mo><mfrac><mn>1</mn><msqrt><mi>h</mi></msqrt></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{\sigma_E}{E} \approx \frac{1}{\sqrt{h}},</annotation></semantics></math>
-that is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>h</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{h}</annotation></semantics></math>:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>58</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm58\%</annotation></semantics></math>
 at 3 hits,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>32</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm32\%</annotation></semantics></math>
 at 10 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>±</mo><mn>16</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\pm16\%</annotation></semantics></math>
 at 40. Up to 1.4.0 the app tried repeat methods only
-2<span>,</span>000–3<span>,</span>000 times, and the same item’s
-estimate moved between 61 and 185 divines; from 1.4.1 it keeps trying
-until 40 hits. Even so, on round 3, 25 PoE1 and 33 PoE2 listings had
-fewer than 10 hits after up to 200<span>,</span>000 tries. This noise is
-also why most large per-listing differences between versions in round 4
-were not real.</p>
+2<span>,</span>000–3<span>,</span>000 times; from 1.4.1 it keeps trying
+until 40 hits. Even so, many strict goals end with fewer than 10 hits,
+which is why per-listing differences between versions must be read as
+distributions, not one by one.</p>
 <figure id="fig:noise">
 <img
 src="https://raw.githubusercontent.com/YJCh0/poe-craft-simulator/main/docs/paper/fig/f12_noise_en.png" />
-<figcaption><b>Figure 18.</b> Uncertainty of repeat-method estimates. Left: hit counts of
-the cheapest repeat method, round 3. Right: Poisson approximation
+<figcaption><b>Figure 19.</b> Uncertainty of repeat-method estimates. Left: hits of the
+cheapest repeat method, round 3. Right: Poisson approximation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>h</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{h}</annotation></semantics></math>.</figcaption>
 </figure>
 <h1 data-number="5" id="discussion"><span
 class="header-section-number">5</span> Discussion</h1>
-<h2 data-number="5.1"
-id="why-repetition-wins-and-which-repetition"><span
-class="header-section-number">5.1</span> Why repetition wins, and which
-repetition</h2>
-<p>The top three mods of a random listing usually sit in different
-groups. Currency that fixes or pushes one mod, such as essences, fossils
-and omens, barely changes the odds of the other two and costs more,
-while rerolling everything with cheap orbs gives the best odds per unit
-of cost. The question is therefore which repeat method to use, not
-whether to repeat. Rounds 1–3 compared only full rerolls; round 4 showed
-that a staged method that keeps a lucky magic start and fills the rest
-with Exalted Orbs is much cheaper, above all in PoE2, where Exalted Orbs
-are the base currency and omens choose the side. It is a common player
-route; the advisor did not find it because each stage is cheap but the
-payoff lies many restarts away, beyond its look-ahead. Repairing a
-blocked item with an Annulment instead of restarting made the route
-cheaper again; a fixed script with sensible branches has so far done
-more than the advisor’s search.</p>
-<p>The goal rule matters as much as the method. At the listing’s tier, a
-random listing is almost always cheaper to buy; at any tier, crafting
-the same mods is cheaper for about two listings in five. The app
-therefore lets the player choose the rule and shows how often a cheap
-finish also reaches a high tier.</p>
+<h2 data-number="5.1" id="the-goal-decides-the-answer"><span
+class="header-section-number">5.1</span> The goal decides the
+answer</h2>
+<p>Whether crafting beats buying is mostly a question of the goal. At
+the listing’s tier, a random listing is nearly always cheaper to buy,
+because three high tiers at once are rare and cheap listings are priced
+by supply. At any tier, the same mods are cheaper to craft for about two
+listings in five, and for most armour. The app now lets the player
+choose the rule and reports how often a cheap finish also lands a high
+tier, so the trade-off is visible rather than hidden in a single
+number.</p>
 <h2 data-number="5.2"
-id="why-expensive-listings-cost-what-they-cost"><span
-class="header-section-number">5.2</span> Why expensive listings cost
-what they cost</h2>
+id="repetition-wins-so-the-repetition-matters"><span
+class="header-section-number">5.2</span> Repetition wins, so the
+repetition matters</h2>
+<p>The three goal mods of a listing usually sit in different groups, so
+currency that fixes one of them barely changes the odds of the others
+and costs more; repeating cheap orbs gives the best odds per unit of
+cost. The question is therefore which loop to run. A loop that keeps a
+lucky start (the staged method), repairs a blocked item instead of
+discarding it, and in PoE1 rerolls magic items with cheap Alteration
+Orbs and finishes with a bench craft, is several times cheaper than a
+full reroll. These are common player routes. The advisor did not find
+them, because their payoff lies many restarts away, beyond a 60-step
+look-ahead; so far, a fixed script with sensible branches has done more
+than the advisor’s search.</p>
+<h2 data-number="5.3" id="expensive-listings-1"><span
+class="header-section-number">5.3</span> Expensive listings</h2>
 <p>The top three mods do not explain the price of an expensive item. The
-whole six-mod combination sets it, along with features crafting cannot
-produce:</p>
+whole six-mod combination sets it, together with features crafting
+cannot produce (fractured, influenced and desecrated mods, corruption,
+mirrored copies) and values beyond the normal range; the top price band
+also contains listings at prices no one pays.</p>
+<h2 data-number="5.4" id="threats-to-validity"><span
+class="header-section-number">5.4</span> Threats to validity</h2>
 <ul>
-<li><p>special-source mods: fractured, influence, elevated influence and
-desecrated;</p></li>
-<li><p>states crafting cannot reach: corruption and mirrored
-copies;</p></li>
-<li><p>values beyond the normal range, from catalyst quality or bases
-with increased explicit mod effect.</p></li>
-</ul>
-<p>The 1 mirror+ band also contains listings priced at hundreds of
-thousands of divines, so asking prices there are not market prices.</p>
-<h2 data-number="5.3" id="threats-to-validity"><span
-class="header-section-number">5.3</span> Threats to validity</h2>
-<ul>
-<li><p>Prices are asking prices, not sale prices, and most random
+<li><p>Prices are asking prices from single days, and most random
 listings sit near the market floor.</p></li>
 <li><p>The goal was simplified to three mods; with every mod as a goal,
 cost can rise tens of times.</p></li>
-<li><p>The advisor ran only 20–40 times per listing, and repeat
-estimates are unstable when hits are rare.</p></li>
-<li><p>Prices are from single days, and some PoE2 weights come from a
-formula.</p></li>
-<li><p>Round 3 took two listings per search, so it contains similar
-pairs; there are only 28
-A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>B
-pairs.</p></li>
-<li><p>The staged method and its Annulment repair were designed after
-looking at round 4 and evaluated on the same listings; a later sample
-should confirm their advantage.</p></li>
-<li><p>The repair test used the repeat methods only, and the goal-rule
-test ran the advisor only 10 times per listing on 100 of the 138
-listings.</p></li>
+<li><p>The advisor ran 10–40 times per listing, and repeat estimates are
+unstable when hits are rare.</p></li>
+<li><p>The staged method and its branches were designed after looking at
+round 4; round 5 confirms the gain on fresh listings, but only for
+PoE1.</p></li>
+<li><p>PoE2 was not resampled after round 4, and the 1.0 launch will
+change its data.</p></li>
+<li><p>Some PoE2 weights come from a formula, and round 3 took two
+listings per search, so it holds similar pairs.</p></li>
 </ul>
-<h2 data-number="5.4" id="sec:fixes"><span
-class="header-section-number">5.4</span> What validation fixed</h2>
+<h2 data-number="5.5" id="sec:fixes"><span
+class="header-section-number">5.5</span> What validation fixed</h2>
 <p>Table <a href="#tab:fixes" data-reference-type="ref"
-data-reference="tab:fixes">2</a> lists the defects validation found. A
-bug in the validation script itself (the Scour cost left out in the
-first run of round 3) was also found, fixed and rerun.</p>
+data-reference="tab:fixes">2</a> lists the defects and gaps that
+validation found.</p>
 <div id="tab:fixes">
 <table>
-<caption><b>Table 2.</b> Defects found by validation and their fixes.</caption>
+<caption><b>Table 2.</b> Defects and gaps found by validation, and their
+fixes.</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Version</th>
-<th style="text-align: left;">Defect</th>
+<th style="text-align: left;">Defect or gap</th>
 <th style="text-align: left;">Fix</th>
 <th style="text-align: left;">Effect</th>
 </tr>
@@ -783,18 +701,17 @@ stuck</td>
 <td style="text-align: left;">Price cap</td>
 <td style="text-align: left;">PoE2 median 2<span>,</span>104
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-44 divines (1.2.7)</td>
+44 div (1.2.7)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.2.5</td>
 <td style="text-align: left;">No way to start over in PoE2</td>
-<td style="text-align: left;">New base + Alchemy move</td>
-<td style="text-align: left;">Cheaper handling of unwanted mods</td>
+<td style="text-align: left;">New base + Alchemy</td>
+<td style="text-align: left;">Unwanted mods handled cheaper</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.2.6</td>
-<td style="text-align: left;">Bench crafts counted as meeting any
-tier</td>
+<td style="text-align: left;">Bench crafts counted as any tier</td>
 <td style="text-align: left;">Tier from the rolled value</td>
 <td style="text-align: left;">Realistic PoE1 completion</td>
 </tr>
@@ -802,212 +719,207 @@ tier</td>
 <td style="text-align: left;">1.2.7</td>
 <td style="text-align: left;">Bench craft added and removed in a
 loop</td>
-<td style="text-align: left;">Drop bench crafts below the goal tier</td>
+<td style="text-align: left;">Skip crafts below the goal tier</td>
 <td style="text-align: left;">Loop removed</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.3.0</td>
-<td style="text-align: left;">Unfinished runs left out (optimistic
-cost)</td>
-<td style="text-align: left;">Finish with the repeat method’s remaining
-cost</td>
-<td style="text-align: left;">Finished: PoE1
-45<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>58/60,
-PoE2
-30<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>52/52</td>
+<td style="text-align: left;">Unfinished runs left out</td>
+<td style="text-align: left;">Charge their remaining cost</td>
+<td style="text-align: left;">Honest (higher) PoE1 cost</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.3.0</td>
-<td style="text-align: left;">Base properties, quality types and special
+<td style="text-align: left;">Base properties, quality types, special
 mods ignored</td>
 <td style="text-align: left;">Engine and matcher extended</td>
 <td style="text-align: left;">Unmatched lines 159
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-49 (expensive gear)</td>
+49</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.3.1</td>
-<td style="text-align: left;">Without the cap, expensive omens were
-overused</td>
+<td style="text-align: left;">Expensive omens overused without the
+cap</td>
 <td style="text-align: left;">Look-ahead, common random numbers,
 stopping rule</td>
 <td style="text-align: left;">PoE2
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.21</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.21\times</annotation></semantics></math>;
-omen spending 32%
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-0%</td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.21</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.21\times</annotation></semantics></math></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.4.1</td>
-<td style="text-align: left;">Repeat estimates unstable with few
-tries</td>
-<td style="text-align: left;">Adaptive tries up to 40 hits</td>
+<td style="text-align: left;">Repeat estimates from too few tries</td>
+<td style="text-align: left;">Try until 40 hits</td>
 <td style="text-align: left;">Smaller error</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.4.2</td>
-<td style="text-align: left;">No warning when starting at a low item
-level</td>
+<td style="text-align: left;">No warning for a low-level start</td>
 <td style="text-align: left;">Item-level warning, new-base
 comparison</td>
-<td style="text-align: left;">Route points to the cheaper start</td>
+<td style="text-align: left;">Cheaper start shown</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.5.4</td>
-<td style="text-align: left;">Bones scored with the hidden mod as an
-empty slot</td>
-<td style="text-align: left;">Score after the best reveal pick</td>
+<td style="text-align: left;">Bones scored with the hidden mod as
+empty</td>
+<td style="text-align: left;">Score after the best reveal</td>
 <td style="text-align: left;">Bones used where they pay</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.6.3</td>
-<td style="text-align: left;">Built-in prices weeks old (PoE1 divine 117
-vs 199 chaos)</td>
+<td style="text-align: left;">Built-in prices weeks old</td>
 <td style="text-align: left;">Ship the daily poe.ninja snapshot</td>
-<td style="text-align: left;">Offline costs match the live app</td>
+<td style="text-align: left;">Offline costs match</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.6.4</td>
-<td style="text-align: left;">Recombinator result discarded in the
-advisor’s trials</td>
+<td style="text-align: left;">Recombinator result discarded by the
+advisor</td>
 <td style="text-align: left;">Apply the combined item</td>
-<td style="text-align: left;">Recombining becomes a top move when it
-pays</td>
+<td style="text-align: left;">Recombining chosen when it pays</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.6.5</td>
-<td style="text-align: left;">PoE2 jewel mods never imported</td>
-<td style="text-align: left;">Import the 320 jewel mods</td>
+<td style="text-align: left;">PoE2 jewel mods missing</td>
+<td style="text-align: left;">Import 320 mods</td>
 <td style="text-align: left;">Unmatched jewel lines 62
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-7 of 67</td>
+7</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.6.6</td>
-<td style="text-align: left;">No staged repeat method; PoE2 advisor
-stuck at a full reroll</td>
+<td style="text-align: left;">No staged repeat method</td>
 <td style="text-align: left;">Magic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
 Regal
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-Exalt method</td>
+Exalt</td>
 <td style="text-align: left;">Round 4:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.70</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.70\times</annotation></semantics></math>
-(PoE1),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.19</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.19\times</annotation></semantics></math>
-(PoE2) vs 1.6.5</td>
+/
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.19</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.19\times</annotation></semantics></math></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.6.7</td>
 <td style="text-align: left;">PoE1 cluster jewels missing</td>
-<td style="text-align: left;">Bases, 514 mods, enchant-dependent
-pools</td>
-<td style="text-align: left;">All 8 round-4 cluster jewels parse</td>
+<td style="text-align: left;">Bases, 514 mods, enchant pools</td>
+<td style="text-align: left;">All cluster listings parse</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.6.7</td>
-<td style="text-align: left;">Staged method restarted whenever a mod
-blocked the rest</td>
-<td style="text-align: left;">Annul up to twice first</td>
+<td style="text-align: left;">Staged method restarted when blocked</td>
+<td style="text-align: left;">Annul up to twice</td>
 <td
 style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.51</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.51\times</annotation></semantics></math>
-(PoE1),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math>
-(PoE2)</td>
+/
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.63</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.63\times</annotation></semantics></math></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.6.8</td>
-<td style="text-align: left;">Goals only at the listing’s tier or
-better</td>
-<td style="text-align: left;">Tier rule: 1 or 2 lower, or any; tier
-report</td>
+<td style="text-align: left;">Goals only at the listing’s tier</td>
+<td style="text-align: left;">Tier rules and tier report</td>
 <td style="text-align: left;">Any tier:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.032</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.032\times</annotation></semantics></math>
-/
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.052</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.052\times</annotation></semantics></math>
-cost</td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.03</mn><annotation encoding="application/x-tex">0.03</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.05\times</annotation></semantics></math></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">1.6.9</td>
+<td style="text-align: left;">Negative lines and Mist twins unread</td>
+<td style="text-align: left;">Read with the sign flipped</td>
+<td style="text-align: left;">No longer dropped</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">1.6.10</td>
 <td style="text-align: left;">Advisor crashed on magic items holding a
 goal</td>
-<td style="text-align: left;">Fix the staged-continuation check</td>
-<td style="text-align: left;">Found by the relaxed-goal run</td>
+<td style="text-align: left;">Fix the continuation check</td>
+<td style="text-align: left;">Found by relaxed goals</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1.6.11</td>
+<td style="text-align: left;">Advisor overspent on easy goals</td>
+<td style="text-align: left;">15% margin before deviating</td>
+<td style="text-align: left;">PoE2 dearer 17
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1.6.11</td>
+<td style="text-align: left;">Base item charged only to the advisor</td>
+<td style="text-align: left;">Charge both</td>
+<td style="text-align: left;">Fair comparisons</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1.6.11</td>
+<td style="text-align: left;">PoE2 radius lines, cluster notable
+limits</td>
+<td style="text-align: left;">Strip the wording; cap notables</td>
+<td style="text-align: left;">Time-Lost jewels parse</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1.6.12</td>
+<td style="text-align: left;">PoE1 staged method rerolled with
+Scour</td>
+<td style="text-align: left;">Alteration rerolls, bench finish</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.22</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.22\times</annotation></semantics></math>;
+round 5:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.42</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.42\times</annotation></semantics></math></td>
 </tr>
 </tbody>
 </table>
 </div>
 <h1 data-number="6" id="conclusion"><span
 class="header-section-number">6</span> Conclusion</h1>
-<p>The simulator reproduces 95–97% of the mods on ordinary gear from
+<p>The simulator reproduces 95–98% of the mods on ordinary gear from
 text copied in the game. At the listing’s tier, crafting a random
 listing from a blank base costs tens to thousands of times its price, so
-crafting competes with buying mainly for expensive items, whose prices
-reflect full mod combinations and features crafting cannot produce. Most
-of that cost buys the top tiers: with any tier, crafting is 20–30 times
-cheaper and beats the price for about two listings in five. Validation
-fixed eighteen defects and limitations; the largest gains came from
-honest accounting, a look-ahead that made the price cap unnecessary, and
-a staged repeat method that cut the freshest sample’s PoE2 cost about
-fivefold, made cheaper again by annulling instead of restarting. The
-advisor avoids costly mistakes and hands over to repetition at the right
-time, but it rarely finds a route cheaper than the best repeat method.
-Open work:</p>
+crafting competes mainly for expensive items, whose prices reflect full
+mod combinations and features crafting cannot produce; with any tier,
+crafting is 20–30 times cheaper and beats the price for 40–50% of
+listings. The largest gains came from honest accounting, a look-ahead
+that made the price cap unnecessary, and repeat methods that follow
+player routes: the staged method, annulment repair and, in PoE1,
+Alteration rerolls with a bench finish. The advisor avoids costly
+mistakes, hands over to repetition at the right time, and after two
+fixes is never dearer than the best repeat method on fresh listings, but
+it rarely finds a cheaper route on its own. Open work:</p>
 <ul>
-<li><p>PoE2 Time-Lost radius lines, and notable limits by passive count
-on PoE1 cluster jewels;</p></li>
-<li><p>an advisor that improves on the staged method within each attempt
-(its continuation move is rarely chosen) and that hands easy goals to a
-plain loop;</p></li>
-<li><p>estimating cost with every mod as a goal, and computing the odds
-of rare goals instead of simulating them;</p></li>
-<li><p>a fresh sample to confirm the staged method and its repair, the
-goal rules on every listing and with the advisor, and more
+<li><p>resample and recalibrate PoE2 after the 1.0 launch;</p></li>
+<li><p>an advisor that improves on the staged method within each
+attempt;</p></li>
+<li><p>cost with every mod as a goal, and exact odds for rare goals
+instead of simulation;</p></li>
+<li><p>the remaining special lines (“Upgrades Radius to Very Large”,
+granted skills) and more
 A<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>B
 pairs.</p></li>
 </ul>
-<h1 data-number="7" id="test-crafts-1.2.7"><span
-class="header-section-number">7</span> Test crafts (1.2.7)</h1>
-<div class="description">
-<p>Three goals, finished in 7 of 20 runs, expected cost 6.08 divines
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.9</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">0.9\times</annotation></semantics></math>
-the price). The advisor mixed essences with Annulment and Exalted Orbs;
-the repeat methods cost 29.1–104.6 divines.</p>
-<p>One Alchemy meets all goals with chance about
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.6</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.6\times10^{-5}</annotation></semantics></math>;
-no run finished within 90 steps.</p>
-<p>Finished in 2 of 20 runs, expected cost 64.1 divines, mostly new base
-+ Alchemy.</p>
-<p>The top three mods cost 2.68 divines (0.07% of the price); the price
-comes from the other mods and special features.</p>
-</div>
-<h1 data-number="8" id="data-and-code"><span
-class="header-section-number">8</span> Data and code</h1>
+<h1 data-number="7" id="data-and-code"><span
+class="header-section-number">7</span> Data and code</h1>
 <ul>
-<li><p><code>data/validation/2026-12-04</code>: rounds 1–3 (listings,
-results and run scripts).</p></li>
-<li><p><code>data/validation/2026-12-08</code>: round 4
-(<code>round4.json</code>, results for 1.4.2, 1.6.5 and 1.6.6,
-<code>summ4.py</code>; <code>results_167_cluster.json</code>,
-<code>staged_repair_167.json</code>, <code>tier_slack_168.json</code>,
-<code>tier_rule_ai_1610.json</code>).</p></li>
-<li><p><code>tools/validation/run3.js</code>: the runner used for rounds
-3 and 4.</p></li>
-<li><p><code>docs/paper</code>: figure data and scripts
-(<code>data.py</code>, <code>plot.py</code>, <code>plot4.py</code>);
-<code>python3 plot.py en –latex</code> and
-<code>python3 plot4.py en –latex</code> draw the figures used
-here.</p></li>
+<li><p><code>data/validation/2026-12-04</code>: rounds 1–3.</p></li>
+<li><p><code>data/validation/2026-12-08</code>: round 4, its runs with
+1.4.2–1.6.6, the staged-method tests
+(<code>staged_repair_167.json</code>,
+<code>staged_alt_bench_1612.json</code>), the goal-rule tests
+(<code>tier_slack_168.json</code>, <code>tier_rule_ai_1610.json</code>)
+and the easy-goal retest (<code>easy_margin_1611.json</code>).</p></li>
+<li><p><code>data/validation/2026-12-09</code>: round 5
+(<code>raw.txt</code>, <code>round5.json</code>, runs with 1.6.10 and
+1.6.12).</p></li>
+<li><p><code>tools/validation/run3.js</code>: the runner for rounds 3–5
+(<code>SLACK=0|1|2|any</code>).</p></li>
+<li><p><code>docs/paper</code>: figure scripts <code>plot.py</code>,
+<code>plot4.py</code>, <code>plot5.py</code>.</p></li>
 </ul>
 <div class="thebibliography">
 <p><span>9</span> Grinding Gear Games. Path of Exile official trade API,
 <a href="https://www.pathofexile.com/trade"
-class="uri">https://www.pathofexile.com/trade</a> and <a
-href="https://www.pathofexile.com/trade2"
-class="uri">https://www.pathofexile.com/trade2</a>. Accessed 4 and 8
-December 2026. poe.ninja. Currency prices, snapshots of 3 and 7 December
-2026 (repository file <code>data/market.json</code>). RePoE. Path of
-Exile game data export, <a href="https://github.com/repoe-fork"
+class="uri">https://www.pathofexile.com/trade</a>. Accessed 4, 8 and 9
+December 2026. poe.ninja. Currency prices, daily snapshots in the
+repository (<code>data/market.json</code>). RePoE. Path of Exile game
+data export, <a href="https://github.com/repoe-fork"
 class="uri">https://github.com/repoe-fork</a>. poe2db. Path of Exile 2
 mod weights, <a href="https://poe2db.tw"
 class="uri">https://poe2db.tw</a>, compiled by Krakenbul (CC BY-NC-SA

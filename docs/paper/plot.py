@@ -32,21 +32,21 @@ ax.text(5.5,0.3,T('표본 5종 × 시뮬레이터 버전 1.2.4 ~ 1.6.6을 같은
 save(fig,'f1_pipeline',T('그림 1. 검증 절차','Figure 1. Validation pipeline'))
 
 # F2 samples
-fig,ax=plt.subplots(figsize=(8.2,3.6))
-S=[(T('무작위 매물','Random listings'),60,60),(T('고가 매물 원본','Expensive (raw)'),45,45),(T('고가 장비 1·2차','Expensive gear (×2)'),90,90),(T('새 표본 (3차)','New sample (3rd)'),60,80),(T('A→B 쌍','A→B pairs'),25,24),(T('4차 (최근 24시간)','Round 4 (last 24 h)'),70,68)]
+fig,ax=plt.subplots(figsize=(9.4,3.8))
+S=[(T('1차\n무작위','1. Random'),60,60),(T('2차\n고가 원본','2. Expensive\n(raw)'),45,45),(T('2b차\n고가 장비','2b. Expensive\ngear (×2)'),90,90),(T('3차\n가격대','3. Price\nbands'),60,80),(T('3b\nA→B 쌍','3b. A→B\npairs'),25,24),(T('4차\n최근 24시간','4. Last 24 h'),70,68),(T('5차\nPoE1만','5. Last 24 h\n(PoE1 only)'),52,0)]
 x=np.arange(len(S)); w=0.36
 for j,(g,c) in enumerate((('poe1',C1),('poe2',C2))):
     b=rbar(ax,x+(j-0.5)*w,[s[1+j] for s in S],w,c,label=GN[g])
-    ax.bar_label(b,padding=2,fontsize=9,color='#444444')
+    ax.bar_label(b,labels=[str(v) if v else '' for v in [s[1+j] for s in S]],padding=2,fontsize=9,color='#444444')
 ax.set_xticks(x,[s[0] for s in S]); ax.set_ylabel(T('매물 수','Listings')); ax.legend(loc='upper left'); ax.grid(axis='x',visible=False)
 save(fig,'f2_samples',T('그림 2. 표본 구성','Figure 2. Samples'),T('모두 2026-12-04 공식 거래소에서 수집. 새 표본은 이전 표본 372개와 겹치지 않음','All collected from the official trade site on 2026-12-04; the new sample shares no item with the earlier 372'))
 
 # F3 match rates
-labs=[('무작위 1.2.7',T('무작위\n1.2.7','Random\n1.2.7')),('무작위 1.3.0',T('무작위\n1.3.0','Random\n1.3.0')),('고가 1.2.7 방식',T('고가 장비\n1.2.7 대조','Expensive\n1.2.7 matcher')),('고가 1.3.0',T('고가 장비\n1.3.0','Expensive\n1.3.0')),('새 표본 1.4.2',T('새 표본\n1.4.2 붙여넣기','New sample\n1.4.2 paste')),('4차 1.6.5',T('4차\n1.6.5 붙여넣기','Round 4\n1.6.5 paste'))]
-fix={'4차 1.6.5|poe1':289/299,'4차 1.6.5|poe2':328/346,'무작위 1.2.7|poe1':258/278,'무작위 1.2.7|poe2':221/231,'무작위 1.3.0|poe1':274/278,'무작위 1.3.0|poe2':226/231}
-fig,ax=plt.subplots(figsize=(9.6,3.7)); x=np.arange(len(labs))
+labs=[('무작위 1.2.7',T('무작위\n1.2.7','Random\n1.2.7')),('무작위 1.3.0',T('무작위\n1.3.0','Random\n1.3.0')),('고가 1.2.7 방식',T('고가 장비\n1.2.7 대조','Expensive\n1.2.7 matcher')),('고가 1.3.0',T('고가 장비\n1.3.0','Expensive\n1.3.0')),('새 표본 1.4.2',T('새 표본\n1.4.2 붙여넣기','New sample\n1.4.2 paste')),('4차 1.6.5',T('4차\n1.6.5 붙여넣기','Round 4\n1.6.5 paste')),('5차 1.6.12',T('5차\n1.6.12 붙여넣기','Round 5\n1.6.12 paste'))]
+fix={'5차 1.6.12|poe1':249/253,'5차 1.6.12|poe2':0,'4차 1.6.5|poe1':289/299,'4차 1.6.5|poe2':328/346,'무작위 1.2.7|poe1':258/278,'무작위 1.2.7|poe2':221/231,'무작위 1.3.0|poe1':274/278,'무작위 1.3.0|poe2':226/231}
+fig,ax=plt.subplots(figsize=(10.4,3.7)); x=np.arange(len(labs))
 for j,g in enumerate(('poe1','poe2')):
-    v=[100*(fix[k+'|'+g] if k+'|'+g in fix else D['match'][k+'|'+g]) for k,_ in labs]; b=rbar(ax,x+(j-0.5)*w,v,w,GC[g],label=GN[g]); ax.bar_label(b,labels=[f'{a:.0f}%' if a<99.5 else f'{a:.1f}%' for a in v],padding=2,fontsize=8.8,color='#444444')
+    v=[100*(fix[k+'|'+g] if k+'|'+g in fix else D['match'][k+'|'+g]) for k,_ in labs]; b=rbar(ax,x+(j-0.5)*w,v,w,GC[g],label=GN[g]); ax.bar_label(b,labels=['' if a==0 else f'{a:.0f}%' if a<99.5 else f'{a:.1f}%' for a in v],padding=2,fontsize=8.8,color='#444444')
 ax.set_xticks(x,[l for _,l in labs]); ax.set_ylim(0,108); ax.set_ylabel(T('맞춘 모드 줄 (%)','Mod lines matched (%)')); ax.legend(loc='upper left',ncol=2,bbox_to_anchor=(0,1.13)); ax.grid(axis='x',visible=False)
 save(fig,'f3_match',T('그림 3. 모드 줄을 시뮬레이터 모드와 맞춘 비율','Figure 3. Share of mod lines matched to simulator mods'),T('고가 장비는 2차 표본 461줄을 옛 대조기와 1.3.0 대조기로 각각 읽은 값','Expensive gear: the second sample (461 lines) read with the old matcher and with 1.3.0'))
 
