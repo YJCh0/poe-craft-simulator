@@ -54,18 +54,18 @@ async function policy(item, targets, opts = {}) {
     const w = C.clone(w0); w.base = w0.base; const spent = {};
     if (!tryRun(w, c)) return Infinity; addTo(spent, c.consume || []);
     for (let s = 0; s < LA.l; s++) {
-      if (A.metSet(w, targets, tmax).size === targets.length) return costOf(w.game, spent);
+      if (A.metSet(w, targets, tmax).size === targets.length) { addTo(spent, A.finishFlux(w, targets, tmax)); return costOf(w.game, spent); }
       if (revealHidden(w, targets, tmax)) continue;
       const b = baseStep(w); if (!b || !tryRun(w, b)) break; addTo(spent, b.consume || []);
     }
-    if (A.metSet(w, targets, tmax).size === targets.length) return costOf(w.game, spent);
+    if (A.metSet(w, targets, tmax).size === targets.length) { addTo(spent, A.finishFlux(w, targets, tmax)); return costOf(w.game, spent); }
     return costOf(w.game, spent) + tail(w);
   };
   // value of an unfinished item: the repeat method from scratch, or - when the item already holds a target with room for
   // the rest - the staged method continued from here (and the repeat method if that fails). This lets the look-ahead see
   // the payoff of keeping a lucky start, which a fixed 60-step horizon of single moves cannot.
   const useStage = fbCost != null && opts.staged !== false;
-  const contSample = w0 => { const w = C.clone(w0); w.base = w0.base; let r; try { r = stageFrom(w, targets, tmax); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; return fbCost; } return costOf(w.game, Object.fromEntries(sumCons(r.cons))) + (r.done ? 0 : fbCost); };
+  const contSample = w0 => { const w = C.clone(w0); w.base = w0.base; let r; try { r = stageFrom(w, targets, tmax); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; return fbCost; } const cs = r.done ? r.cons.concat(A.finishFlux(w, targets, tmax)) : r.cons; return costOf(w.game, Object.fromEntries(sumCons(cs))) + (r.done ? 0 : fbCost); };
   const tail = w => fbCost == null ? 50 * root.Prices.divine(w.game) : useStage && stagePromising(w, targets, tmax) ? contSample(w) : fbCost;
   for (let r = 0; r < runs; r++) {
     const w = C.clone(item); w.base = item.base; if (opts.slotB && opts.slotB.game === item.game) w.slotB = C.clone(opts.slotB); const spent = {}; const meth = {}; let ok = false, steps = 0, stopped = false; const seen = {}; const trace = opts.trace ? [] : null; const curve = opts.curve ? [0] : null;
@@ -123,6 +123,7 @@ async function policy(item, targets, opts = {}) {
     if (!opts.ownItem) addTo(spent, [['Base item', 1]]); // a start item the player already owns costs nothing
     // rare targets: a run that runs out of steps finishes with the cheapest repeat method (expected cost = cost per try / p)
     let viaLoop = false;
+    if (ok) { const fx = A.finishFlux(w, targets, tmax); if (fx.length) { addTo(spent, fx); const mm = meth.flux = meth.flux || { n: 0, cost: 0 }; mm.n++; mm.cost += costOf(item.game, Object.fromEntries(fx)); if (trace) trace.push(opts.traceLabel ? opts.traceLabel({ labelEn: fx[0][0], label: C.A['p2_flux_' + A.fluxPlan(w.game, targets).to.toLowerCase()].ko }) : fx[0][0]); } }
     if (ok) goalTiers(w, targets).forEach((x, k) => { tierAcc[k][x] = (tierAcc[k][x] || 0) + 1; });
     else if (opts.fallback && opts.fallback.p > 0 && opts.fallback.tiers) opts.fallback.tiers.forEach((h, k) => { const n = Object.values(h).reduce((a, b) => a + b, 0); for (const x in h) tierAcc[k][x] = (tierAcc[k][x] || 0) + h[x] / n; });
     if (!ok && opts.fallback && opts.fallback.p > 0) { addTo(spent, opts.fallback.consume, 1 / opts.fallback.p); ok = true; viaLoop = true; { const mm = meth.loop = meth.loop || { n: 0, cost: 0 }; mm.n += 1 / opts.fallback.p; mm.cost += costOf(item.game, Object.fromEntries(opts.fallback.consume.map(([k, q]) => [k, q / opts.fallback.p]))); } if (trace) trace.push(`${opts.fallback.label} (expected ${Math.round(1 / opts.fallback.p)} tries)`); }
@@ -149,7 +150,7 @@ function repeat(item, targets, attempt, opts = {}) {
       const w = C.clone(item); w.base = item.base; let cons;
       try { cons = attempt(w); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; cons = e.consume || []; errs++; }
       n++; addTo(per, cons || []);
-      const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) perT[k]++; }); if (m.size === targets.length) { hit++; goalTiers(w, targets).forEach((x, k) => { tiers[k][x] = (tiers[k][x] || 0) + 1; }); }
+      const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) perT[k]++; }); if (m.size === targets.length) { hit++; addTo(per, A.finishFlux(w, targets, tmax)); goalTiers(w, targets).forEach((x, k) => { tiers[k][x] = (tiers[k][x] || 0) + 1; }); }
     }
     if (hit >= minHits || performance.now() - t0 > budget || errs === n) break;
   }
@@ -182,15 +183,16 @@ function summarize(game, out, mode, extra) {
 // Chance that one attempt meets every target. When no simulated try hits (very rare targets), estimate it as the product
 // of the per-target chances (assumes targets roll independently; good enough to rank methods and size the expected cost).
 function estimateP(item, targets, attempt, opts = {}) {
-  const tmax = opts.tmax || 99, N0 = opts.trials || 20000, NMAX = opts.maxTrials || N0, MINH = opts.minHits || 0; let hit = 0; const per = targets.map(() => 0); const cons = {};
+  const tmax = opts.tmax || 99, N0 = opts.trials || 20000, NMAX = opts.maxTrials || N0, MINH = opts.minHits || 0; let hit = 0; const per = targets.map(() => 0); const cons = {}; const fxc = {};
   let N = N0;
   for (let i = 0; i < N; i++) {
     if (i === N - 1 && hit < MINH && N < NMAX) N = Math.min(NMAX, N * 2);
     const w = C.clone(item); w.base = item.base; let c;
     try { c = attempt(w); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; c = e.consume || []; }
     if (i === 0) for (const [k, q] of c || []) cons[k] = (cons[k] || 0) + q;
-    const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) per[k]++; }); if (m.size === targets.length) hit++;
+    const m = A.metSet(w, targets, tmax); targets.forEach((t, k) => { if (m.has(t.key)) per[k]++; }); if (m.size === targets.length) { hit++; for (const [k, q] of A.finishFlux(w, targets, tmax)) fxc[k] = (fxc[k] || 0) + q; }
   }
+  for (const k in fxc) cons[k] = (cons[k] || 0) + fxc[k] / N;
   if (hit) return { p: hit / N, method: 'simulated', hits: hit, trials: N, consume: Object.entries(cons) };
   // a target this method never produced in N tries (e.g. an essence-only or veiled mod) means the method cannot finish the item
   if (per.some(h => h === 0)) return { p: 0, method: 'unreachable', consume: Object.entries(cons), perTarget: per.map(h => h / N) };

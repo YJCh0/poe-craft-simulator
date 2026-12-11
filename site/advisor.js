@@ -28,15 +28,51 @@ function equivTier(it, mod, m) {
   const i = nat.findIndex(x => Math.min(x.ranges[0][0], x.ranges[0][1]) <= v);
   return { t: i < 0 ? nat.length + 1 : i + 1, n: nat.length, equiv: true };
 }
-function metSet(it, targets, tmax) {
+// PoE2 resistance fluxes (1.6.14): when a goal is a resistance that a flux produces (e.g. chaos resistance from Void Flux)
+// and no goal would be converted by that flux, a fire/cold/lightning resistance mod counts as the mod it becomes after the
+// flux. Finishing such an item costs one flux, applied by finishFlux (policy, repeat methods, estimates).
+const FX = { on: true }; const fluxFam = {}, fluxMap = {}, planCache = new Map();
+function fluxTables(game) {
+  if (fluxFam[game]) return fluxFam[game];
+  const d = C.DB[game]; const T = fluxFam[game] = {};
+  for (const [, , to] of (C.FLUX || [])) {
+    const conv = new Set(), prod = new Set(), map = fluxMap[game + '|' + to] = {};
+    for (const m of d.modList) { const t = C.fluxTarget(game, m, to); if (t) { map[m.id] = t.id; conv.add(famKey(m)); prod.add(famKey(t)); } }
+    T[to] = { conv, prod };
+  }
+  return T;
+}
+function fluxPlan(game, targets) {
+  if (game !== 'poe2' || !FX.on || !C.FLUX) return null;
+  const k = targets.map(t => t.key).join(','); if (planCache.has(k)) return planCache.get(k);
+  const T = fluxTables(game); let best = null, bestN = 0;
+  for (const [, , to] of C.FLUX) {
+    const { conv, prod } = T[to]; if (targets.some(t => conv.has(t.key))) continue;
+    const n = targets.filter(t => prod.has(t.key)).length; if (n > bestN) { bestN = n; best = { to, id: 'p2_flux_' + to.toLowerCase(), map: fluxMap[game + '|' + to] }; }
+  }
+  planCache.set(k, best); return best;
+}
+function metRaw(it, targets, tmax, map) {
   const d = C.DB[it.game]; const s = new Set();
   for (const m of it.mods) {
-    if (!m.id) continue; const mod = d.mods[m.id]; const k = famKey(mod);
+    if (!m.id) continue; const id = map && map[m.id] || m.id; const mod = d.mods[id]; const k = famKey(mod);
     const tg = targets.find(t => t.key === k); if (!tg) continue;
     const lim = tg.tmax != null ? tg.tmax : tmax;
-    const tr = C.tierOf(it, mod) || equivTier(it, mod, m); if (!tr || tr.t <= lim) s.add(k);
+    const tr = C.tierOf(it, mod) || equivTier(it, mod, id === m.id ? m : { r: m.r }); if (!tr || tr.t <= lim) s.add(k);
   }
   return s;
+}
+function metSet(it, targets, tmax, raw) {
+  const pl = !raw && (it.rarity === 'magic' || it.rarity === 'rare') && !it.corrupted && fluxPlan(it.game, targets);
+  if (pl && it.mods.some(m => m.id && pl.map[m.id])) return metRaw(it, targets, tmax, pl.map);
+  return metRaw(it, targets, tmax, null);
+}
+// the item meets every goal only after a flux: apply it and return what it used ([] when no flux is needed)
+function finishFlux(w, targets, tmax) {
+  const pl = fluxPlan(w.game, targets); if (!pl || !w.mods.some(m => m.id && pl.map[m.id])) return [];
+  if (metRaw(w, targets, tmax, null).size === targets.length) return [];
+  try { C.A[pl.id].run(w, { omens: new Set() }); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; return []; }
+  return [[C.A[pl.id].en, 1]];
 }
 // mod families that are on the item but not wanted
 // state value: targets met + credit for open slots on the sides where unmet targets live
@@ -50,7 +86,7 @@ function stateValue(it, targets, tmax) {
   }
   return v;
 }
-function junk(it, targets) { const d = C.DB[it.game]; return it.mods.filter(m => m.id && !m.frac && !targets.some(t => t.key === famKey(d.mods[m.id]))); }
+function junk(it, targets) { const d = C.DB[it.game]; const pl = fluxPlan(it.game, targets); return it.mods.filter(m => m.id && !m.frac && !targets.some(t => t.key === famKey(d.mods[m.id]) || (pl && pl.map[m.id] && t.key === famKey(d.mods[pl.map[m.id]])))); }
 
 function mk(id, label, cost, run, info, extra) { return Object.assign({ id, label, cost, run }, info || {}, extra || {}); }
 function actCand(id, omens = []) {
@@ -251,5 +287,5 @@ async function advise(item, targets, opts = {}) {
 }
 function needCount(it, targets, before) { return targets.length - before.size > 0 ? 1 : 0; }
 
-root.Advisor = { advise, evaluateSync, metSet, stateValue, equivTier, revealBest };
+root.Advisor = { advise, evaluateSync, metSet, finishFlux, fluxPlan, FX, stateValue, equivTier, revealBest };
 })(typeof window !== 'undefined' ? window : globalThis);

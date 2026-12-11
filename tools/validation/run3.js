@@ -5,6 +5,7 @@ const path = require('path'); const fs = require('fs');
 const [inF, outF, shard = '0', nSh = '1'] = process.argv.slice(2).map((x, i) => i < 2 ? path.resolve(x) : x);
 const { C } = require('../lib/match2.js'); require(require('path').resolve(__dirname, '../..', 'site/itemtext.js'));
 const IT = global.ItemText, P = global.Prices, EV = global.EV, A = global.Advisor;
+if (process.env.FLUX === '0') A.FX.on = false; // 1.6.14: PoE2 goals may count elemental resistances as the resistance a flux turns them into
 const MODE = process.env.MODE || 'B'; const RUNS = +(process.env.RUNS || 30), MAXS = 90, NREP = 20000;
 const CUR = { chaos: 'Chaos Orb', divine: 'Divine Orb', exalted: 'Exalted Orb', mirror: 'Mirror of Kalandra', alch: 'Orb of Alchemy', fusing: 'Orb of Fusing', vaal: 'Vaal Orb', alt: 'Orb of Alteration', regal: 'Regal Orb', annul: 'Orb of Annulment', aug: 'Orb of Augmentation', transmute: 'Orb of Transmutation', chance: 'Orb of Chance', scour: 'Orb of Scouring', 'greater-exalted-orb': 'Greater Exalted Orb' };
 const priceDiv = (g, pr) => { if (!pr) return null; const k = CUR[pr.c]; if (!k) return null; return pr.a * P.price(g, k) / P.divine(g); };
