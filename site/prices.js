@@ -22,7 +22,7 @@ const P1 = { // poe.ninja Covens of Umbra (3.30), 15 Nov 2026 — others marked 
 const P2 = { // timesaver.gg PoE2 price check (Forbidden Rites 0.5.x), 2 Dec 2026 — others marked as estimates
   "Flesh Catalyst": [4.3], "Neural Catalyst": [4.3], "Carapace Catalyst": [4.3], "Uul-Netol's Catalyst": [4.3], "Xoph's Catalyst": [4.3], "Tul's Catalyst": [4.3], "Esh's Catalyst": [4.3], "Chayula's Catalyst": [4.3], "Reaver Catalyst": [4.3], "Sibilant Catalyst": [4.3], "Skittering Catalyst": [4.3], "Adaptive Catalyst": [4.3], "Necrotic Catalyst": [4.3], // poe2db exchange, 5 Dec 2026 (Esh's 4.33 ex; others assumed similar)
   'Gnawed Collarbone': [1.13], 'Gnawed Rib': [1], 'Preserved Rib': [2.21], 'Ancient Rib': [1339], // poe2db currency exchange, 5 Dec 2026
-  'Exalted Orb': [1], 'Divine Orb': [374], 'Chaos Orb': [29.24], 'Greater Chaos Orb': [104], 'Orb of Annulment': [92.33], 'Fracturing Orb': [3298], 'Vaal Orb': [6.32],
+  'Exalted Orb': [1], 'Divine Orb': [374], 'Chaos Orb': [29.24], 'Greater Chaos Orb': [104], 'Orb of Annulment': [92.33], 'Fracturing Orb': [3298], 'Blazing Flux': [9.7, 1], 'Chilling Flux': [13.6, 1], 'Crackling Flux': [10.6, 1], 'Void Flux': [15.8, 1], 'Vaal Orb': [6.32],
   'Orb of Alchemy': [3.94], 'Regal Orb': [2.7], 'Orb of Transmutation': [2.58], 'Orb of Augmentation': [0.78], 'Orb of Chance': [8.08], "Artificer's Orb": [13.25], 'Mirror of Kalandra': [2813938],
   'Perfect Chaos Orb': [2700, 1], 'Greater Exalted Orb': [25, 1], 'Perfect Exalted Orb': [1000, 1], 'Greater Regal Orb': [15, 1], 'Perfect Regal Orb': [150, 1],
   'Greater Orb of Transmutation': [5, 1], 'Perfect Orb of Transmutation': [60, 1], 'Greater Orb of Augmentation': [5, 1], 'Perfect Orb of Augmentation': [60, 1],

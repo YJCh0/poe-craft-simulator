@@ -891,6 +891,33 @@ for (const [bn, bko, cls] of BONES) {
     });
   }
 }
+// Resistance fluxes (PoE2 0.5): transform every explicit Fire/Cold/Lightning resistance mod (single, maximum, "X and Chaos" hybrid,
+// jewel radius) to the equivalent mod of one resistance. poe2db "Mod Equivalencies": elements map tier for tier; Void Flux maps
+// the ranges below to Chaos. Roll position, fracture and desecration flags are kept. Mods with two elements (ring implicits) are not touched.
+const FLUX = [['Blazing', '타오르는', 'Fire'], ['Chilling', '냉각', 'Cold'], ['Crackling', '파지직', 'Lightning'], ['Void', '공허', 'Chaos']];
+const VOIDR = { '6-10': '4-7', '11-15': '8-11', '16-20': '12-15', '21-25': '16-19', '26-30': '16-19', '31-35': '20-23', '36-40': '20-23', '41-45': '24-27', '13-17': '24-27', '3-31': '3-41', '5-7': '4-5' };
+const ELEM_RE = /\b(Fire|Cold|Lightning)\b/g;
+function fluxTarget(game, mod, to) {
+  const d = DB[game]; const tx = mod.text || '';
+  if (!/Resistance/.test(tx) || /\n/.test(tx) || /all Elemental|Minion|Allies|Penetrat|Enemies/.test(tx)) return null;
+  const els = tx.match(ELEM_RE) || []; if (els.length !== 1 || els[0] === to) return null;
+  if (!d.fluxIdx) { d.fluxIdx = {}; for (const m of d.modList) { const k = m.gen + '|' + m.text; (d.fluxIdx[k] = d.fluxIdx[k] || []).push(m); } }
+  let want;
+  if (to !== 'Chaos') want = tx.replace(ELEM_RE, to);
+  else {
+    want = tx.replace(/\b(Fire|Cold|Lightning) and Chaos Resistances/, 'Chaos Resistance').replace(ELEM_RE, 'Chaos');
+    if (!/Maximum/.test(tx)) want = want.replace(/\((\d+)-(\d+)\)/, (s, a, b) => VOIDR[a + '-' + b] ? '(' + VOIDR[a + '-' + b] + ')' : s);
+  }
+  const c = d.fluxIdx[mod.gen + '|' + want] || []; if (!c.length) return null;
+  const twin = mod.id.replace(els[0], to);
+  return c.find(m => m.id === twin) || c.find(m => m.dom === mod.dom) || c.find(m => m.dom === 'i') || c[0];
+}
+for (const [n, ko, to] of FLUX) def('p2_flux_' + to.toLowerCase(), 'poe2', '기본', `${ko} 플럭스`, `${n} Flux`, (it) => {
+  notCorrupt(it); need(it.rarity === 'magic' || it.rarity === 'rare', '마법·희귀 아이템에만 사용');
+  let k = 0;
+  for (const m of it.mods) { if (!m.id) continue; const t = fluxTarget(it.game, M(it, m), to); if (t) { m.id = t.id; if (m.r.length !== t.ranges.length) m.r = rollFracs(t); k++; } }
+  need(k, `바꿀 저항 모드가 없음`);
+}, { flux: to });
 // Catalysts (PoE2 jewellery)
 const CATA = [['Flesh', '살점', 'life'], ['Neural', '신경', 'mana'], ['Carapace', '갑각', 'defences'], ["Uul-Netol's", '울네톨', 'physical'], ["Xoph's", '조프', 'fire'], ["Tul's", '툴', 'cold'], ["Esh's", '에쉬', 'lightning'], ["Chayula's", '차율라', 'chaos'], ['Reaver', '약탈자', 'attack'], ['Sibilant', '쉿소리', 'caster'], ['Skittering', '종종걸음', 'speed'], ['Adaptive', '적응', 'attribute'], ['Necrotic', '괴사', 'minion']];
 for (const [n, ko, tag] of CATA) def('p2_cata_' + tag, 'poe2', '촉매', `${ko} 촉매`, `${n} Catalyst`, (it) => {
@@ -1003,5 +1030,5 @@ function poolTable(it, opts) {
 }
 
 root.Craft = { isCluster, clusterEnchant, baseFx, qualityCap, qualityApplies, magnitudeMul, prep, DB, A, newItem, pool, poolTable, modText, modTextAdv, itemProps, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
-  revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
+  revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, FLUX, fluxTarget, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
 })(typeof window !== 'undefined' ? window : globalThis);
