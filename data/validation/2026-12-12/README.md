@@ -14,3 +14,17 @@ and their differences are run noise, up to 2x):
 The staged repeat method's hit rate went from 1.7e-4 to 4.1e-3 (leggings) and 1.3e-3 to 3.0e-3 (shield).
 `tools/checks/flux.js` shows the same on made-up goals: chaos resistance T1 alone on a ring 1412 → 130 ex (AI 107 ex),
 life + chaos resistance on a body armour 26k → 8.5k ex.
+
+## Rerun with PoE2 1.0 data and one-mod fluxes (1.7.1)
+
+In 1.0 a flux transforms one random eligible resistance mod instead of all of them (RePoE 1.0.0.2.4 item text), so
+`Advisor.finishFlux` now uses fluxes until the goals are met. Same 5 listings, same settings (`flux_on_171_poe2_1.0.json`,
+`flux_off_171_poe2_1.0.json`):
+
+| Listing | Without flux | With flux |
+|---|---|---|
+| Shamanistic Leggings (chaos resistance goal) | 22.8 div | 0.66 div |
+| Tawhoan Tower Shield (cold resistance goal) | 4.17 div | 0.88 div |
+
+The first Amethyst Ring (no resistance goal; three T1 goals) came out 182 vs 2090 div: its staged methods found the goal once or
+not at all in 60,000 tries, so that difference is sampling noise, not the flux.

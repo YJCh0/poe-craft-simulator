@@ -70,9 +70,12 @@ function metSet(it, targets, tmax, raw) {
 // the item meets every goal only after a flux: apply it and return what it used ([] when no flux is needed)
 function finishFlux(w, targets, tmax) {
   const pl = fluxPlan(w.game, targets); if (!pl || !w.mods.some(m => m.id && pl.map[m.id])) return [];
-  if (metRaw(w, targets, tmax, null).size === targets.length) return [];
-  try { C.A[pl.id].run(w, { omens: new Set() }); } catch (e) { if (!(e instanceof C.CraftErr)) throw e; return []; }
-  return [[C.A[pl.id].en, 1]];
+  // 1.0: each flux turns one random eligible mod, so use fluxes until the goals are met (at most one per convertible mod)
+  let n = 0;
+  while (metRaw(w, targets, tmax, null).size < targets.length && w.mods.some(m => m.id && pl.map[m.id]) && n < 6) {
+    try { C.A[pl.id].run(w, { omens: new Set() }); n++; } catch (e) { if (!(e instanceof C.CraftErr)) throw e; break; }
+  }
+  return n ? [[C.A[pl.id].en, n]] : [];
 }
 // mod families that are on the item but not wanted
 // state value: targets met + credit for open slots on the sides where unmet targets live

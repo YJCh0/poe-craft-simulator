@@ -705,13 +705,14 @@ def('p2_divine', 'poe2', '기본', '신성한 오브', 'Divine Orb', (it, ctx) =
   for (const m of it.mods) if (!m.frac && m.id) m.r = rollFracs(M(it, m));
 });
 def('p2_fracture', 'poe2', '기본', '분열의 오브', 'Fracturing Orb', (it) => {
-  notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용'); need(it.mods.length >= 4, '모드 4개 이상 필요'); need(!it.mods.some(m => m.frac), '이미 분열된 모드가 있음');
-  const c = it.mods.filter(m => m.id && !m.hiddenD); pick(c).frac = true;
+  // 1.0: "at least 4 Fracturable modifiers" — assumed to exclude crafted (essence/alloy) mods and unrevealed desecrated mods
+  notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용'); need(!it.mods.some(m => m.frac), '이미 분열된 모드가 있음');
+  const c = it.mods.filter(m => m.id && !m.hiddenD && !m.crafted); need(c.length >= 4, '분열 가능한 모드 4개 이상 필요'); pick(c).frac = true;
 });
 // ===== PoE2 0.5 sockets & runes (Runes of Aldur) =====
 // Artificer's Orb socket cap: body armour / two-handed martial weapons 2, other martial weapons & armour 1;
 // Runeforged (exceptional) bases are treated as +1 (assumption: guides use 2-socket exceptional gloves).
-const SOCK2 = ['Body Armour', 'Two Hand Mace', 'Warstaff', 'Bow', 'Crossbow', 'Spear', 'Two Hand Sword', 'TrapTool'];
+const SOCK2 = ['Body Armour', 'Two Hand Mace', 'Warstaff', 'Bow', 'Crossbow', 'Spear', 'Two Hand Sword'];
 const NOSOCK = ['Amulet', 'Ring', 'Belt', 'Quiver', 'Wand', 'Staff', 'Sceptre', 'Focus', 'Jewel', 'Talisman'];
 function socketCap(it) { if (NOSOCK.includes(it.base.cls)) return 0; return (SOCK2.includes(it.base.cls) ? 2 : 1) + (it.base.tags.includes('runeforged') ? 1 : 0); }
 def('p2_artificer', 'poe2', '룬', '세공사의 오브', "Artificer's Orb", (it) => {
@@ -749,7 +750,7 @@ def('p2_architect', 'poe2', '기본', '건축가의 오브', "Architect's Orb", 
 // ---------- PoE2 essences (exact poe2db tables) ----------
 const G = {
   ARM: ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler', 'Focus'], JEW: ['Amulet', 'Ring'], BELT: ['Belt'],
-  H1: ['One Hand Mace', 'Spear', 'Bow', 'Dagger', 'One Hand Sword'], H2: ['Two Hand Mace', 'Warstaff', 'Crossbow', 'Talisman', 'Two Hand Sword', 'TrapTool'],
+  H1: ['One Hand Mace', 'Spear', 'Bow', 'Dagger', 'One Hand Sword'], H2: ['Two Hand Mace', 'Warstaff', 'Crossbow', 'Talisman', 'Two Hand Sword'],
   MELEE: ['One Hand Mace', 'Spear', 'Two Hand Mace', 'Warstaff', 'Talisman', 'Dagger', 'One Hand Sword', 'Two Hand Sword'], BOWS: ['Bow', 'Crossbow'], CAST: ['Focus', 'Wand'], STAFF: ['Staff'],
 };
 G.MARTIAL = [...G.H1, ...G.H2]; G.EQUIP = [...G.ARM, ...G.JEW, ...G.BELT, ...G.MARTIAL, 'Wand', 'Staff', 'Sceptre', 'Quiver'];
@@ -826,7 +827,7 @@ function applyE2(it, ctx, mods, perfectLike, label) {
   const used = groupsOn(tmp);
   const ok = mods.filter(m => !m.groups.some(x => used.has(x)) && sideCount(tmp, m.gen) < maxAff(tmp, m.gen));
   need(ok.length, mods.some(m => m.groups.some(x => used.has(x))) ? '같은 계열 모드가 이미 있음' : '해당 쪽(접두/접미)에 빈 자리가 없음');
-  Object.assign(it, tmp); addMod(it, pick(ok), { crafted: true, ess: true });
+  Object.assign(it, tmp); addMod(it, pick(ok), { crafted: true, ess: true, frac: /the Breach/.test(label) || undefined });   // 1.0: Essence of the Breach's mod is fractured
   ctx.note = removedSide ? `${removedSide === 'p' ? '접두사' : '접미사'} 1개 제거 → ${label}` : '';
 }
 for (const [fam, ko, T] of E2) for (const [tier, tko] of [['Lesser', '하급 '], ['', ''], ['Greater', '상급 '], ['Perfect', '완벽한 ']]) {
@@ -891,7 +892,7 @@ for (const [bn, bko, cls] of BONES) {
     });
   }
 }
-// Resistance fluxes (PoE2 0.5): transform every explicit Fire/Cold/Lightning resistance mod (single, maximum, "X and Chaos" hybrid,
+// Resistance fluxes (PoE2 0.5; since 1.0 one random mod per flux): transform an explicit Fire/Cold/Lightning resistance mod (single, maximum, "X and Chaos" hybrid,
 // jewel radius) to the equivalent mod of one resistance. poe2db "Mod Equivalencies": elements map tier for tier; Void Flux maps
 // the ranges below to Chaos. Roll position, fracture and desecration flags are kept. Mods with two elements (ring implicits) are not touched.
 const FLUX = [['Blazing', '타오르는', 'Fire'], ['Chilling', '냉각', 'Cold'], ['Crackling', '파지직', 'Lightning'], ['Void', '공허', 'Chaos']];
@@ -914,9 +915,9 @@ function fluxTarget(game, mod, to) {
 }
 for (const [n, ko, to] of FLUX) def('p2_flux_' + to.toLowerCase(), 'poe2', '기본', `${ko} 플럭스`, `${n} Flux`, (it) => {
   notCorrupt(it); need(it.rarity === 'magic' || it.rarity === 'rare', '마법·희귀 아이템에만 사용');
-  let k = 0;
-  for (const m of it.mods) { if (!m.id) continue; const t = fluxTarget(it.game, M(it, m), to); if (t) { m.id = t.id; if (m.r.length !== t.ranges.length) m.r = rollFracs(t); k++; } }
-  need(k, `바꿀 저항 모드가 없음`);
+  // 1.0: one random eligible mod per flux (0.5 transformed all of them)
+  const c = it.mods.map(m => [m, m.id && fluxTarget(it.game, M(it, m), to)]).filter(x => x[1]);
+  need(c.length, '바꿀 저항 모드가 없음'); const [m, t] = pick(c); m.id = t.id; if (m.r.length !== t.ranges.length) m.r = rollFracs(t);
 }, { flux: to });
 // ---------- PoE2 1.0 Reforging (Conquerors of Wraeclast) ----------
 // A Forgemark currency puts a mark in place of a chosen explicit mod (the mod is gone); at the Reforging Bench every mark becomes a
