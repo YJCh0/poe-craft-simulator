@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const C = window.Craft, I = window.I18N, P = window.Prices, t = I.t, tr = I.tr;
 const S = { slot: null, lastEss: null, game: 'poe1', item: null, hist: [], omens: new Set(), fossils: [], cat: '기본', lock: false, imprint: null, used: {}, targets: [], log: [] };
-const CATS = { poe1: ['기본', '정수', '화석', '하베스트', '벤치', '베일', '엘드리치', '영향력', '재조합기', '파울본', '야수'], poe2: ['기본', '정수', '합금', '신성모독', '촉매', '룬'] };
+const CATS = { poe1: ['기본', '정수', '화석', '하베스트', '벤치', '베일', '엘드리치', '영향력', '재조합기', '파울본', '야수'], poe2: ['기본', '정수', '합금', '신성모독', '촉매', '재련', '룬'] };
 const ko = () => I.lang === 'ko';
 const nm = a => ko() ? a.ko : a.en;            // action display name
 const alt = a => ko() ? a.en : a.ko;           // secondary name
@@ -33,7 +33,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.6.14';
+const DATA_VER = '1.7.0';
 async function load() {
   applyStatic(); syncSlack();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -145,9 +145,10 @@ function tipHTML(it, opts = {}) {
   const order = it.mods.map((m, i) => ({ m, i })).sort((a, b) => (a.m.side > b.m.side ? 1 : -1) || ((b.m.frac ? 1 : 0) - (a.m.frac ? 1 : 0)));
   blocks.push(order.length ? order.map(({ m, i }) => {
     const cls = m.frac ? 'frac' : m.crafted ? 'craft' : (m.desec || m.hiddenD) ? 'desec' : (m.veiled || m.unveiled) ? 'veil' : '';
+    if (m.fm) { const lbl = t(m.fm.k === 'b' ? 'forgeMarkB' : m.fm.lvl >= 50 ? 'forgeMarkP' : m.fm.lvl >= 35 ? 'forgeMarkG' : 'forgeMarkT'); return `<div class="ml ${adv ? '' : 'row'} frac">${adv ? '' : `<span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>`}<span class="mt">◇ ${esc(lbl)}</span>${opts.edit ? `<span class="edc"><button data-del="${i}">✕</button></span>` : ''}</div>`; }
     if (!m.id) { const edH = opts.edit ? `<span class="edc"><button data-del="${i}">✕</button></span>` : ''; const lbl = m.veiled ? t('revealVeiled') : t('revealDesec', { l: m.lord ? ' (' + m.lord + ')' : '' }); return `${adv ? advHead(it, m, i) : ''}<div class="ml ${adv ? '' : 'row'} ${cls}">${adv ? '' : `<span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>`}<button data-rev="${i}">${esc(lbl)}</button>${edH}</div>`; }
     const flags = [prot.has(i) ? t('protectedT') : '', m.mult ? '×' + m.mult : ''].filter(Boolean);
-    const kind = [m.frac ? t('fractured') : '', m.crafted ? (m.ess ? t('essence') : t('crafted')) : '', m.desec ? t('desec') : '', m.unveiled ? t('veiledT') : ''].filter(Boolean);
+    const kind = [m.up ? t('forgeUp') : '', m.frac ? t('fractured') : '', m.crafted ? (m.ess ? t('essence') : t('crafted')) : '', m.desec ? t('desec') : '', m.unveiled ? t('veiledT') : ''].filter(Boolean);
     const ed = opts.edit ? `<span class="edc"><button data-roll="${i}" title="${esc(t('editRoll'))}">${Math.round((m.r && m.r.length ? m.r.reduce((x, y) => x + y, 0) / m.r.length : 1) * 100)}%</button><button data-frac="${i}" class="${m.frac ? 'on' : ''}" title="${esc(t('editFrac'))}">F</button><button data-del="${i}" title="${esc(t('editDel'))}">✕</button></span>` : '';
     if (adv) return `${advHead(it, m, i)}<div class="ml ${cls} ${m.locked ? 'lock' : ''}">${txt(m)}${flags.length ? ` <span class="ctag">(${esc(flags.join('·'))})</span>` : ''}${ed}</div>`;
     return `<div class="ml row ${cls} ${m.locked ? 'lock' : ''}"><span class="tg ${m.side}">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span><span class="mt">${txt(m)}${kind.concat(flags).length ? ` <span class="ctag">(${esc(kind.concat(flags).join('·'))})</span>` : ''}</span><span class="tr">${tierTag(it, m)}${ed}</span></div>`;
@@ -259,6 +260,13 @@ function optCard(it, id, exSet) {
     <span style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px"><span class="tg ${m.gen}" style="font-size:10px;padding:0 5px;border-radius:3px;color:#000">${esc(m.gen === 'p' ? t('pfx') : t('sfx'))}</span>${it.game === 'poe2' ? `<span class="stats" style="margin:0"><span style="color:${ex ? 'var(--desec)' : 'var(--dim)'}">${esc(ex ? t('exclusive') : t('regular'))}</span></span>` : ''}${tt ? `<span class="tierT">T${tt.t}</span>` : ''}${tgt ? `<span style="color:var(--good);font-size:12px">★ ${esc(t('isTarget'))}</span>` : ''}</span>
     <span style="color:var(--desec);white-space:pre-line">${esc(m.text)}</span>${m.name ? `<small>${esc(m.name)}</small>` : ''}</button>`;
 }
+function openForge(a) {
+  const it = S.item; const idx = C.forgeTargets(it, a.forge);
+  if (!idx.length) { setMsg(t('forgeNone'), 'err'); toast(t('forgeNone'), false); return; }
+  dlg(nm(a), `<p class="note">${esc(t('forgePick'))}</p>` + idx.map(i => { const m = it.mods[i]; const tgt = isTarget(it.game, m.id); const tt = C.tierOf(it, C.DB[it.game].mods[m.id]);
+    return `<button class="btn opt" data-fi="${i}" style="text-align:left;${tgt ? 'border-color:var(--good);' : ''}"><span class="tg ${m.side}" style="font-size:10px;padding:0 5px;border-radius:3px;color:#000">${esc(m.side === 'p' ? t('pfx') : t('sfx'))}</span>${tt ? ` <span class="tierT">T${tt.t}</span>` : ''}${tgt ? ` <span style="color:var(--good);font-size:12px">★ ${esc(t('isTarget'))}</span>` : ''}<br><span style="white-space:pre-line">${esc(C.modText(it, m))}</span></button>`; }).join(''));
+  $('dlgB').onclick = e => { const b = e.target.closest('[data-fi]'); if (!b) return; const i = +b.dataset.fi; $('dlg').close(); apply(nm(a), (w, ctx) => { ctx.idx = i; a.run(w, ctx); }, { consume: [[a.en, 1]] }); };
+}
 function openReveal(idx, keep) {
   const it = S.item; const m = it.mods[idx];
   const opts = keep || C.revealOptions(it, idx);
@@ -279,7 +287,7 @@ function openReveal(idx, keep) {
     $('rvPoolBody').innerHTML = `${S.targets.length ? `<p style="color:var(--good)">${esc(t('revealPT', { p: pct(Math.min(1, anyT)) }))}</p>` : ''}<p>${esc(t('revealPoolNote'))}</p><div class="scroll"><table><tr><th>${esc(t('modTop'))}</th><th class="n">${esc(t('chance'))}</th></tr>${ch.map(x => `<tr style="${isTarget(it.game, x.id) ? 'color:var(--good)' : ''}"><td>${x.ex ? `<span style="color:var(--desec)">◆</span> ` : ''}${esc(d.mods[x.id].text.replace(/\n/g, ' / '))}${d.mods[x.id].name ? ` <span class="tierT">${esc(d.mods[x.id].name)}</span>` : ''}</td><td class="n">${pct(x.p)}</td></tr>`).join('')}</table></div>`;
   }, 20); };
 }
-function hiddenList(it) { return it.mods.map((m, i) => ({ m, i })).filter(x => !x.m.id); }
+function hiddenList(it) { return it.mods.map((m, i) => ({ m, i })).filter(x => !x.m.id && !x.m.fm); }
 // ---------- currency panel ----------
 const omenKey = id => { const o = C.OMENS2.find(x => x[0] === id); return o ? 'Omen of ' + o[2] : id; };
 function actsIn(cat) { return Object.values(C.A).filter(a => a.game === S.game && a.cat === cat); }
@@ -335,6 +343,7 @@ function renderCats() {
     }
     if (cat === '촉매') h += guideNote('cata') + `<p class="note">${esc(t('cataNote'))}</p>`;
     if (cat === '신성모독') h += guideNote('bone');
+    if (cat === '재련') h += `<p class="note">${esc(t('forgeNote'))}</p>`;
   }
   $('catBody').innerHTML = h; fillAuto();
   if (S.game === 'poe1' && cat === '벤치') { $('bside').value = S.bside || 'all'; renderBench(); $('bq').oninput = () => { S.bq = $('bq').value; renderBench(); }; $('bside').onchange = () => { S.bside = $('bside').value; renderBench(); }; $('bnow').onchange = () => { S.bnow = $('bnow').checked; renderBench(); }; }
@@ -369,7 +378,8 @@ function renderGuide() {
 $('cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.cat = b.dataset.c; renderCats(); };
 $('catBody').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const it = S.item;
-  if (b.dataset.a) { const a = C.A[b.dataset.a]; if (a.essSpec || a.essTier) S.lastEss = a.id; apply(nm(a), (w, ctx) => a.run(w, ctx), { consume: a.beasts ? a.beasts.map(x => [x, 1]) : [[a.en, 1]] }); fillAuto(); if (['엘드리치', '야수', '재조합기', '영향력'].includes(S.cat)) renderCats(); }
+  if (b.dataset.a && C.A[b.dataset.a].pickMod) { openForge(C.A[b.dataset.a]); return; }
+  if (b.dataset.a) { const a = C.A[b.dataset.a]; if (a.essSpec || a.essTier) S.lastEss = a.id; apply(nm(a), (w, ctx) => a.run(w, ctx), { consume: a.beasts ? a.beasts.map(x => [x, 1]) : a.free ? [] : [[a.en, 1]] }); fillAuto(); if (['엘드리치', '야수', '재조합기', '영향력'].includes(S.cat)) renderCats(); }
   else if (b.id === 'essGo') { const e2 = C.DB.poe1.ess.find(x => x[0] === $('essSel').value); S.lastEss = 'p1:' + e2[0]; apply(e2[0], w => C.applyPoe1Essence(w, e2), { consume: [[e2[0], 1]] }); fillAuto(); }
   else if (b.dataset.rev2) { openReveal(+b.dataset.rev2); }
   else if (b.dataset.f) { const n = b.dataset.f; if (S.fossils.includes(n)) S.fossils = S.fossils.filter(x => x !== n); else if (S.fossils.length < 4) S.fossils.push(n); renderCats(); }

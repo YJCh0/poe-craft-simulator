@@ -711,7 +711,7 @@ def('p2_fracture', 'poe2', '기본', '분열의 오브', 'Fracturing Orb', (it) 
 // ===== PoE2 0.5 sockets & runes (Runes of Aldur) =====
 // Artificer's Orb socket cap: body armour / two-handed martial weapons 2, other martial weapons & armour 1;
 // Runeforged (exceptional) bases are treated as +1 (assumption: guides use 2-socket exceptional gloves).
-const SOCK2 = ['Body Armour', 'Two Hand Mace', 'Warstaff', 'Bow', 'Crossbow', 'Spear'];
+const SOCK2 = ['Body Armour', 'Two Hand Mace', 'Warstaff', 'Bow', 'Crossbow', 'Spear', 'Two Hand Sword', 'TrapTool'];
 const NOSOCK = ['Amulet', 'Ring', 'Belt', 'Quiver', 'Wand', 'Staff', 'Sceptre', 'Focus', 'Jewel', 'Talisman'];
 function socketCap(it) { if (NOSOCK.includes(it.base.cls)) return 0; return (SOCK2.includes(it.base.cls) ? 2 : 1) + (it.base.tags.includes('runeforged') ? 1 : 0); }
 def('p2_artificer', 'poe2', '룬', '세공사의 오브', "Artificer's Orb", (it) => {
@@ -749,8 +749,8 @@ def('p2_architect', 'poe2', '기본', '건축가의 오브', "Architect's Orb", 
 // ---------- PoE2 essences (exact poe2db tables) ----------
 const G = {
   ARM: ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler', 'Focus'], JEW: ['Amulet', 'Ring'], BELT: ['Belt'],
-  H1: ['One Hand Mace', 'Spear', 'Bow'], H2: ['Two Hand Mace', 'Warstaff', 'Crossbow', 'Talisman'],
-  MELEE: ['One Hand Mace', 'Spear', 'Two Hand Mace', 'Warstaff', 'Talisman'], BOWS: ['Bow', 'Crossbow'], CAST: ['Focus', 'Wand'], STAFF: ['Staff'],
+  H1: ['One Hand Mace', 'Spear', 'Bow', 'Dagger', 'One Hand Sword'], H2: ['Two Hand Mace', 'Warstaff', 'Crossbow', 'Talisman', 'Two Hand Sword', 'TrapTool'],
+  MELEE: ['One Hand Mace', 'Spear', 'Two Hand Mace', 'Warstaff', 'Talisman', 'Dagger', 'One Hand Sword', 'Two Hand Sword'], BOWS: ['Bow', 'Crossbow'], CAST: ['Focus', 'Wand'], STAFF: ['Staff'],
 };
 G.MARTIAL = [...G.H1, ...G.H2]; G.EQUIP = [...G.ARM, ...G.JEW, ...G.BELT, ...G.MARTIAL, 'Wand', 'Staff', 'Sceptre', 'Quiver'];
 const g = (...k) => k.flatMap(x => G[x] || [x]);
@@ -861,7 +861,7 @@ const AL = [
 for (const [n, ko, spec] of AL) def('p2_alloy_' + n.replace(/\W/g, ''), 'poe2', '합금', `${ko} 합금`, `${n} Alloy`, (it, ctx) => applyE2(it, ctx, essMatch(it, spec.map(([c, id]) => [c, 'id:' + id])), true, `${n} Alloy`), { essSpec: spec.map(([c, id]) => [c, 'id:' + id]) });
 
 // ---------- Abyssal bones (Desecration) ----------
-const BONES = [['Jawbone', '턱뼈', ['Bow', 'Crossbow', 'Spear', 'One Hand Mace', 'Two Hand Mace', 'Warstaff', 'Staff', 'Wand', 'Sceptre', 'Quiver', 'Talisman']],
+const BONES = [['Jawbone', '턱뼈', ['Bow', 'Crossbow', 'Spear', 'One Hand Mace', 'Two Hand Mace', 'Warstaff', 'Staff', 'Wand', 'Sceptre', 'Quiver', 'Talisman', 'Dagger', 'One Hand Sword', 'Two Hand Sword', 'TrapTool']],
   ['Collarbone', '쇄골', ['Amulet', 'Ring', 'Belt']], ['Rib', '갈비뼈', ['Body Armour', 'Boots', 'Gloves', 'Helmet', 'Shield', 'Buckler', 'Focus']], ['Cranium', '두개골', ['Jewel']]];
 function desecPoolSize(it, side, minLvl) { const t = clone(it); t.base = it.base; return pool(t, { doms: ['D'], sides: [side], ignoreCap: true, minLvl }).length; }
 for (const [bn, bko, cls] of BONES) {
@@ -918,6 +918,64 @@ for (const [n, ko, to] of FLUX) def('p2_flux_' + to.toLowerCase(), 'poe2', '기�
   for (const m of it.mods) { if (!m.id) continue; const t = fluxTarget(it.game, M(it, m), to); if (t) { m.id = t.id; if (m.r.length !== t.ranges.length) m.r = rollFracs(t); k++; } }
   need(k, `바꿀 저항 모드가 없음`);
 }, { flux: to });
+// ---------- PoE2 1.0 Reforging (Conquerors of Wraeclast) ----------
+// A Forgemark currency puts a mark in place of a chosen explicit mod (the mod is gone); at the Reforging Bench every mark becomes a
+// random mod from the item's normal pool (Greater: mod level 35+, Perfect: 50+), fractured. A Bloodmark (suffix only) becomes one of
+// the 'conquerors' mods (domain 'B', level 65). An Upgrading Forgemark keeps the mod and the bench raises it one tier (assumed: one tier,
+// and the result is fractured like the others). Items with a fractured mod can't be marked, so an item is reforged once.
+// Sources: RePoE 1.0.0.2.4 item texts; outputlag (Greater 35 / Perfect 50, no marking with a fractured mod); u4gm (base metals item level ≤ 64).
+const FG_ARM = ['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler', 'Focus'];
+const FG_WPN = ['One Hand Mace', 'Two Hand Mace', 'Spear', 'Warstaff', 'Talisman', 'Bow', 'Crossbow', 'Wand', 'Staff', 'Sceptre', 'Dagger', 'One Hand Sword', 'Two Hand Sword', 'TrapTool', 'Quiver'];
+const FORGE = [ // id, en, ko, kind (f = Forgemark, u = Upgrading, b = Bloodmark), min mod level, item classes, max item level
+  ['crimson_iron', 'Crimson Iron', 'Crimson Iron', 'f', 0, FG_WPN, 64], ['sanguine_iron', 'Sanguine Iron', 'Sanguine Iron', 'f', 35, FG_WPN], ['sovereign_iron', 'Sovereign Iron', 'Sovereign Iron', 'f', 50, FG_WPN],
+  ['scarlet_hide', 'Scarlet Hide', 'Scarlet Hide', 'f', 0, [...FG_ARM, 'Belt'], 64], ['incurable_hide', 'Incurable Hide', 'Incurable Hide', 'f', 35, [...FG_ARM, 'Belt']], ['undying_hide', 'Undying Hide', 'Undying Hide', 'f', 50, [...FG_ARM, 'Belt']],
+  ['vermilion_gold', 'Vermilion Gold', 'Vermilion Gold', 'f', 0, ['Amulet', 'Ring'], 64], ['auric_gold', 'Auric Gold', 'Auric Gold', 'f', 35, ['Amulet', 'Ring']], ['eternal_gold', 'Eternal Gold', 'Eternal Gold', 'f', 50, ['Amulet', 'Ring']],
+  ['raw_bloodstone', 'Raw Bloodstone', 'Raw Bloodstone', 'f', 0, ['Jewel']],
+  ['crimson_copper', 'Crimson Copper', 'Crimson Copper', 'u', 0, FG_WPN], ['crimson_leather', 'Crimson Leather', 'Crimson Leather', 'u', 0, [...FG_ARM, 'Belt']], ['crimson_silver', 'Crimson Silver', 'Crimson Silver', 'u', 0, ['Amulet', 'Ring']],
+  ['bv_komaki', 'Bloodvial of Komaki', 'Bloodvial of Komaki', 'b', 65, FG_WPN.filter(c => c !== 'Quiver')], ['bv_eldra', 'Bloodvial of Eldra', 'Bloodvial of Eldra', 'b', 65, FG_ARM],
+  ['bv_rithva', 'Bloodvial of Rithva', 'Bloodvial of Rithva', 'b', 65, ['Amulet', 'Ring']], ['bv_sevira', 'Bloodvial of Sevira', 'Bloodvial of Sevira', 'b', 65, ['Amulet', 'Belt']],
+];
+const FORGE_BY = Object.fromEntries(FORGE.map(f => [f[0], f]));
+// which mods a mark of this currency may go on (indexes into it.mods)
+function forgeTargets(it, fid) {
+  const f = FORGE_BY[fid]; if (!f || it.game !== 'poe2') return [];
+  if (it.rarity !== 'rare' || it.corrupted || it.sanctified || it.mirrored || !f[5].includes(it.base.cls) || (f[6] && it.ilvl > f[6])) return [];
+  if (f[3] === 'b' && it.ilvl < 65) return [];
+  if (it.mods.some(m => m.frac)) return [];
+  return it.mods.map((m, i) => i).filter(i => { const m = it.mods[i]; return m.id && !m.fm && !m.up && !m.hiddenD && (f[3] !== 'b' || m.side === 's'); });
+}
+function forgeMark(it, fid, idx) {
+  const f = FORGE_BY[fid]; notCorrupt(it); need(it.rarity === 'rare', '희귀 아이템에만 사용');
+  need(f[5].includes(it.base.cls), '이 장비 종류에는 사용할 수 없음'); need(!f[6] || it.ilvl <= f[6], '아이템 레벨 64 이하에만 사용');
+  need(!it.mods.some(m => m.frac), '분열 모드가 있는 아이템에는 낙인을 찍을 수 없음');
+  need(forgeTargets(it, fid).includes(idx), '이 모드에는 낙인을 찍을 수 없음');
+  const m = it.mods[idx];
+  if (f[3] === 'u') { m.up = 1; return; }
+  it.mods[idx] = { id: null, side: m.side, r: [], fm: { k: f[3], lvl: f[4] } };
+}
+function reforge(it) {
+  const d = DB[it.game]; need(it.mods.some(m => m.fm || m.up), '낙인이 찍힌 모드가 없음');
+  for (let i = 0; i < it.mods.length; i++) {
+    const m = it.mods[i];
+    if (m.up) {
+      const mod = d.mods[m.id]; const tr = tierOf(it, mod); delete m.up; m.frac = true;
+      if (!tr || tr.t <= 1) continue;
+      const tags = itemTags(it); const list = d.modList.filter(x => x.type === mod.type && x.gen === mod.gen && x.dom === mod.dom && baseWeight(x, tags) > 0).sort((a, b) => b.req - a.req);
+      const nx = list[tr.t - 2]; if (nx && nx.req <= it.ilvl) { m.id = nx.id; if (m.r.length !== nx.ranges.length) m.r = rollFracs(nx); }
+      continue;
+    }
+    if (!m.fm) continue;
+    const tmp = clone(it); tmp.base = it.base; tmp.mods = it.mods.filter(x => x.id);
+    const p = pool(tmp, { doms: [m.fm.k === 'b' ? 'B' : 'i'], sides: [m.side], ignoreCap: true, minLvl: m.fm.lvl });
+    const x = wpick(p, e => e.w);
+    if (!x) { it.mods.splice(i, 1); i--; continue; }   // nothing can roll: the mark is lost
+    it.mods[i] = { id: x.m.id, side: m.side, r: rollFracs(x.m), frac: true };
+  }
+}
+for (const f of FORGE) def('p2_forge_' + f[0], 'poe2', '재련', f[2], f[1], (it, ctx) => {
+  need(ctx && ctx.idx != null, '낙인을 찍을 모드를 고르세요'); forgeMark(it, f[0], ctx.idx);
+}, { forge: f[0], pickMod: true });
+def('p2_reforge', 'poe2', '재련', '재련 작업대: 재련', 'Reforging Bench: reforge', (it) => { notCorrupt(it); reforge(it); }, { free: true });
 // Catalysts (PoE2 jewellery)
 const CATA = [['Flesh', '살점', 'life'], ['Neural', '신경', 'mana'], ['Carapace', '갑각', 'defences'], ["Uul-Netol's", '울네톨', 'physical'], ["Xoph's", '조프', 'fire'], ["Tul's", '툴', 'cold'], ["Esh's", '에쉬', 'lightning'], ["Chayula's", '차율라', 'chaos'], ['Reaver', '약탈자', 'attack'], ['Sibilant', '쉿소리', 'caster'], ['Skittering', '종종걸음', 'speed'], ['Adaptive', '적응', 'attribute'], ['Necrotic', '괴사', 'minion']];
 for (const [n, ko, tag] of CATA) def('p2_cata_' + tag, 'poe2', '촉매', `${ko} 촉매`, `${n} Catalyst`, (it) => {
@@ -1030,5 +1088,5 @@ function poolTable(it, opts) {
 }
 
 root.Craft = { isCluster, clusterEnchant, baseFx, qualityCap, qualityApplies, magnitudeMul, prep, DB, A, newItem, pool, poolTable, modText, modTextAdv, itemProps, tierOf, clone, CraftErr, applyPoe1Essence, applyFossils, harvestReforge, harvestKeep, harvestRes, benchOptions, benchCraft,
-  revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, FLUX, fluxTarget, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
+  revealOptions, revealChances, revealPool, reveal, OMENS2, BEAST, HARVEST_TAGS, HARVEST_ADD, harvestCost, harvestSame, harvestAdd, harvestInflReforge, harvestInflRandom, harvestDmg, LF, getSeed, setSeed, rnd, maxAff, maxTotal, socketCap, RUNES2, itemTags, baseWeight, INFL_NAMES, eldritchDominance, protectedSet, CATA, FLUX, fluxTarget, FORGE, forgeTargets, forgeMark, reforge, BONES, E2, essMatch, p2w, RECOMB, setWeights2, weightSource, variantKey, weightsMeta: () => W2META };
 })(typeof window !== 'undefined' ? window : globalThis);

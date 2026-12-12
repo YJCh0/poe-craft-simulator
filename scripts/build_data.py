@@ -99,6 +99,8 @@ def poe1():
             add(k, 'E')
         elif d == 'item' and g == 'corrupted':
             add(k, 'z')
+        elif d == 'conquerors' and g in ('prefix', 'suffix'):
+            add(k, 'B')   # 1.0 Bloodvial pool: a Bloodmark becomes one of these (fractured) at the Reforging Bench
         elif d == 'misc' and g in ('prefix', 'suffix') and any('jewel' in s['tag'] and s['weight'] for s in v['spawn_weights']):
             add(k, 'i')   # jewel mods (Ruby/Emerald/Sapphire, Time-Lost radius mods) live in the 'misc' domain
     for b in bases:
@@ -144,10 +146,15 @@ def poe2():
     classes = ['Amulet','Ring','Belt','Body Armour','Boots','Gloves','Helmet','Shield','Buckler','Focus','Quiver','Bow','Crossbow',
                'Spear','Flail','Dagger','Claw','One Hand Mace','Two Hand Mace','One Hand Axe','Two Hand Axe','One Hand Sword',
                'Two Hand Sword','Warstaff','Staff','Wand','Sceptre','Jewel','Talisman']
-    classes = [c for c in classes if c not in ('Flail','Dagger','Claw','One Hand Axe','Two Hand Axe','One Hand Sword','Two Hand Sword')]
+    # 1.0 (Shadow, Duelist) brings daggers, swords and traps into the game; claws, flails and axes are still not obtainable
+    classes = [c for c in classes if c not in ('Flail','Claw','One Hand Axe','Two Hand Axe')] + ['TrapTool']
+    # 1.0 splits shields into three item classes; the simulator keeps one 'Shield' class (variant tags str_shield etc. still tell them apart)
+    SHIELDS = {'CrestShield', 'TowerShield', 'Targe'}
     bases = []; seen = set()
     for k, v in B.items():
-        if v['release_state'] != 'released' or v['item_class'] not in classes: continue
+        if v['release_state'] != 'released': continue
+        if v['item_class'] in SHIELDS: v = dict(v, item_class='Shield')
+        if v['item_class'] not in classes: continue
         add_base(bases, seen, v, 'poe2')
     mods = {}
     def add(k, dom):
@@ -161,6 +168,8 @@ def poe2():
             add(k, 'D')
         elif d == 'item' and g == 'corrupted':
             add(k, 'z')
+        elif d == 'conquerors' and g in ('prefix', 'suffix'):
+            add(k, 'B')   # 1.0 Bloodvial pool: a Bloodmark becomes one of these (fractured) at the Reforging Bench
         elif d == 'misc' and g in ('prefix', 'suffix') and any('jewel' in s['tag'] and s['weight'] for s in v['spawn_weights']):
             add(k, 'i')   # PoE2 jewel mods (Ruby/Emerald/Sapphire, Time-Lost radius mods) live in the 'misc' domain
     for b in bases:
@@ -169,7 +178,7 @@ def poe2():
     return {'bases': bases, 'mods': list(mods.values())}
 
 out = {'poe1': poe1(), 'poe2': poe2(),
-       'ver': {'poe1': '3.30.0.6', 'poe2': '0.5.5.10'}}
+       'ver': {'poe1': '3.30.0.6', 'poe2': '1.0.0.2.4'}}
 for g in ('poe1', 'poe2'):
     print(g, {k: len(v) for k, v in out[g].items()})
 s = json.dumps(out, separators=(',', ':'), ensure_ascii=False)

@@ -35,7 +35,7 @@ function baseChoice(w, targets, tmax, opts, capOn, seenK) {
 }
 const STOP = { stop: true }, CONT = { cont: true, labelEn: 'Staged: continue (Regal → Exalt)', label: '단계형 계속 (제왕 → 엑잘티드)' };
 function tryRun(w, c) { const before = C.clone(w); before.base = w.base; try { c.run(w); return true; } catch (e) { if (!(e instanceof C.CraftErr)) throw e; Object.assign(w, before); return false; } }
-function revealHidden(w, targets, tmax = 99) { if (!w.mods.some(m => !m.id)) return false; A.revealBest(w, targets, tmax); return true; }
+function revealHidden(w, targets, tmax = 99) { if (!w.mods.some(m => !m.id && !m.fm)) return false; A.revealBest(w, targets, tmax); return true; }
 
 // Policy: at every step take the advisor's pick (decisions cached per state signature).
 // With look-ahead, the top few candidates are compared by simulated cost to finish: apply the candidate, then follow the

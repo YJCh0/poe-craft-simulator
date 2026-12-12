@@ -191,6 +191,16 @@ function candidates(it, targets, S) {
     push(actCand('p2_annul')); push(actCand('p2_chaos', ['whittling']));
     if (it.mods.some(m => m.desec)) push(actCand('p2_annul', ['light']));
     push(actCand('p2_fracture'));
+    // 1.0 Reforging: mark every unwanted mod on a side that still needs a target, reforge at the bench (marks → random fractured mods)
+    if (C.FORGE && it.rarity === 'rare' && !it.mods.some(m => m.frac)) {
+      for (const f of C.FORGE) {
+        if (f[3] !== 'f') continue; const ok = new Set(C.forgeTargets(it, f[0])); if (!ok.size) continue;
+        const idx = it.mods.map((m, i) => i).filter(i => ok.has(i) && needSides.has(it.mods[i].side) && jk.includes(it.mods[i]));
+        if (!idx.length) continue;
+        out.push(mk('forge:' + f[0], `${f[1]} ×${idx.length} + Reforging Bench`, 4, w => { for (const i of idx) C.forgeMark(w, f[0], i); C.reforge(w); },
+          { kind: 'forge', consume: [[f[1], idx.length]], labelEn: `${f[1]} on ${idx.length} unwanted mod${idx.length > 1 ? 's' : ''} + Reforging Bench`, labelKo: `${f[2]} ×${idx.length} (불필요한 모드에 낙인) + 재련 작업대` }));
+      }
+    }
     // Breach catalysts on jewellery: build quality of a needed tag, then Exalt with Omen of Catalysing Exaltation
     if (['Ring', 'Amulet'].includes(it.base.cls) && it.rarity === 'rare' && it.mods.length < C.maxTotal(it)) {
       const tagsNeeded = new Set(); for (const t of need) { const m = d.modList.find(x => famKey(x) === t.key && (x.dom === 'i' || x.dom === 's')); if (m) m.itags.forEach(x => tagsNeeded.add(x)); }
@@ -227,7 +237,7 @@ function costPenalty(game, c) {
 function revealBest(w, targets, tmax) {
   const d = C.DB[w.game];
   for (let guard = 0; guard < 3; guard++) {
-    const hi = w.mods.findIndex(m => !m.id); if (hi < 0) return;
+    const hi = w.mods.findIndex(m => !m.id && !m.fm); if (hi < 0) return;
     const opt = C.revealOptions(w, hi); if (!opt || !opt.length) { w.mods.splice(hi, 1); continue; }
     const rank = id => { const m = d.mods[id]; const tg = targets.find(t => t.key === famKey(m)); if (!tg) return 99; const tt = C.tierOf(w, m); const t = tt ? tt.t : 1; return t <= (tg.tmax != null ? tg.tmax : tmax) ? t : 50 + t; };
     const best = opt.slice().sort((x, y) => rank(x) - rank(y))[0]; C.reveal(w, hi, best);
@@ -246,7 +256,7 @@ function evaluateOne(item, targets, tmax, before, v0, c, N, opts = {}) {
     if (after.size === targets.length) hitAll++;
     if ([...before].some(k => !after.has(k))) lost++;
     gain += after.size - before.size; sumMet += after.size; gv += stateValue(w, targets, tmax) - v0;
-    if (w.mods.some(m => !m.id)) hidden++;
+    if (w.mods.some(m => !m.id && !m.fm)) hidden++;
   }
   const n = N - bad || 1;
   const r = { c, pAll: hitAll / n, pLose: lost / n, gain: gain / n, gv: gv / n, met: sumMet / n, pHidden: hidden / n, pLockJunk: lockJunk / n, pLockT: lockT / n };
