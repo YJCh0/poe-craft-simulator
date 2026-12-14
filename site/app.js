@@ -14,9 +14,17 @@ const pct = x => x <= 0 ? '0%' : x < 0.001 ? '<0.1%' : (x * 100).toFixed(x < 0.1
 const ic = (k, s) => P.icon(k, s);
 
 // ---------- static text ----------
+// fresh-base price (1.7.2): the 'Base item' price every repeat method pays when it starts over; shown in the EV card, kept as a manual price
+function syncBase() {
+  const g = S.game, el = $('evBase'); if (!el) return;
+  const lb = document.querySelector('label[for="evBase"]'); if (lb) lb.textContent = t('evBase', { u: g === 'poe1' ? 'chaos' : 'exalted' });
+  el.title = t('evBaseT'); if (lb) lb.title = t('evBaseT'); el.value = +P.price(g, 'Base item').toFixed(3);
+  if (!el.dataset.bound) { el.dataset.bound = 1; el.addEventListener('change', () => { const v = parseFloat(el.value); P.setPrice(S.game, 'Base item', isNaN(v) || v < 0 ? null : v); syncBase(); }); }
+}
 function applyStatic() {
   document.documentElement.lang = ko() ? 'ko' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  syncBase();
   $('langBtn').textContent = t('langBtn'); $('lockBtn').innerHTML = ic("Hinekora's Lock") + ' ' + esc(t('lock')); $('lockBtn').title = t('lockTip');
   [...$('editRar').options].forEach(o => o.textContent = t(o.value + 'R'));
   $('aiWish').placeholder = t('wishPh'); $('poolQ').placeholder = t('searchPh'); $('priceQ').placeholder = t('priceSearch');
@@ -33,7 +41,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.7.1';
+const DATA_VER = '1.7.2';
 async function load() {
   applyStatic(); syncSlack();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -50,7 +58,7 @@ function fillClasses() {
   $('cls').innerHTML = cls.map(c => `<option value="${esc(c)}">${esc(clsName(c))}</option>`).join('');
 }
 function setGame(g) {
-  P.setGame(g); S.game = g; S.item = null; S.slot = null; S.hist = []; S.omens.clear(); S.fossils = []; S.cat = '기본'; S.targets = []; S.used = {}; S.log = [];
+  P.setGame(g); S.game = g; syncBase(); S.item = null; S.slot = null; S.hist = []; S.omens.clear(); S.fossils = []; S.cat = '기본'; S.targets = []; S.used = {}; S.log = [];
   $('g1').classList.toggle('on', g === 'poe1'); $('g2').classList.toggle('on', g === 'poe2');
   $('inflBox').style.display = g === 'poe1' ? '' : 'none'; $('omenCard').style.display = g === 'poe2' ? '' : 'none';
   fillClasses(); const d = C.DB[g]; $('cls').value = d.byCls['Body Armour'] ? 'Body Armour' : Object.keys(d.byCls)[0];

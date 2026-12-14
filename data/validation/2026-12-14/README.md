@@ -14,3 +14,9 @@
 - Advisor vs the best repeat method: same tier 0 cheaper / 52 tied / 0 dearer; any tier 4 / 44 / 4. The four cheaper listings are low-level armour and weapons where the advisor marked unwanted mods with a base metal (Scarlet Hide, Sanguine Iron) and reforged; the four dearer ones are within 5–15% (noise around the stop rule).
 - A flux was used on 12 any-tier listings (resistance goals).
 - Jewels stay the hardest (median 33–35 div with the base charge, about 3 div without): three specific mods from a large pool.
+
+## 1.7.2: PoE2 fresh base at 0.05 exalted
+
+The PoE2 default for "Base item" is now 0.05 exalted (was 1; editable as "Price of a fresh base" in the cost card).
+Any-tier rerun (`results_172_any_tier_base005.json`, same settings): median cost 0.125 div, crafting cheaper than the price on
+15/52 (weapons 8/13, armour 6/13, accessories 1/13, jewels 0/13; jewel median 3.8 div). Advisor vs best repeat method 0 / 50 / 2.

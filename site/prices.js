@@ -26,7 +26,7 @@ const P2 = { // timesaver.gg PoE2 price check (Forbidden Rites 0.5.x), 2 Dec 202
   'Orb of Alchemy': [3.94], 'Regal Orb': [2.7], 'Orb of Transmutation': [2.58], 'Orb of Augmentation': [0.78], 'Orb of Chance': [8.08], "Artificer's Orb": [13.25], 'Mirror of Kalandra': [2813938],
   'Perfect Chaos Orb': [2700, 1], 'Greater Exalted Orb': [25, 1], 'Perfect Exalted Orb': [1000, 1], 'Greater Regal Orb': [15, 1], 'Perfect Regal Orb': [150, 1],
   'Greater Orb of Transmutation': [5, 1], 'Perfect Orb of Transmutation': [60, 1], 'Greater Orb of Augmentation': [5, 1], 'Perfect Orb of Augmentation': [60, 1],
-  "Hinekora's Lock": [3000, 1], "Architect's Orb": [200, 1], 'Base item': [1, 1],
+  "Hinekora's Lock": [3000, 1], "Architect's Orb": [200, 1], 'Base item': [0.05, 1],
   "Serle's Triumph": [681], "Kolr's Hunt": [374, 1], 'Two-socket base (ilvl 82)': [1122, 1],
   'Omen of Light': [150, 1], 'Omen of Abyssal Echoes': [40, 1], 'Omen of Sinistral Exaltation': [150, 1], 'Omen of Dextral Exaltation': [150, 1], 'Omen of Greater Exaltation': [100, 1],
   'Omen of Homogenising Exaltation': [50, 1], 'Omen of Catalysing Exaltation': [5.89], 'Omen of Sinistral Annulment': [100, 1], 'Omen of Dextral Annulment': [100, 1], 'Omen of Greater Annulment': [50, 1],
