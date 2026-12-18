@@ -212,7 +212,10 @@ function stagedTry(w, targets, tmax = 99, opt = {}) {
 // The staged method continued from the item as it is (no restart): normal -> Transmute + Augment; magic -> stop unless a
 // target is on it, else Regal; rare -> Exalt until done or the remaining targets can't fit. done = all targets met.
 function stageFrom(w, targets, tmax = 99, opt = {}) {
-  const g = w.game, p2 = g === 'poe2', cons = []; const use = (id, om = []) => { C.A[id].run(w, { omens: new Set(om) }); cons.push([C.A[id].en, 1]); for (const o of om) { const x = C.OMENS2.find(q => q[0] === o); cons.push(['Omen of ' + x[2], 1]); } };
+  const g = w.game, p2 = g === 'poe2', cons = []; const on = opt.on || (() => {}); let stg = 'magic';
+  // opt.on(event, info, w) (recipe.js, 1.8.0): stage markers and every currency used, tagged with its stage
+  const use = (id, om = []) => { const n0 = cons.length; C.A[id].run(w, { omens: new Set(om) }); cons.push([C.A[id].en, 1]); for (const o of om) { const x = C.OMENS2.find(q => q[0] === o); cons.push(['Omen of ' + x[2], 1]); } on('use', { stage: stg, cons: cons.slice(n0) }, w); };
+  const nMet = () => A.metSet(w, targets, tmax).size;
   const all = () => A.metSet(w, targets, tmax).size === targets.length;
   if (all()) return { cons, done: true };
   if (w.corrupted || w.mirrored || w.mods.some(m => !m.id)) return { cons, done: false };
@@ -222,11 +225,13 @@ function stageFrom(w, targets, tmax = 99, opt = {}) {
     // PoE1 (opt.alt, from 1.6.12): reroll the magic item with Alteration (+ Augment) until a target shows, instead of
     // starting over with Scour + Transmute
     if (!p2 && opt.alt !== false) for (let k = 0; k < 400 && !A.metSet(w, targets, tmax).size; k++) { use('alt'); if (w.mods.length < 2) try { use('aug'); } catch (e) {} }
-    if (!A.metSet(w, targets, tmax).size) return { cons, done: false };
-    use(p2 ? 'p2_regal' : 'regal');
+    const hit = A.metSet(w, targets, tmax).size; on('magic', { hit: hit > 0, n: hit }, w);
+    if (!hit) return { cons, done: false };
+    stg = 'regal'; const b = nMet(); use(p2 ? 'p2_regal' : 'regal'); on('regal', { added: nMet() > b }, w);
   }
   if (w.rarity !== 'rare') return { cons, done: all() };
   const max = { p: C.maxAff(w, 'p'), s: C.maxAff(w, 's') }; let fixes = 0; const repair = opt.repair == null ? 2 : opt.repair;
+  on('rare', { n: nMet() }, w); stg = 'exalt';
   for (let k = 0; k < 10; k++) {
     const met = A.metSet(w, targets, tmax); if (met.size === targets.length) break;
     const need = { p: 0, s: 0 }; for (const t of targets) if (!met.has(t.key)) need[t.key.split('|')[1]]++;
@@ -234,18 +239,20 @@ function stageFrom(w, targets, tmax = 99, opt = {}) {
     if (need.p > max.p - used.p || need.s > max.s - used.s) {
       // repair (up to 2 per try, from 1.6.7): annul a mod on the blocked side instead of restarting (PoE2: the side omen picks the side)
       const side = need.p > max.p - used.p ? 'p' : 's';
-      if (!repair || fixes >= repair || (need.p > max.p - used.p && need.s > max.s - used.s)) break;
-      fixes++; try { if (p2) use('p2_annul', [side === 'p' ? 'sin_annul' : 'dex_annul']); else use('annul'); } catch (e) { break; }
+      if (!repair || fixes >= repair || (need.p > max.p - used.p && need.s > max.s - used.s)) { on('blocked', {}, w); break; }
+      fixes++; stg = 'annul'; const b = nMet(); try { if (p2) use('p2_annul', [side === 'p' ? 'sin_annul' : 'dex_annul']); else use('annul'); } catch (e) { break; }
+      on('annul', { lost: nMet() < b }, w); stg = 'exalt';
       if (!A.metSet(w, targets, tmax).size) break; continue;
     }
     // PoE1 (opt.bench, from 1.6.12): the last missing target comes from the crafting bench when it can reach the tier
     if (!p2 && opt.bench !== false && need.p + need.s === 1 && !w.mods.some(m => m.crafted)) {
       const tg = targets.find(t => !met.has(t.key)); const o = benchFor(w, tg, tmax);
-      if (o) { try { C.benchCraft(w, o.mod.id); for (const c of root.Prices.parseCost(o.cost)) cons.push(c); } catch (e) {} if (A.metSet(w, targets, tmax).size === targets.length) break; }
+      if (o) { try { C.benchCraft(w, o.mod.id); const bc = root.Prices.parseCost(o.cost); for (const c of bc) cons.push(c); on('use', { stage: 'bench', cons: bc }, w); on('bench', { ok: true }, w); } catch (e) {} if (A.metSet(w, targets, tmax).size === targets.length) break; }
     }
     const om = p2 && (!need.p || !need.s) ? [need.p ? 'sin_exalt' : 'dex_exalt'] : [];
-    try { use(p2 ? 'p2_exalt' : 'exalt', om); } catch (e) { break; }
+    const b = nMet(); try { use(p2 ? 'p2_exalt' : 'exalt', om); } catch (e) { break; } on('exalt', { added: nMet() > b, omen: om[0] || null }, w);
   }
+  on('end', { done: all() }, w);
   return { cons, done: all() };
 }
 // the best bench craft for a target that can reach its tier (null if none)

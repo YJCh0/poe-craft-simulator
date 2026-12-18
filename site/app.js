@@ -24,7 +24,7 @@ function syncBase() {
 function applyStatic() {
   document.documentElement.lang = ko() ? 'ko' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  syncBase();
+  syncBase(); if (window.App) App.fire('static');
   $('langBtn').textContent = t('langBtn'); $('lockBtn').innerHTML = ic("Hinekora's Lock") + ' ' + esc(t('lock')); $('lockBtn').title = t('lockTip');
   [...$('editRar').options].forEach(o => o.textContent = t(o.value + 'R'));
   $('aiWish').placeholder = t('wishPh'); $('poolQ').placeholder = t('searchPh'); $('priceQ').placeholder = t('priceSearch');
@@ -41,7 +41,7 @@ $('langBtn').onclick = () => { I.setLang(ko() ? 'en' : 'ko'); applyStatic(); fil
 // installed app (home screen): offline cache; skipped inside desktop app, artifacts and file:// pages
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.native && window.native.desktop) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 // bump with every data change: the offline cache keys data files by this version, so a new release never reads stale data
-const DATA_VER = '1.7.2';
+const DATA_VER = '1.8.0';
 async function load() {
   applyStatic(); syncSlack();
   const r = await fetch('data.json?v=' + DATA_VER); const total = +r.headers.get('content-length') || 0; const rd = r.body.getReader(); let got = 0; const chunks = [];
@@ -58,7 +58,7 @@ function fillClasses() {
   $('cls').innerHTML = cls.map(c => `<option value="${esc(c)}">${esc(clsName(c))}</option>`).join('');
 }
 function setGame(g) {
-  P.setGame(g); S.game = g; syncBase(); S.item = null; S.slot = null; S.hist = []; S.omens.clear(); S.fossils = []; S.cat = '기본'; S.targets = []; S.used = {}; S.log = [];
+  P.setGame(g); S.game = g; syncBase(); if (window.App) setTimeout(() => App.fire('game'), 0); S.item = null; S.slot = null; S.hist = []; S.omens.clear(); S.fossils = []; S.cat = '기본'; S.targets = []; S.used = {}; S.log = [];
   $('g1').classList.toggle('on', g === 'poe1'); $('g2').classList.toggle('on', g === 'poe2');
   $('inflBox').style.display = g === 'poe1' ? '' : 'none'; $('omenCard').style.display = g === 'poe2' ? '' : 'none';
   fillClasses(); const d = C.DB[g]; $('cls').value = d.byCls['Body Armour'] ? 'Body Armour' : Object.keys(d.byCls)[0];
@@ -484,7 +484,7 @@ function slackTarget(x) {
 }
 function syncSlack() { for (const el of document.querySelectorAll('.slackSel')) el.innerHTML = slackOpts(); }
 for (const id of ['tierSlack', 'tierSlack2']) $(id).onchange = e => { S.slack = e.target.value; S.targets = S.targets.map(slackTarget); syncSlack(); renderTargets(); renderPool(); };
-function renderTargets() { const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; $('targets3').innerHTML = th; if (typeof updateHero === 'function' && S.item) updateHero(); }
+function renderTargets() { if (window.App) App.fire('targets'); const th = S.targets.length ? S.targets.map(x => `<button class="chip on" data-x="${esc(x.key)}">${esc(x.label)} ✕</button>`).join('') : `<span class="note">${esc(t('noTargets'))}</span>`; $('targets').innerHTML = th; $('targets2').innerHTML = th; $('targets3').innerHTML = th; if (typeof updateHero === 'function' && S.item) updateHero(); }
 const untarget = e => { const b = e.target.closest('[data-x]'); if (!b) return; S.targets = S.targets.filter(x => x.key !== b.dataset.x); renderTargets(); renderPool(); };
 $('targets').onclick = untarget; $('targets2').onclick = untarget; $('targets3').onclick = untarget;
 
@@ -873,7 +873,7 @@ function updateHero() {
   const it = S.item; if (!it) return;
   $('stBaseV').textContent = `${it.base.name} (ilvl ${it.ilvl})`; $('stBase').classList.add('done');
   const n = S.targets.length; $('stGoal').classList.toggle('done', n > 0);
-  $('stGoalV').innerHTML = n ? esc(t('stGoalN', { n })) : `<a href="#poolSec">${esc(t('stGoalPick'))}</a>`;
+  $('stGoalV').innerHTML = n ? esc(t('stGoalN', { n })) : `<a href="#/mods">${esc(t('stGoalPick'))}</a>`;
   $('stSim').classList.toggle('done', !!SIM.res && !SIM.busy);
   $('stSimV').textContent = SIM.busy ? t('simBusy', { a: SIM.runs.length, b: SIM.N }) : SIM.res ? P.fmt(S.game, SIM.res.total) : t('stSimIdle');
 }
@@ -1117,5 +1117,8 @@ const NOTES = {
   },
 };
 function renderNotes() { const N = NOTES[I.lang]; $('notes').innerHTML = (S.game === 'poe1' ? N.poe1 + N.poe2 : N.poe2 + N.poe1) + N.ev + N.src; }
+// bridge for pages.js (1.8): the app's state and renderers, plus a tiny event hook
+window.App = { S, C, P, I, t, tr, esc, ic, ko, nm, tipHTML, render, renderTargets, renderPool, setGame, applyStatic, dlg, setMsg, addLog, pasteReport, slackTarget, slackOpts, syncSlack, fillBases, fillCj, renderInfl, renderCats,
+  hooks: [], on(f) { this.hooks.push(f); }, fire(k) { for (const f of this.hooks) try { f(k); } catch (e) { console.error(e); } } };
 load().catch(e => { $('lp').textContent = 'Failed to load data: ' + e.message; });
 }
