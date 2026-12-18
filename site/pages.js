@@ -46,8 +46,41 @@ Object.assign(I.UI, {
   rvNoPriceP: ['Crafting these mods costs about <b>{c}</b> on average. Enter the asking price to get a verdict.', '이 모드를 직접 만들면 평균 <b>{c}</b>예요. 판매가를 넣으면 결론도 알려드려요.'],
   rvGoals: ['Goals read from the item', '아이템에서 읽은 목표'], rvBase: ['Crafted from: a new {b}, item level {l}', '제작 기준: 새 {b}, 아이템 레벨 {l}'],
   rvUm: ['{n} line(s) not recognised and left out: {x}', '인식하지 못해 뺀 줄 {n}개: {x}'],
+  rcShare: ['Copy share link', '공유 링크 복사'], rcCopied: ['Link copied. Anyone who opens it gets this recipe built for them.', '링크를 복사했어요. 링크를 연 사람에게 같은 레시피가 만들어져요.'],
+  rcShareL: ['Share link', '공유 링크'], rcShared: ['Opened from a shared link: building the same recipe…', '공유 링크로 열었어요. 같은 레시피를 만드는 중…'], rcShareBad: ['This share link is broken or for a base this version does not know.', '공유 링크가 깨졌거나, 이 버전이 모르는 베이스예요.'],
+  rcVerdictShared: ['Asking price from the link: {p}', '링크에 담긴 판매가: {p}'],
   helpH: ['Help', '도움말'], helpP: ['What every currency does, and how the simulator models the game.', '화폐별 설명과 시뮬레이터가 게임을 어떻게 재현하는지예요.'],
 });
+
+// ---------- share links (1.8.1): #/recipe?s=<base64url JSON> holds game, base, item level, cluster enchant, goals, seed, price ----------
+const b64e = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+function shareCode(r, item, price) {
+  const o = { v: 1, g: r.game, b: item.base.name, l: item.ilvl, t: r.targets.map(x => [x.key, x.tmax == null ? r.tmax : x.tmax]), s: r.seed };
+  if (item.cj) o.c = item.cj; if (price != null) o.p = +price.toPrecision(4);
+  return b64e(JSON.stringify(o));
+}
+function shareURL(code) {
+  const l = location; const here = /^https?:$/.test(l.protocol) && !/claude|anthropic|localhost|127\.0\.0\.1/.test(l.hostname);
+  return (here ? l.origin + l.pathname : 'https://yjch0.github.io/poe-craft-simulator/') + '#/recipe?s=' + code;
+}
+function labelFor(game, key, tm) {
+  const [type, gen] = key.split('|'); const top = C.DB[game].modList.filter(m => m.type === type && m.gen === gen).sort((a, b) => b.req - a.req)[0];
+  return top ? top.text.split('\n')[0] + (tm < 99 ? ` (T${tm}+)` : '') : key;
+}
+let shareDone = '';
+async function openShare(code) {
+  if (code === shareDone) return; shareDone = code;
+  let o; try { o = JSON.parse(b64d(code)); } catch (e) { o = null; }
+  const ok = o && o.v === 1 && C.DB[o.g] && C.DB[o.g].bases.some(b => b.name === o.b) && Array.isArray(o.t) && o.t.length;
+  if (!ok) { $('rcOut').innerHTML = `<p class="msg err">${esc(t('rcShareBad'))}</p>`; return; }
+  if (o.g !== S.game) A.setGame(o.g);
+  S.item = C.newItem(o.g, o.b, o.l, [], o.c); S.hist = [];
+  S.targets = o.t.map(([key, tm]) => ({ key, tmax: tm, label: labelFor(o.g, key, tm) }));
+  A.renderTargets(); A.renderPool(); A.render(); setup();
+  $('rcOut').innerHTML = `<p class="note">${esc(t('rcShared'))}</p>`;
+  await runRecipe({ seed: o.s, price: o.p });
+}
 
 // ---------- routes ----------
 const OLD = { simHero: 'home', bench: 'bench', aiTools: 'ai', poolSec: 'mods', marketSec: 'prices', helpSec: 'help' };
@@ -59,8 +92,8 @@ function route() {
   for (const p of pages()) p.hidden = p.dataset.page !== r;
   for (const a of document.querySelectorAll('.nav a')) a.classList.toggle('on', a.dataset.route === r);
   const on = document.querySelector('.nav a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  window.scrollTo(0, 0);
-  if (r === 'recipe') setup();
+  if (!/[?&]s=/.test(h) || !shareDone) window.scrollTo(0, 0);
+  if (r === 'recipe') { setup(); const q = (h.match(/[?&]s=([\w-]+)/) || [])[1]; if (q) openShare(q); }
   if (r === 'reverse') fillUnits();
   if (r === 'home' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('resize'));   // the simulation canvas sizes itself on resize
 }
@@ -146,6 +179,7 @@ function renderRecipe(r, el, extra) {
   <div class="rc-sum">
     <div class="lbl">${esc(t('rcTotal'))}</div>
     <div class="big">${esc(money(r.totalDiv))}</div>
+    ${extra && extra.share ? `<div class="share"><button class="btn sm" data-share="1">${esc(t('rcShare'))}</button><input class="shl" readonly aria-label="${esc(t('rcShareL'))}" value="${esc(extra.share)}"></div>` : ''}
     <div class="meta"><b>${esc(L(r.method))}</b><br>${esc(t('rcTries', { n: Math.round(r.tries).toLocaleString() }))} · ${esc(r.targets.every(x => x.tmax != null) ? r.targets.map(x => x.tmax < 99 ? 'T' + x.tmax + '+' : t('anyTier')).join(' / ') : tierLabel(r.tmax))}${r.others.length ? `<br>${esc(t('rcOthers'))}: ${r.others.map(o => `${esc(L(o))} ${esc(money(o.totalDiv))}`).join(' · ')}` : ''}${r.tiers ? `<br>${esc(t('rcTiers'))}: ${tiersLine(r)}` : ''}</div>
   </div>
   ${r.ai ? `<section class="card ai rc-ai"><h3>${esc(t('rcAi'))} · ${esc(money(r.ai.totalDiv))}</h3><p class="note">${esc(t('rcAiP'))}</p><ol>${r.ai.trace.map(x => `<li>${esc(curName(x))}</li>`).join('')}</ol></section>` : ''}
@@ -167,22 +201,35 @@ function renderRecipe(r, el, extra) {
     const go = e.target.closest('[data-go]'); if (go) { const n = +go.dataset.go; show(n); const st = $('rcs-' + n); if (st) st.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const st = e.target.closest('.step'); if (st && !e.target.closest('label')) show(+st.dataset.step);
     const wb = e.target.closest('[data-wb]'); if (wb && extra && extra.toBench) extra.toBench();
+    if (e.target.closest('[data-share]')) { const inp = el.querySelector('.shl'); inp.select(); const done = () => { const m = el.querySelector('.share'); m.dataset.ok = t('rcCopied'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(extra.share).then(done, () => { try { document.execCommand('copy'); done(); } catch (x) {} }); else { try { document.execCommand('copy'); done(); } catch (x) {} } }
+    if (e.target.classList && e.target.classList.contains('shl')) e.target.select();
   };
   show(r.steps.length ? r.steps[r.steps.length - 1].n : 1);
 }
 
 // ---------- recipe page: run ----------
-$('rcGo').onclick = async () => {
+async function runRecipe(o = {}) {
   if (!S.targets.length) { $('rcOut').innerHTML = `<p class="msg err">${esc(t('rcNoGoal'))}</p>`; return; }
   const it = S.item, tm = +$('autoTier').value || 99; const p = prog('rcProg'); $('rcGo').disabled = true;
-  $('rcOut').innerHTML = `<p class="note">${esc(t('rcBusy'))}</p>`;
+  if (!o.seed) $('rcOut').innerHTML = `<p class="note">${esc(t('rcBusy'))}</p>`;
   try {
     await new Promise(z => setTimeout(z, 30));
-    const r = await window.Recipe.build(it, S.targets, tm, { onProgress: p.set });
-    renderRecipe(r, $('rcOut'));
+    const seed = o.seed || ((Math.random() * 0x7fffffff) | 0) + 1; C.setSeed(seed);
+    const r = await window.Recipe.build(it, S.targets, tm, { onProgress: p.set, price: o.price }); r.seed = seed;
+    const share = shareURL(shareCode(r, it, o.price));
+    const verdict = o.price != null ? rr => { const c = rr.ai ? rr.ai.totalDiv : rr.totalDiv; return `<p class="note">${esc(t('rcVerdictShared', { p: money(o.price) }))}</p>` + verdictHTML(c, o.price); } : null;
+    renderRecipe(r, $('rcOut'), { share, verdict });
   } catch (e) { console.error(e); $('rcOut').innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
   finally { p.done(); $('rcGo').disabled = false; }
-};
+}
+$('rcGo').onclick = () => runRecipe();
+
+function verdictHTML(c, pd) {
+  if (pd == null) return `<div class="verdict craft"><span class="vh">${esc(t('rvNoPrice'))}</span><span class="vp">${t('rvNoPriceP', { c: esc(money(c)) })}</span></div>`;
+  return c > pd ? `<div class="verdict buy"><span class="vh">${esc(t('rvBuy'))}</span><span class="vp">${t('rvBuyP', { c: esc(money(c)), p: esc(money(pd)), x: (c / pd) >= 10 ? Math.round(c / pd).toLocaleString() : (c / pd).toFixed(1) })}</span></div>`
+    : `<div class="verdict craft"><span class="vh">${esc(t('rvCraft'))}</span><span class="vp">${t('rvCraftP', { c: esc(money(c)), p: esc(money(pd)) })}</span></div>`;
+}
 
 // ---------- reverse page ----------
 function fillUnits() {
@@ -219,14 +266,10 @@ $('rvGo').onclick = async () => {
   const toBench = () => { S.item = C.clone(base); S.item.base = base.base; S.hist = []; S.targets = goals; A.renderTargets(); A.renderPool(); A.render(); location.hash = '#/bench'; };
   try {
     await new Promise(z => setTimeout(z, 30));
+    const rvSeed = ((Math.random() * 0x7fffffff) | 0) + 1; C.setSeed(rvSeed);
     const r = await window.Recipe.build(base, goals, 99, { onProgress: p.set, price: pd });
-    renderRecipe(r, $('rvOut'), { head, toBench, verdict: rr => {
-      if (rr.impossible) return '';
-      const c = rr.ai ? rr.ai.totalDiv : rr.totalDiv;
-      if (pd == null) return `<div class="verdict craft"><span class="vh">${esc(t('rvNoPrice'))}</span><span class="vp">${t('rvNoPriceP', { c: esc(money(c)) })}</span></div>`;
-      return c > pd ? `<div class="verdict buy"><span class="vh">${esc(t('rvBuy'))}</span><span class="vp">${t('rvBuyP', { c: esc(money(c)), p: esc(money(pd)), x: (c / pd) >= 10 ? Math.round(c / pd).toLocaleString() : (c / pd).toFixed(1) })}</span></div>`
-        : `<div class="verdict craft"><span class="vh">${esc(t('rvCraft'))}</span><span class="vp">${t('rvCraftP', { c: esc(money(c)), p: esc(money(pd)) })}</span></div>`;
-    } });
+    r.seed = rvSeed;
+    renderRecipe(r, $('rvOut'), { head, toBench, share: shareURL(shareCode(r, base, pd)), verdict: rr => rr.impossible ? '' : verdictHTML(rr.ai ? rr.ai.totalDiv : rr.totalDiv, pd) });
   } catch (e) { console.error(e); $('rvOut').innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
   finally { p.done(); $('rvGo').disabled = false; }
 };
