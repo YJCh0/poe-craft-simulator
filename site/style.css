@@ -410,3 +410,15 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .rc-sum .share{order:9;grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .rc-sum .share .shl{flex:1 1 260px;min-width:0;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ash);background:#0c0f14;border:1px solid var(--seam);border-radius:var(--r3);padding:6px 9px}
 .rc-sum .share[data-ok]::after{content:attr(data-ok);flex-basis:100%;color:var(--good);font-size:12.5px}
+
+/* 1.8.2 what's new */
+.wn{margin:16px 0 4px;padding:16px 18px;border:1px solid rgba(94,224,204,.35);border-radius:var(--r1);background:linear-gradient(180deg,rgba(94,224,204,.07),rgba(94,224,204,.02)),var(--basalt)}
+.wn-h h2{margin:0;font:600 19px var(--disp);color:var(--arcane2)}
+.wn-h p{margin:2px 0 10px;color:var(--ash);font-size:13.5px}
+.wn-b{max-height:320px;overflow:auto}
+.wn-v{margin:10px 0 2px;color:var(--brass2)}.wn-v:first-child{margin-top:0}.wn-v span{color:var(--ash2);font-size:12.5px;margin-left:6px}
+.wn-b ul{margin:2px 0 0;padding-left:20px;line-height:1.55;font-size:14px}.wn-b li{margin:2px 0}
+.wn-f{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:12px}
+#wnHist{scroll-margin-top:120px}
+#wnCard .wn-b{max-height:none;margin-top:10px}
+@media (max-width:640px){.wn{margin:10px 0 2px;padding:14px}.wn-b{max-height:260px}}
